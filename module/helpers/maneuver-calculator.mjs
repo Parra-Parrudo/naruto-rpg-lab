@@ -141,7 +141,7 @@ export function calculateManeuverStats(actor, maneuver, options = {}) {
 
   const weapons = actor.items.filter(i => i.type === "weapon");
   const equippedWeapons = isWeaponTechnique
-    ? weapons.filter(w => w.system.isEquipped && (w.system.techniqueId || "").toLowerCase() === effectiveTechniqueKey)
+    ? weapons.filter(w => w.system.isEquipped && serveNaTecnica(w, effectiveTechniqueKey))
     : [];
 
   const singleEquippedWeapon = equippedWeapons.length === 1 ? equippedWeapons[0] : null;
@@ -321,8 +321,7 @@ export function prepareManeuverRollData(actor, maneuver) {
   const equippedWeapons = [];
   if (isWeaponTechnique) {
     for (const item of actor.items) {
-      const weaponTechniqueId = (item.system.techniqueId || "").toLowerCase();
-      if (item.type === "weapon" && item.system.isEquipped && weaponTechniqueId === categoryKey) {
+      if (item.type === "weapon" && item.system.isEquipped && serveNaTecnica(item, categoryKey)) {
         const damageStr = normalizeModifier(item.system.damage || "0");
         const damageMod = parseInt(damageStr.replace(/^\+/, "")) || 0;
         equippedWeapons.push({
@@ -358,7 +357,31 @@ export function prepareManeuverRollData(actor, maneuver) {
     targetName,
     rollTitle: maneuver.name,
     isDamageRoll: true,
+    arremesso: categoryKey === "arremesso",
   };
+}
+
+/**
+ * A arma serve nesta técnica? Kunai e parecidas servem em Armas Brancas e em Arremesso
+ * (livro básico, p. 104). Sem unidades, não dá para arremessar.
+ */
+export function serveNaTecnica(weapon, key) {
+  const w = weapon.system;
+  if (key === "arremesso" && (w.quantity ?? 1) <= 0) return false;
+  return (w.techniqueId || "").toLowerCase() === key ||
+    (key === "arremesso" && /usada com a Técnica Arremesso/i.test(w.description || ""));
+}
+
+/** Arma arremessada sai do inventário: 1 unidade de cada arma marcada na rolagem. O arco fica. */
+export async function gastarArremesso(actor, options, rollData) {
+  if (!options?.arremesso) return;
+  for (const id of rollData?.weaponIds ?? []) {
+    const arma = actor.items.get(id);
+    if (!arma || arma.system.sourceId === "w_arco_e_flecha") continue;
+    const resta = Math.max(0, (arma.system.quantity ?? 1) - 1);
+    await arma.update({ "system.quantity": resta });
+    ui.notifications.info(`${arma.name}: usou 1, restam ${resta}.`);
+  }
 }
 
 /**

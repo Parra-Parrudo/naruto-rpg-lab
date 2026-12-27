@@ -1,4 +1,4 @@
-import {rolagem} from "../motor/foundry.mjs";
+import {pedirRolagem} from "../motor/foundry.mjs";
 /**
  * Naruto RPG Action Turn Dialog
  * Displays the current combatant's turn panel with reveal/skip options
@@ -14,7 +14,7 @@ import {
 
 import { broadcastManeuverRevealed, requestSkipAction } from "./combat-socket.mjs";
 import { NarutoRpgRollDialog, executeRoll } from "../dice/roll-dialog.mjs";
-import { prepareManeuverRollData } from "../helpers/maneuver-calculator.mjs";
+import { prepareManeuverRollData, gastarArremesso } from "../helpers/maneuver-calculator.mjs";
 
 // Janelas V2 ficam em foundry.applications.instances; ui.windows só guarda as antigas.
 const abertos = () => [...(foundry.applications.instances?.values() ?? [])];
@@ -215,7 +215,8 @@ export class ActionTurnDialog extends foundry.applications.api.HandlebarsApplica
       return;
     }
 
-    const rollOptions = selectedManeuver.motor ? rolagem(actor,selectedManeuver.motor,maneuver.name) : prepareManeuverRollData(actor, maneuver);
+    const rollOptions = selectedManeuver.motor ? await pedirRolagem(actor,selectedManeuver.motor,maneuver.name) : prepareManeuverRollData(actor, maneuver);
+    if (rollOptions === undefined) return;
     if (!rollOptions) {
       ui.notifications.info(game.i18n.localize("NARUTO_RPG.NoDamageRoll"));
       return;
@@ -224,6 +225,7 @@ export class ActionTurnDialog extends foundry.applications.api.HandlebarsApplica
 
     if (rollData) {
       await executeRoll(rollData);
+      await gastarArremesso(actor, rollOptions, rollData);
     }
   }
 

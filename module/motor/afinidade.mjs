@@ -20,3 +20,10 @@ export function afinidades(m){
 }
 export const faltam=(af,cfg={})=>af.lista.filter(({elemento,min})=>(elemento==='qualquer'?Math.max(0,...ELEMENTOS.map(e=>cfg['af_'+e]??0)):cfg['af_'+elemento]??0)<min)
 export const rotulo=({elemento,min})=>'Afinidade ('+({agua:'Água'}[elemento]??elemento[0].toUpperCase()+elemento.slice(1))+') '+min
+const nomes={agua:'Água',terra:'Terra',raio:'Raio',fogo:'Fogo',vento:'Vento'}
+export const NOMES=nomes
+// "Fogo 3, Vento 2". Com um só elemento, vale o Antecedente, que pode ter subido na mesa.
+export function textoAfinidade(cfg={},total=0){
+ const tem=ELEMENTOS.filter(e=>cfg['af_'+e]>0)
+ return tem.length===1?nomes[tem[0]]+' '+total:tem.map(e=>nomes[e]+' '+cfg['af_'+e]).join(', ')
+}

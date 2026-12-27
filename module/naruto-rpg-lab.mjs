@@ -191,6 +191,9 @@ Hooks.once("ready", async () => {
 });
 
 Hooks.on("renderActorDirectory", (app, html, data) => {
+  const podeCriar = game.user.isGM || (game.user.can?.("ACTOR_CREATE") ?? false);
+  // O botão padrão do Foundry cria ficha vazia: para o jogador, só o Criador faz sentido.
+  if (!game.user.isGM) html.querySelectorAll('[data-action="createEntry"]').forEach((b) => b.remove());
 
   const button = createImportButton(
     "nrpg-import-characters",
@@ -201,7 +204,7 @@ Hooks.on("renderActorDirectory", (app, html, data) => {
 
   const chargenButton = createImportButton(
     "nrpg-chargen",
-    "NARUTO_RPG.Chargen.button",
+    podeCriar ? "NARUTO_RPG.Chargen.button" : "NARUTO_RPG.Chargen.prepare",
     "fas fa-user-ninja",
     () => game.narutorpg.openChargen()
   );

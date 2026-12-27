@@ -2,7 +2,7 @@
 
 Versão **experimental** do sistema Naruto RPG para **Foundry VTT 13**, usada para testar as novas regras antes de elas chegarem ao sistema principal.
 
-**Versão atual: 0.9.17.5 (Etapa 4, testes no Forge).** Use só em um mundo novo, com personagens fictícios. Ela tem ID próprio (`naruto-rpg-lab`) e não substitui o sistema `naruto-rpg`. Não há migração entre os dois.
+**Versão atual: 0.9.17.6 (Etapa 4, segunda rodada de testes no Forge).** Use só em um mundo novo, com personagens fictícios. Ela tem ID próprio (`naruto-rpg-lab`) e não substitui o sistema `naruto-rpg`. Não há migração entre os dois.
 
 ## Instalar no Forge
 
@@ -47,6 +47,21 @@ Também funciona pela tela de Setup do Foundry: **Game Systems → Install Syste
 - Ficha no formato NRPG2, com prévia em português, backup e proteção do que evoluiu na mesa.
 - Dinheiro e quantidade de itens editáveis na ficha.
 - Pular Turno e pedidos de jogadores executados pelo Narrador.
+
+### Novidades da 0.9.17.6
+
+- Escolhas de jutsu por botões, sem digitar (Soco ou Chute, alvos da Gian, Kamui, Portões).
+- Elemento da Afinidade visível na ficha. O Narrador pode ajustar os elementos na aba Antecedentes.
+- Kunai e outras armas de arremesso funcionam com a Técnica Arremesso e gastam 1 unidade por uso.
+- Janela de importação legível, com aviso destacado para nomes repetidos e resultado final na tela.
+- Ficha bloqueada também protege Renome e efeitos.
+- Origem do dano editável em jutsus criados à mão.
+- Baralho do Foundry desligado por padrão. Para usar, ligue em **Configurações do sistema**.
+- Jogador sem permissão vê **Preparar Ficha**, que só exporta o arquivo.
+
+## Atualizar
+
+No Forge, abra o **Bazaar**, clique em **Update All Packages** e escolha só o **naruto-rpg-lab**. O mundo de teste continua o mesmo.
 
 ## Ainda não funciona
 

@@ -172,7 +172,7 @@
           <ul class="trait-list">
             {{#each items.backgrounds as |bg|}}
             <li class="trait-item {{#if bg.hasModifiers}}has-modifiers{{/if}}" data-item-id="{{bg.id}}">
-              <a class="trait-name rollable" data-action="rollTrait" title="{{localize 'NARUTO_RPG.Roll.click'}}">{{bg.name}}</a>
+              <a class="trait-name rollable" data-action="rollTrait" title="{{localize 'NARUTO_RPG.Roll.click'}}">{{bg.name}}{{#if bg.afinidade}} • {{bg.afinidade}}{{/if}}</a>
               {{{circlePips bg.effectiveValue 6 baseValue=bg.baseValue}}}
             </li>
             {{/each}}
@@ -190,9 +190,11 @@
           <button type="button" class="add-basic-maneuvers" data-action="addBasicManeuvers" title="{{localize 'NARUTO_RPG.Maneuvers.addBasic'}}">
             <i class="fas fa-fist-raised"></i> {{localize "NARUTO_RPG.Maneuvers.addBasic"}}
           </button>
+          {{#if usarCartas}}
           <button type="button" class="add-basic-maneuvers" data-action="syncCards" title="{{localize 'NARUTO_RPG.Cards.syncHint'}}">
             <i class="fas fa-clone"></i> {{localize "NARUTO_RPG.Cards.sync"}}
           </button>
+          {{/if}}
           {{/unless}}
         </div>
         {{#each maneuverGroups as |group|}}
@@ -354,9 +356,9 @@
           </div>
           <div class="renown-points">
             <span class="renown-points-label">{{localize "NARUTO_RPG.Renown.points"}}</span>
-            <button type="button" class="resource-control" data-action="renownPoints" data-renown="honor" data-delta="-1">-</button>
+            {{#if @root.podeMexer}}<button type="button" class="resource-control" data-action="renownPoints" data-renown="honor" data-delta="-1">-</button>{{/if}}
             <span class="renown-points-value">{{systemData.renown.honor.temporary}}</span>
-            <button type="button" class="resource-control" data-action="renownPoints" data-renown="honor" data-delta="1">+</button>
+            {{#if @root.podeMexer}}<button type="button" class="resource-control" data-action="renownPoints" data-renown="honor" data-delta="1">+</button>{{/if}}
             <span class="renown-points-hint">/ 10</span>
             {{#if isGM}}{{#if (gte systemData.renown.honor.temporary 10)}}
             <a class="renown-levelup" data-action="convertRenown" data-renown="honor" title="{{localize 'NARUTO_RPG.Renown.convert'}}"><i class="fas fa-arrow-up"></i></a>
@@ -375,9 +377,9 @@
           </div>
           <div class="renown-points">
             <span class="renown-points-label">{{localize "NARUTO_RPG.Renown.points"}}</span>
-            <button type="button" class="resource-control" data-action="renownPoints" data-renown="glory" data-delta="-1">-</button>
+            {{#if @root.podeMexer}}<button type="button" class="resource-control" data-action="renownPoints" data-renown="glory" data-delta="-1">-</button>{{/if}}
             <span class="renown-points-value">{{systemData.renown.glory.temporary}}</span>
-            <button type="button" class="resource-control" data-action="renownPoints" data-renown="glory" data-delta="1">+</button>
+            {{#if @root.podeMexer}}<button type="button" class="resource-control" data-action="renownPoints" data-renown="glory" data-delta="1">+</button>{{/if}}
             <span class="renown-points-hint">/ 10</span>
             {{#if isGM}}{{#if (gte systemData.renown.glory.temporary 10)}}
             <a class="renown-levelup" data-action="convertRenown" data-renown="glory" title="{{localize 'NARUTO_RPG.Renown.convert'}}"><i class="fas fa-arrow-up"></i></a>
@@ -492,7 +494,7 @@
               <a data-action="toggleEffect" title="{{localize 'NARUTO_RPG.Effects.toggle'}}">
                 <i class="fas {{#if effect.disabled}}fa-toggle-off{{else}}fa-toggle-on{{/if}}"></i>
               </a>
-              {{#if (or (not ../isImported) effect.isManual)}}
+              {{#if @root.podeMexer}}
               <a data-action="editEffect" title="{{localize 'NARUTO_RPG.Common.edit'}}"><i class="fas fa-edit"></i></a>
               <a data-action="deleteEffect" title="{{localize 'NARUTO_RPG.Common.delete'}}"><i class="fas fa-trash"></i></a>
               {{/if}}
@@ -523,7 +525,7 @@
               <a data-action="toggleEffect" title="{{localize 'NARUTO_RPG.Effects.toggle'}}">
                 <i class="fas {{#if effect.disabled}}fa-toggle-off{{else}}fa-toggle-on{{/if}}"></i>
               </a>
-              {{#if (or (not ../isImported) effect.isManual)}}
+              {{#if @root.podeMexer}}
               <a data-action="editEffect" title="{{localize 'NARUTO_RPG.Common.edit'}}"><i class="fas fa-edit"></i></a>
               <a data-action="deleteEffect" title="{{localize 'NARUTO_RPG.Common.delete'}}"><i class="fas fa-trash"></i></a>
               {{/if}}
@@ -551,7 +553,7 @@
               <a data-action="toggleEffect" title="{{localize 'NARUTO_RPG.Effects.toggle'}}">
                 <i class="fas fa-toggle-off"></i>
               </a>
-              {{#if (or (not ../isImported) effect.isManual)}}
+              {{#if @root.podeMexer}}
               <a data-action="editEffect" title="{{localize 'NARUTO_RPG.Common.edit'}}"><i class="fas fa-edit"></i></a>
               <a data-action="deleteEffect" title="{{localize 'NARUTO_RPG.Common.delete'}}"><i class="fas fa-trash"></i></a>
               {{/if}}
@@ -564,12 +566,14 @@
       </div>
 
       {{!-- Add Effect Button --}}
+      {{#if podeMexer}}
       <div class="effect-add">
         <button type="button" data-action="createEffect">
           <i class="fas fa-plus"></i>
           {{localize "NARUTO_RPG.Effects.add"}}
         </button>
       </div>
+      {{/if}}
     </div>
 
     {{!-- Biography Tab --}}
@@ -580,8 +584,11 @@
         {{#each items.backgrounds as |bg|}}
         <div class="bg-detail-card" data-item-id="{{bg.id}}">
           <div class="bg-detail-header">
-            <a class="trait-name rollable" data-action="rollTrait" title="{{localize 'NARUTO_RPG.Roll.click'}}">{{bg.name}}</a>
+            <a class="trait-name rollable" data-action="rollTrait" title="{{localize 'NARUTO_RPG.Roll.click'}}">{{bg.name}}{{#if bg.afinidade}} • {{bg.afinidade}}{{/if}}</a>
             {{{circlePips bg.effectiveValue 6 baseValue=bg.baseValue}}}
+            {{#if bg.afinidade}}{{#if @root.isGM}}
+            <a class="bg-edit" data-action="editAfinidade" title="Definir os elementos"><i class="fas fa-fire"></i></a>
+            {{/if}}{{/if}}
             {{#unless @root.isImported}}
             <a class="bg-edit" data-action="editItem" data-item-id="{{bg.id}}" title="{{localize 'NARUTO_RPG.Common.edit'}}"><i class="fas fa-edit"></i></a>
             {{/unless}}

@@ -1,4 +1,4 @@
-import {resolverSelecao,visivel} from "../motor/foundry.mjs";
+import {escolher,visivel} from "../motor/foundry.mjs";
 /**
  * Naruto RPG - Cartas de Combate
  * Integra as manobras/jutsus do personagem com o sistema de Cards do Foundry.
@@ -161,6 +161,7 @@ export function registerCombatCardHooks() {
   Hooks.on("createCard", async (card, options, userId) => {
     if (game.user.id !== userId) return;
     if (card.parent?.name !== _tableName()) return;
+    if (game.settings.get("naruto-rpg-lab", "usarCartas") !== true) return;
 
     const actorId = card.getFlag("naruto-rpg-lab", "actorId");
     const itemId = card.getFlag("naruto-rpg-lab", "itemId");
@@ -201,7 +202,7 @@ export function registerCombatCardHooks() {
     }
 
     try {
-      const prepared = resolverSelecao(actor,maneuver,calculateManeuverStats(actor,maneuver));
+      const prepared = await escolher(actor,maneuver,calculateManeuverStats(actor,maneuver));
       if(!prepared)return;
 
       const findTraitValue = (sourceId) => {
@@ -241,6 +242,7 @@ export function registerCombatCardHooks() {
   Hooks.on("deleteCard", async (card, options, userId) => {
     if (game.user.id !== userId) return;
     if (card.parent?.name !== _tableName()) return;
+    if (game.settings.get("naruto-rpg-lab", "usarCartas") !== true) return;
 
     const actorId = card.getFlag("naruto-rpg-lab", "actorId");
     const itemId = card.getFlag("naruto-rpg-lab", "itemId");

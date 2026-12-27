@@ -11,10 +11,11 @@ import {
   calculateManeuverStats,
   getCharacterStatsForManeuver,
   formatOriginalModifier,
-  prepareManeuverRollData,
-} from "../helpers/maneuver-calculator.mjs";
+  prepareManeuverRollData, gastarArremesso } from "../helpers/maneuver-calculator.mjs";
 import { showPlayerCharacterImportDialog } from "../helpers/character-importer.mjs";
 import { syncCombatCards } from "../helpers/combat-cards.mjs";
+import { textoAfinidade, ELEMENTOS, NOMES } from "../motor/afinidade.mjs";
+import { tela } from "../motor/janela.mjs";
 import { CLAN_BY_NAME, CLANS } from "../config/clans.mjs";
 
 const { ActorSheetV2 } = foundry.applications.sheets;
@@ -56,6 +57,7 @@ export class NarutoRpgActorSheet extends HandlebarsApplicationMixin(ActorSheetV2
       rollRenown: NarutoRpgActorSheet._onRollRenown,
       xpAdd: NarutoRpgActorSheet._onXpAdd,
       syncCards: NarutoRpgActorSheet._onSyncCards,
+      editAfinidade: NarutoRpgActorSheet._onEditAfinidade,
       toggleSheetLock: NarutoRpgActorSheet._onToggleSheetLock,
       xpSpend: NarutoRpgActorSheet._onXpSpend,
       renownPoints: NarutoRpgActorSheet._onRenownPoints,
@@ -231,7 +233,16 @@ export class NarutoRpgActorSheet extends HandlebarsApplicationMixin(ActorSheetV2
     context.isGM = game.user.isGM;
     context.xpAvailable = (this.actor.system.experience?.total ?? 0) - (this.actor.system.experience?.spent ?? 0);
 
+    // Bloqueada, a ficha só muda pela mão do Narrador
+    context.podeMexer = !context.isLocked || context.isGM;
+    context.usarCartas = game.settings.get("naruto-rpg-lab", "usarCartas") === true;
+
     context.items = this._prepareItems(context);
+    const cfgAf = this.actor.getFlag("naruto-rpg-lab", "nrpg2a") ?? {};
+    for (const bg of context.items.backgrounds ?? []) {
+      if (bg.system.sourceId !== "afinidade_elemental") continue;
+      bg.afinidade = textoAfinidade(cfgAf, bg.baseValue) || "elemento não definido";
+    }
 
     // Clã (system.profile.stable) + descrição para painel expansível na ficha
     const curClan = this.actor.system.profile?.stable || "";
@@ -966,6 +977,10 @@ export class NarutoRpgActorSheet extends HandlebarsApplicationMixin(ActorSheetV2
    */
   static async _onCreateEffect(event, target) {
     event.preventDefault();
+    if (this._sheetLocked && !game.user.isGM) {
+      ui.notifications.warn(game.i18n.localize("NARUTO_RPG.Character.readOnlyWarning"));
+      return;
+    }
     
     const effectData = {
       name: game.i18n.localize("NARUTO_RPG.Effects.new"),
@@ -989,6 +1004,10 @@ export class NarutoRpgActorSheet extends HandlebarsApplicationMixin(ActorSheetV2
    */
   static async _onEditEffect(event, target) {
     event.preventDefault();
+    if (this._sheetLocked && !game.user.isGM) {
+      ui.notifications.warn(game.i18n.localize("NARUTO_RPG.Character.readOnlyWarning"));
+      return;
+    }
     const effectId = target.closest("[data-effect-id]")?.dataset.effectId;
     const effect = this.actor.effects.get(effectId);
     effect?.sheet.render(true);
@@ -1002,20 +1021,15 @@ export class NarutoRpgActorSheet extends HandlebarsApplicationMixin(ActorSheetV2
    */
   static async _onDeleteEffect(event, target) {
     event.preventDefault();
+    if (this._sheetLocked && !game.user.isGM) {
+      ui.notifications.warn(game.i18n.localize("NARUTO_RPG.Character.readOnlyWarning"));
+      return;
+    }
     
     const effectId = target.closest("[data-effect-id]")?.dataset.effectId;
     const effect = this.actor.effects.get(effectId);
 
     if (!effect) return;
-
-    // For imported characters, only allow deleting manual effects
-    const isImported = this._sheetLocked;
-    const isManual = effect.flags?.["naruto-rpg-lab"]?.isManual;
-    
-    if (isImported && !isManual) {
-      ui.notifications.warn(game.i18n.localize("NARUTO_RPG.Character.readOnlyWarning"));
-      return;
-    }
 
     const confirmed = await foundry.applications.api.DialogV2.confirm({
       window: { title: game.i18n.localize("NARUTO_RPG.Dialog.DeleteItem.Title") },
@@ -1080,6 +1094,26 @@ export class NarutoRpgActorSheet extends HandlebarsApplicationMixin(ActorSheetV2
       { name: this.actor.name }
     ));
     this.render();
+  }
+
+  /** Narrador distribui os pontos de Afinidade entre os elementos (inclusive um segundo, treinado em jogo) */
+  static async _onEditAfinidade(event, target) {
+    event.preventDefault();
+    if (!game.user.isGM) return;
+    const item = this.actor.items.get(target.closest("[data-item-id]")?.dataset.itemId);
+    if (!item) return;
+    const cfg = { ...(this.actor.getFlag("naruto-rpg-lab", "nrpg2a") ?? {}) };
+    const tem = ELEMENTOS.filter((e) => cfg["af_" + e] > 0);
+    if (tem.length === 1) cfg["af_" + tem[0]] = item.system.value;
+    const v = await tela.perguntar("Afinidade Elemental de " + this.actor.name,
+      ELEMENTOS.map((e) => ({ k: "af_" + e, rotulo: NOMES[e], numero: cfg["af_" + e] ?? 0, min: 0, max: 5 })));
+    if (!v) return;
+    if (Object.values(v).some((n) => !Number.isInteger(n) || n < 0 || n > 5)) {
+      ui.notifications.warn("Use valores inteiros de 0 a 5.");
+      return;
+    }
+    await this.actor.update({ "flags.naruto-rpg-lab.nrpg2a": { ...cfg, ...v } });
+    await item.update({ "system.value": Object.values(v).reduce((a, b) => a + b, 0) });
   }
 
   /**
@@ -1157,6 +1191,10 @@ export class NarutoRpgActorSheet extends HandlebarsApplicationMixin(ActorSheetV2
    */
   static async _onRenownPoints(event, target) {
     event.preventDefault();
+    if (this._sheetLocked && !game.user.isGM) {
+      ui.notifications.warn(game.i18n.localize("NARUTO_RPG.Character.readOnlyWarning"));
+      return;
+    }
     const renown = target.dataset.renown;
     const delta = Number(target.dataset.delta || 0);
     const cur = this.actor.system.renown?.[renown]?.temporary ?? 0;
@@ -1226,6 +1264,7 @@ export class NarutoRpgActorSheet extends HandlebarsApplicationMixin(ActorSheetV2
 
     if (rollData) {
       await executeRoll(rollData);
+      await gastarArremesso(this.actor, rollOptions, rollData);
     }
   }
 

@@ -9,7 +9,9 @@ export function montarOrigem(sheet){
  const box=sheet.element.querySelector('[data-origem]')
  if(!box)return
  const item=sheet.item,src=item.system.origemDano??{tipo:'narrador'}
- if(item.system.sourceId||!sheet.isEditable){
+ // O Foundry dá sourceId a todo item. Só o conteúdo oficial já vem com origem e sem a marca de manual.
+ const oficial=item.system.origemDano&&!item.getFlag('naruto-rpg-lab','origemManual')
+ if(oficial||!sheet.isEditable){
   box.textContent='Origem do dano • '+[src.tipo,src.atributo,src.tecnica,src.mod??src.valor].filter(x=>x!=null).join(' / ')
   return
  }
@@ -25,14 +27,15 @@ export function montarOrigem(sheet){
  const n=document.createElement('input');n.type='number';n.value=src.mod??src.valor??0;n.setAttribute('aria-label','Valor ou modificador')
  const b=document.createElement('button');b.type='button';b.textContent='Salvar origem'
  box.append(n,b);box.onchange=e=>e.stopPropagation()
- function render(){a.hidden=h.hidden=t.value!=='soma';n.hidden=['nenhum','narrador'].includes(t.value)}
+ function render(){const s=t.value==='soma'?'':'none';a.style.display=h.style.display=s;n.style.display=['nenhum','narrador'].includes(t.value)?'none':''}
  t.onchange=render;render()
  b.onclick=async()=>{
   try{
    const o=origemManual(t.value,a.value,h.value,n.valueAsNumber)
    const mod=o.tipo==='soma'?(o.mod>=0?'+':'')+o.mod:o.tipo==='nenhum'?'Nenhum':o.tipo==='narrador'?'Especial':String(o.valor)
    // Forma completa: sem recursive:false, que apagaria o resto do item, e sem sobra da origem anterior.
-   await item.update({'system.origemDano':{atributo:null,tecnica:null,mod:null,valor:null,...o},'system.damageModifier':mod})
+   await item.update({'system.origemDano':{atributo:null,tecnica:null,mod:null,valor:null,...o},'system.damageModifier':mod,'flags.naruto-rpg-lab.origemManual':true})
+   ui.notifications.info('Origem do dano salva.')
   }catch(e){ui.notifications.warn(e.message)}
  }
 }

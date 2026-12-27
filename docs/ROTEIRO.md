@@ -1,273 +1,140 @@
 # Roteiro de testes no Forge
 
-Versão testada: **0.9.17.5**. Use um mundo novo e só os personagens fictícios da pasta `fichas-de-teste`.
+Versão testada: **0.9.17.6**. Segunda rodada, com o que mudou desde a 0.9.17.5. Use só os personagens fictícios da pasta `fichas-de-teste`.
 
 Os testes com jogador precisam de um segundo navegador ou de uma janela anônima. Em caso de erro, tire uma foto da tela. Se conseguir, aperte F12, abra a aba **Console** e fotografe as linhas vermelhas.
 
-## Instalação
+## Atualização
 
-### Instalar o sistema (i1)
+### Atualizar o sistema (u1)
 
-Siga a seção **Instalar no Forge** do [README](../README.md).
+1. Publique a versão 0.9.17.6 no GitHub, seguindo o arquivo **1_COMO_PUBLICAR.txt**.
+2. No Bazaar do Forge, clique em **Update All Packages** e escolha só o **naruto-rpg-lab**.
+3. Abra o mesmo mundo LAB Naruto.
 
-**Deve acontecer:** O sistema “Naruto RPG LAB • Etapa 4” aparece na lista, e o Naruto RPG antigo continua lá.
-
-- [ ] Certo
-
-### Criar o mundo novo (i2)
-
-1. Crie um mundo chamado **LAB Naruto**.
-2. Escolha o sistema **Naruto RPG LAB • Etapa 4**. A versão do Foundry precisa ser a 13.
-3. Entre como Narrador (Gamemaster).
-
-**Deve acontecer:** O mundo abre sem mensagem vermelha.
+**Deve acontecer:** O mundo abre sem mensagem vermelha, e os personagens da primeira rodada continuam lá.
 
 - [ ] Certo
 
-### Importar o conteúdo oficial (i3)
+## Importar e atualizar, como Narrador
 
-1. Aceite a pergunta que aparece ao entrar. Se ela não aparecer, use o botão **Conteúdo Oficial** na aba Itens.
-2. Espere o aviso final e abra a pasta **Jutsus**.
+### Prévia legível e elemento na ficha (f1)
 
-**Deve acontecer:** Aparece “Conteúdo oficial importado”. Anote o número de itens e se houve erro.
+1. Apague as Aikos antigas e importe **1_Aiko.json**.
+2. Leia a prévia e clique em **Criar personagem**.
+3. Olhe os Antecedentes em Características.
 
-- [ ] Certo
-
-## Importar fichas, como Narrador
-
-### Importar a Aiko (f1)
-
-1. Na aba Atores, clique em **Importar Personagens** e escolha **1_Aiko.json**.
-2. Leia a prévia e clique em **criar**.
-
-**Deve acontecer:** A prévia está em português: Chakra 4/4, Fogo 3, 100 ryō. A ficha tem 10 kunais e uma máscara de gás.
+**Deve acontecer:** Todo o texto da prévia é legível. A ficha mostra **Afinidade Elemental • Fogo 3**.
 
 - [ ] Certo
 
-### Personagem com o mesmo nome (f2)
+### Aviso de nome repetido (f2)
 
-1. Importe **2_Aiko_homonima.json**, leia a prévia e clique em **Cancelar**.
-2. Importe de novo e, desta vez, clique em **criar**.
+1. Importe **2_Aiko_homonima.json**, leia o aviso e confirme.
 
-**Deve acontecer:** A prévia avisa que há outra Aiko. Cancelar não cria nada. No fim existem duas Aikos separadas.
-
-- [ ] Certo
-
-### Ficha inválida (f3)
-
-1. Importe **4_Ficha_invalida.json**.
-
-**Deve acontecer:** A ficha é recusada com a mensagem “Distribua exatamente os pontos comprados de Afinidade entre os elementos”.
+**Deve acontecer:** Um quadro vermelho avisa que será criado outro personagem. A nova aparece na lista como **Aiko (2)**.
 
 - [ ] Certo
 
-### Preparar a campanha da Aiko (f4)
+### Atualizar a Aiko (f5)
 
-1. Abra a **primeira** Aiko que você importou.
-2. Em Características, suba Força de 1 para 3.
-3. Em Recursos, adicione 10 de XP e mude o dinheiro para 13 ryō.
-4. Em Biografia, escreva uma frase e salve.
-5. Feche e abra a ficha.
+1. Na primeira Aiko, suba Força para 3 e confira que Soco está em 0.
+2. No menu do topo da ficha, clique em **Importar Meu Personagem** e escolha **3_Aiko_atualizada.json**.
+3. Veja se a prévia mostra **Soco: 0 → 1** e clique em **Atualizar este personagem**.
+4. Leia a janela que aparece no fim e tire uma foto dela.
 
-**Deve acontecer:** Tudo o que você mudou continua lá.
+**Deve acontecer:** Soco fica 1 e Força fica 3. Se algo impedir, a janela final diz o motivo. **Este é o teste mais importante.**
 
 - [ ] Certo
 
-### Atualizar sem perder nada (f5)
+### Segundo elemento (f6)
 
-1. Com essa Aiko aberta, use o menu do topo da janela da ficha e clique em **Importar Meu Personagem**.
-2. Escolha **3_Aiko_atualizada.json** e leia a prévia.
-3. Clique em **atualizar**.
+1. Na Aiko, aba Antecedentes, clique na chama ao lado de Afinidade Elemental.
+2. Coloque Fogo 3 e Vento 2 e confirme.
 
-**Deve acontecer:** O navegador baixa um backup. A prévia diz que Força fica 3 e Soco muda de 0 para 1. Depois, biografia, 10 de XP e 13 ryō continuam iguais. **Este é o teste mais importante.**
+**Deve acontecer:** A ficha mostra **Fogo 3, Vento 2**.
 
 - [ ] Certo
 
 ## Usar como jogador
 
-### Criar o jogador (j1)
-
-1. Como Narrador, abra Configurações, depois **User Management** (Usuários), e crie **Jogador Teste** com a função Player.
-2. Entre com ele no segundo navegador.
-
-**Deve acontecer:** Os dois ficam conectados ao mesmo tempo.
-
-- [ ] Certo
-
 ### Sem permissão para criar (j2)
 
-1. No jogador, abra a aba Atores.
+1. Como Narrador, desmarque **Create New Actors** para Player e recarregue a tela do jogador.
+2. No jogador, abra o botão **Preparar Ficha** e avance até o fim.
 
-**Deve acontecer:** O jogador não vê o botão Importar Personagens e não consegue criar um personagem no mundo. Anote se o botão Criar Personagem aparece.
+**Deve acontecer:** No lugar de Criar Personagem aparece Preparar Ficha. No final só é possível exportar.
 
 - [ ] Certo
 
 ### Com permissão para criar (j3)
 
-1. Como Narrador, em Configurações, abra **Configure Permissions** e marque **Create New Actors** para Player.
-2. Recarregue a tela do jogador e clique em **Criar Personagem**.
+1. Marque de novo a permissão e recarregue a tela do jogador.
 
-**Deve acontecer:** O Criador abre para o jogador.
-
-- [ ] Certo
-
-### Desconto de Afinidade (j4)
-
-1. No Criador, escolha um nome e o estilo Ninjutsu.
-2. Em Técnicas & Antecedentes, compre Focus 3 e Afinidade Elemental 3.
-3. Em Jutsus, coloque **Terra 3** no quadro de Afinidades e procure **Stone Barrier**.
-4. Troque para Fogo 3 e Terra 0 e olhe de novo.
-
-**Deve acontecer:** Com Terra 3, custa 2 PJ. Com Fogo 3, custa 3 PJ e ainda pode ser comprado.
+**Deve acontecer:** Aparece só **Criar Personagem**. O botão Create Actor do Foundry some para o jogador.
 
 - [ ] Certo
 
-### Exportar e concluir (j5)
+### Ficha bloqueada (j6)
 
-1. Volte para Terra 3, compre Stone Barrier e avance até o fim.
-2. Clique em **Exportar NRPG2** e depois em **Criar Personagem**.
+1. Bloqueie a ficha do jogador.
+2. No jogador, tente mudar Honra e Glória e criar um efeito.
+3. Como Narrador, mude um ponto de Honra.
 
-**Deve acontecer:** O arquivo é baixado, o personagem é criado e o jogador consegue abri-lo.
-
-- [ ] Certo
-
-### Bloquear a ficha (j6)
-
-1. Como Narrador, abra a ficha do jogador e use **Bloquear Ficha** no menu do topo.
-2. No jogador, tente mudar uma característica.
-3. Depois desbloqueie.
-
-**Deve acontecer:** Bloqueada, ela não muda. Desbloqueada, volta a mudar.
+**Deve acontecer:** O jogador não vê esses botões. O Narrador continua podendo mudar.
 
 - [ ] Certo
 
-## Combate com duas pessoas
+## Combate e itens
 
-### Preparar a cena (c1)
+### Soco ou Chute por botão (c3)
 
-1. Importe **5_Raiden_jogador.json** e **6_Gorou_adversario.json**.
-2. Clique com o botão direito no Raiden, abra a propriedade (Configure Ownership) e deixe o Jogador Teste como **Owner**.
-3. Da pasta Jutsus, arraste **Willow Dance** para a ficha do Raiden. É só para o teste.
-4. Crie uma cena, coloque os dois tokens e ative a cena.
-5. Selecione os dois e adicione-os ao combate.
+1. Suba o Chute do Raiden para 3.
+2. Em um combate, escolha a **Willow Dance**.
 
-**Deve acontecer:** Raiden e Gorou aparecem na aba de combate, nas duas telas.
+**Deve acontecer:** Aparecem os botões Soco e Chute. Com o Chute abaixo de 3, a carta usa Soco sem perguntar.
 
 - [ ] Certo
 
-### Escolher cartas em segredo (c2)
+### Alvos da Gian por botão (c5)
 
-1. Como Narrador, clique em **Iniciar Turno**.
-2. O jogador escolhe a **Gian** para o Raiden, no botão do punho.
-3. O Narrador escolhe **Soco Forte** para o Gorou.
+1. Escolha a Gian e, na vez do Raiden, clique em **Revelar Manobra**.
 
-**Deve acontecer:** Os dois ficam “Pronto”. O Narrador não vê qual carta o jogador escolheu.
+**Deve acontecer:** Aparecem três botões, com Dano 12, 11 e 10.
 
 - [ ] Certo
 
-### Trocar Gian por Willow e voltar (c3)
+### Sem o baralho (c10)
 
-1. O jogador troca para Willow Dance e responde **punch**.
-2. Abre a escolha de novo e confere a seleção atual.
-3. Depois troca de volta para Gian.
+1. Procure os botões Gerar Cartas e Devolver Cartas.
+2. Conte os cliques para escolher uma manobra pela janela de seleção.
 
-**Deve acontecer:** Cada troca é aceita, e a seleção atual mostra sempre a última carta.
-
-- [ ] Certo
-
-### Ordem e interrupção (c4)
-
-1. O Narrador clica em **Iniciar Execução**.
-2. Gorou (Velocidade 3) age primeiro. Antes de completar a ação dele, o jogador clica no botão da mão, **Interromper**.
-
-**Deve acontecer:** A vez passa para o Raiden (Velocidade 4), e a janela “Sua Vez!” abre uma única vez para o jogador.
+**Deve acontecer:** Os botões de cartas sumiram. Anote quantos cliques foram.
 
 - [ ] Certo
 
-### Cancelar e declarar a Gian (c5)
+### Origem do dano (x1)
 
-1. O jogador clica em **Revelar Manobra** e cancela a pergunta de alvos.
-2. Clica de novo e responde **1**.
-
-**Deve acontecer:** Cancelar não revela nem encerra a ação. Com 1 alvo, a carta mostra Velocidade 4 e Dano 12.
-
-- [ ] Certo
-
-### Rolar o dano (c6)
-
-1. O jogador marca o Gorou como alvo (cursor sobre o token e tecla T).
-2. Clica em **Rolar Manobra** e confere os números antes de rolar.
-
-**Deve acontecer:** A janela traz Inteligência 3, Focus 4, modificador +5 e Absorção do Gorou −3 (a dele é 4, e a Gian ignora 1). Total: 9 dados.
-
-- [ ] Certo
-
-### Voltar para quem foi interrompido (c7)
-
-1. O Narrador clica em **Completar Ação**.
-
-**Deve acontecer:** A vez volta para o Gorou. Quando ele termina, aparece **Próximo Turno**.
-
-- [ ] Certo
-
-### Jogador pula o turno (c8)
-
-1. Comece o próximo turno e escolha as cartas de novo.
-2. Na vez do Raiden, o jogador clica em **Pular Turno** e confirma.
-
-**Deve acontecer:** O Raiden fica “Pulado” e o combate continua, sem erro de permissão.
-
-- [ ] Certo
-
-### Efeito Derrubado (c9)
-
-1. No próximo turno, antes das escolhas, clique com o botão direito no token do Raiden e aplique **Derrubado (Knockdown)**.
-2. O jogador escolhe a Gian, e o Narrador inicia a execução.
-
-**Deve acontecer:** A Gian aparece com Velocidade 2, e agora o Raiden age antes do Gorou.
-
-- [ ] Certo
-
-### Cartas do Foundry (c10)
-
-1. Na ficha do Raiden, aba Jutsus, o Narrador clica em **Gerar Cartas**.
-2. Na fase de seleção, o jogador passa uma carta da mão para a **Mesa de Combate**.
-
-**Deve acontecer:** A manobra fica selecionada no combate. Conte quantos cliques foram necessários.
-
-- [ ] Certo
-
-## Itens e desconexão
-
-### Criar um jutsu à mão (x1)
-
-1. Na aba Itens, crie um item do tipo Jutsu, com descrição e custo de 2 Chakra.
-2. Em **Origem do dano**, escolha Atributo + Técnica, Força, Soco, 4, e clique em **Salvar origem**.
+1. Abra um jutsu criado à mão. Pode ser o da primeira rodada.
+2. Em Origem do dano, escolha Atributo + Técnica, Força, Soco e 4. Clique em **Salvar origem**.
 3. Feche e abra o item.
 
-**Deve acontecer:** A origem foi salva, e a descrição e o custo continuam lá.
+**Deve acontecer:** As opções aparecem e o que você salvou continua lá.
 
 - [ ] Certo
 
-### Mudar quantidade (x2)
+### Arremessar gasta uma kunai (x2)
 
-1. Na ficha da Aiko, abra a Kunai pelo botão de editar e mude a quantidade para 7.
+1. Na Aiko, suba Arremesso para 1 e, na aba Jutsus, clique em **Adicionar Manobras Básicas**.
+2. Em Recursos, equipe a Kunai no ícone da mão e anote a quantidade.
+3. Na aba Jutsus, clique no nome da manobra **Arremesso** e role com a Kunai marcada.
 
-**Deve acontecer:** A ficha mostra Kunai × 7.
-
-- [ ] Certo
-
-### Queda de conexão (x3)
-
-1. No meio de um combate, recarregue a tela do jogador (F5).
-
-**Deve acontecer:** Ele volta ao combate no mesmo ponto.
+**Deve acontecer:** A Kunai entra na rolagem, um aviso diz quantas restam e a quantidade cai 1.
 
 - [ ] Certo
 
 ## Impressões de uso
 
-- A ficha: algo difícil de achar ou de entender?
-- O combate: onde houve cliques demais ou espera?
-- O Criador: em que etapa um jogador novo travaria?
-- Versão do Foundry e navegador usados
+- As novas janelas ficaram claras? O que mudaria nelas?
+- O combate ficou mais rápido que na primeira rodada?
+- O que falta para você jogar uma sessão curta de teste?

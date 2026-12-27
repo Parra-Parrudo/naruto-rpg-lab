@@ -417,6 +417,7 @@
       "prerequisiteExists": "Este pré-requisito já existe."
     },
     "Settings": {
+      "UsarCartas": { "Name": "Usar o baralho do Foundry no combate", "Hint": "Mostra os botões de cartas. Desligado, as manobras são escolhidas só pela janela de seleção, que é mais rápida." },
       "AutoRollDamage": {
         "Name": "Rolar Dano Automaticamente",
         "Hint": "Rola o dano automaticamente quando um ataque é bem-sucedido."
@@ -585,6 +586,7 @@
       "unlocked": "Ficha de {name} desbloqueada."
     },
     "Chargen": {
+      "prepare": "Preparar Ficha",
       "title": "Criador de Personagens — Naruto RPG",
       "button": "Criar Personagem",
       "step0": "Perfil & Estilo",

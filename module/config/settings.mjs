@@ -45,6 +45,16 @@ export function registerSettings() {
     default: true,
   });
 
+  game.settings.register("naruto-rpg-lab", "usarCartas", {
+    name: "NARUTO_RPG.Settings.UsarCartas.Name",
+    hint: "NARUTO_RPG.Settings.UsarCartas.Hint",
+    scope: "world",
+    config: true,
+    type: Boolean,
+    default: false,
+    requiresReload: true,
+  });
+
   game.settings.register("naruto-rpg-lab", "autoAddTraitsOnImport", {
     name: "NARUTO_RPG.Settings.AutoAddTraitsOnImport.Name",
     hint: "NARUTO_RPG.Settings.AutoAddTraitsOnImport.Hint",

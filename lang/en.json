@@ -417,6 +417,7 @@
       "prerequisiteExists": "This prerequisite already exists."
     },
     "Settings": {
+      "UsarCartas": { "Name": "Use Foundry cards in combat", "Hint": "Shows the card buttons. When off, maneuvers are chosen only in the selection window." },
       "AutoRollDamage": {
         "Name": "Auto Roll Damage",
         "Hint": "Automatically roll damage when an attack succeeds."
@@ -585,6 +586,7 @@
       "unlocked": "{name}'s sheet unlocked."
     },
     "Chargen": {
+      "prepare": "Prepare Sheet",
       "title": "Character Creator — Naruto RPG",
       "button": "Create Character",
       "step0": "Profile & Style",

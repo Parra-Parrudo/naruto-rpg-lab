@@ -30,6 +30,8 @@ const BASICS_BY_TECH = { jab: "punch", strong: "punch", fierce: "punch", short: 
   fierce_slash: "armas_brancas", arremesso_basico: "arremesso" };
 const LAST_STEP = 6;
 
+const podeCriar = () => game.user.isGM || (game.user.can?.("ACTOR_CREATE") ?? false);
+
 export class NarutoRpgChargen extends HandlebarsApplicationMixin(ApplicationV2) {
   constructor(options = {}) {
     super(options);
@@ -335,6 +337,7 @@ export class NarutoRpgChargen extends HandlebarsApplicationMixin(ApplicationV2) 
       resChakra: this._finalChakra(), resWillpower: this._finalWillpower(), resHealth: this._finalHealth(),
       style,
       finalChakra: this._finalChakra(), finalWillpower: this._finalWillpower(), finalHealth: this._finalHealth(),
+      podeCriar: podeCriar(),
       canFinish: this.ready && c.bonusLeft >= 0 && c.jutsu.over === 0 && c.renownSpent <= RENOWN_POOL && !!s.profile.name && !!s.styleId,
       isLastStep: s.step === LAST_STEP,
       isFirstStep: s.step === 0,
@@ -579,6 +582,7 @@ export class NarutoRpgChargen extends HandlebarsApplicationMixin(ApplicationV2) 
   }
   static async _onFinish(){
     try {
+      if(!podeCriar())throw Error("Exporte a ficha e entregue ao Narrador")
       const d=this._documento()
       if([...game.actors].some(a=>a.system.importData?.characterId===d.id))throw Error("Ficha já criada")
       const actor = await Actor.create(this.prepararAtor(d), {nrpgResourcesPreset:true});

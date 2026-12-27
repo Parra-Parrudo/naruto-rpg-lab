@@ -208,7 +208,7 @@ export class NarutoRpgCombatant extends Combatant {
     const motor=this.selectedManeuver.motor;
     if(motor?.declarados && !motor.confirmado){
       try{
-        const carta=declararGian(this.actor,this.selectedManeuver);
+        const carta=await declararGian(this.actor,this.selectedManeuver);
         await this.setFlag(FLAG_SCOPE,COMBATANT_FLAGS.SELECTED_MANEUVER,carta);
       }catch(e){ui.notifications.warn(e.message);return false}
     }

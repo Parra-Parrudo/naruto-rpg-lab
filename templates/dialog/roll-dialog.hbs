@@ -71,7 +71,7 @@
     <ul class="fixed-modifier-list">
       {{#each fixedModifiers}}
       <li class="fixed-modifier-item">
-        <input type="checkbox" name="fixedMod-{{@index}}" id="fixedMod-{{@index}}" data-value="{{this.value}}" {{#if this.checked}}checked{{/if}} />
+        <input type="checkbox" name="fixedMod-{{@index}}" id="fixedMod-{{@index}}" data-value="{{this.value}}" {{#if this.weaponId}}data-weapon-id="{{this.weaponId}}"{{/if}} {{#if this.checked}}checked{{/if}} />
         <label for="fixedMod-{{@index}}">
           {{this.name}} ({{this.displayValue}})
         </label>

@@ -37,10 +37,12 @@
     {{!-- GM Controls --}}
     {{#if sfCombat.isGM}}
     <div class="nrpg-gm-controls">
+      {{#if usarCartas}}
       <button type="button" class="nrpg-control-btn nrpg-return-cards" data-action="returnCards" data-tooltip="{{localize 'NARUTO_RPG.Cards.returnBtnHint'}}">
         <i class="fas fa-undo"></i>
         {{localize "NARUTO_RPG.Cards.returnBtn"}}
       </button>
+      {{/if}}
       {{#if sfCombat.isSetup}}
       <button type="button" class="nrpg-control-btn nrpg-start-turn" data-action="startTurn">
         <i class="fas fa-play"></i>

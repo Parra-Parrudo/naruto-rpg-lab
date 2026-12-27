@@ -2,7 +2,8 @@
 import {NarutoRpgChargen} from '../apps/chargen.mjs'
 import {ler,estado,exigir,baixar,validarCriador} from '../motor/nrpg2.mjs'
 import {regras} from '../motor/motor.mjs'
-import {registro} from '../motor/afinidade.mjs'
+import {registro,ELEMENTOS} from '../motor/afinidade.mjs'
+import {tela} from '../motor/janela.mjs'
 import {CLAN_BY_NAME} from '../config/clans.mjs'
 const trava=new Set()
 const fonte=i=>i.type+'/'+i.system.sourceId
@@ -58,7 +59,9 @@ function construir(txt,aval,alvo){
  const novos=indice(data.items)
  const incluir=[],mudar=[],retirar=[],mantidos=[]
  const locais=a?[...a.items].filter(i=>dono(i)!==id):[]
- for(const [k,i] of novos){
+ for(const [k,i] of [...novos]){
+  // Manobra ou jutsu que o Narrador já pôs na ficha da mesa: fica o da mesa, sem repetir.
+  if(i.type==='specialManeuver'&&locais.some(j=>fonte(j)===k)){novos.delete(k);data.items=data.items.filter(x=>x!==i);continue}
   exigir(!locais.some(j=>fonte(j)===k),'Conflito com item local: '+k)
   const velho=anteriores.get(k)
   if(!velho)incluir.push(i)
@@ -82,9 +85,20 @@ function construir(txt,aval,alvo){
   }
   for(const [k,v] of Object.entries(data.system.resources))v.value=Math.min(v.max,a.system.resources[k].value)
  }
+ // Homônimo ganha número no nome da lista, para o Narrador saber qual é qual. O nome de perfil não muda.
+ const nome=data.name,mesmos=game.actors.filter(x=>x!==a&&(x.name===nome||x.system.profile?.characterName===nome)).length
+ if(!a&&mesmos){
+  let n=2;while(game.actors.some(x=>x.name===nome+' ('+n+')'))n++
+  data.name=nome+' ('+n+')'
+ }else if(a&&a.system.profile.characterName===nome)data.name=a.name
+ // Elemento treinado na mesa não se perde na atualização.
+ if(mantidos.some(([k])=>k==='background/afinidade_elemental')){
+  const x=data.flags['naruto-rpg-lab'].nrpg2a,y=a.flags['naruto-rpg-lab'].nrpg2a??{}
+  for(const e of ELEMENTOS)x['af_'+e]=Math.max(x['af_'+e]??0,y['af_'+e]??0)
+ }
  const jutsus=[...app.cg.jutsus,...app.cg.bonus.jutsus]
  const resumo={acao:a?'atualizar':'criar',id,ator:a?.id??null,nomeAnterior:a?.name,nome:data.name,
-  homonimos:game.actors.filter(x=>x.name===data.name&&x!==a).length,
+  homonimos:mesmos,
   renome:a?a.system.renown:data.system.renown,inicio:a?'Mantidos inventário, notas, renome e ryō da mesa':d.inicio,perfil:data.system.profile,afinidades:d.afinidades,avais:app.cg.lab2A,
   recursos:data.system.resources,pj:c.jutsu.used,bonus:c.bonusSpent,
   mantidosDaMesa:mantidos,incluir:incluir.map(fonte),retirar:retirar.map(fonte),alterar:mudar.filter(x=>a.items.get(x._id).system.value!==x['system.value']).map(x=>[fonte(a.items.get(x._id)),a.items.get(x._id).system.value,x['system.value']]),
@@ -144,8 +158,9 @@ export async function confirmar(resumo,acao,salvar=baixar){
   if(p.mudar.length)await a.updateEmbeddedDocuments('Item',p.mudar,opts)
   if(p.retirar.length)await a.deleteEmbeddedDocuments('Item',p.retirar.map(i=>i.id),opts)
   await a.update(campos(a,data),opts)
+  let pior=''
   const fim=indice([...a.items].filter(i=>dono(i)===id))
-  exigir(fim.size===data.items.length&&data.items.every(i=>fim.has(fonte(i))&&fim.get(fonte(i)).system.value===i.system.value),'Atualização incompleta')
+  exigir(fim.size===data.items.length&&data.items.every(i=>{const x=fim.get(fonte(i));if(!x||(i.system.value!==undefined&&x.system.value!==i.system.value)){pior=fonte(i);return false}return true}),'Atualização incompleta'+(pior?': '+nomeDe(pior):''))
   return a
  }catch(e){
   if(iniciou){
@@ -157,6 +172,7 @@ export async function confirmar(resumo,acao,salvar=baixar){
   throw e
  }finally{trava.delete(id)}
 }
+const AVAIS={arco:'O arco de história necessário aconteceu (Hachimon)',portoes:'Liberação dos Portões 7 e 8',sapos:'Contrato com os sapos',hashirama:'Herança de Hashirama (Mokuton)',enxerto:'Enxerto de células de Hashirama (Mokuton)',obito:'Origem do Kamui'}
 export function showPlayerCharacterImportDialog(a){return showCharacterImportDialog(a)}
 export function showCharacterImportDialog(alvo=null){
  gm()
@@ -167,34 +183,42 @@ export function showCharacterImportDialog(alvo=null){
    const f=input.files[0];if(!f)return
    exigir(f.size<500000,'Arquivo excessivo')
    const txt=await f.text(),d=ler(txt)
-   const aval={}
    const ids=[...d.aquisicoes.jutsus,...d.aquisicoes.bonus.jutsus]
-   for(const k of ['arco','portoes','sapos','hashirama','enxerto','obito']){
-    if(ids.some(id=>json(regras[id]?.req??{}).includes('aval.'+k)))aval[k]=confirm('O Narrador confirma este requisito? '+k)
-   }
-   if(ids.includes('kamui'))aval.eterno=confirm('O Narrador confirma o Mangekyō Eterno?')
+   const campos=Object.entries(AVAIS).filter(([k])=>ids.some(id=>json(regras[id]?.req??{}).includes('aval.'+k))).map(([k,rotulo])=>({k,rotulo,marca:true}))
+   if(ids.includes('kamui'))campos.push({k:'eterno',rotulo:'Possui o Mangekyō Sharingan Eterno',marca:true})
+   const aval=campos.length?await tela.perguntar('O Narrador confirma?',campos):{}
+   if(!aval)return
    const r=previa(txt,aval,alvo)
    if(!await mostrar(r))return
    const actor=await confirmar(r,r.acao)
-   ui.notifications.info('Ficha NRPG2 conferida: '+actor.name)
-  }catch(e){ui.notifications.error(e.message)}
+   if(!r.ator){ui.notifications.info('Ficha criada: '+actor.name);actor.sheet?.render(true);return}
+   await tela.janela({titulo:'Ficha atualizada: '+actor.name,texto:mudancas(r).join('\n').trim()||'Nenhum valor mudou: a ficha já estava igual ao arquivo.'})
+  }catch(e){
+   console.error('Naruto RPG | Importação:',e)
+   await tela.janela({titulo:'A importação não foi feita',alerta:e.message,texto:'Nada foi alterado, a menos que o aviso acima fale em falha na reversão. Tire uma foto desta tela.'})
+  }
  }
  input.click()
 }
 
 const nomeDe=k=>{const [t,id]=k.split(/\/(.*)/s);return game.items.find(i=>i.type===t&&i.system.sourceId===id)?.name??k}
+function mudancas(r){
+ const L=[],lista=(t,x)=>{if(x.length)L.push('',t,...x.map(y=>'  • '+y))}
+ lista('MUDA',r.alterar.map(([k,a,b])=>nomeDe(k)+': '+a+' → '+b))
+ lista('ENTRA na ficha',r.incluir.map(nomeDe))
+ lista('SAI da ficha',r.retirar.map(nomeDe))
+ lista('FICA como está, porque evoluiu na mesa',r.mantidosDaMesa.map(([k,a,b])=>nomeDe(k)+': fica '+a+' (a ficha diz '+b+')'))
+ return L
+}
 export function legivel(r){
  const L=[],lista=(t,x)=>{if(x.length)L.push('',t,...x.map(y=>'  • '+y))}
  L.push(r.ator?'Atualizar: '+(r.nomeAnterior===r.nome?r.nome:r.nomeAnterior+' → '+r.nome):'Criar: '+r.nome)
- if(r.homonimos)L.push('ATENÇÃO: há '+r.homonimos+' outro(s) personagem(ns) com este nome. Eles não serão alterados.')
  L.push('Clã: '+(r.perfil.stable||'—')+' | Vila: '+(r.perfil.schoolName||'—'))
  const v=r.recursos;L.push('Saúde '+v.health.value+'/'+v.health.max+' | Chakra '+v.chi.value+'/'+v.chi.max+' | Força de Vontade '+v.willpower.value+'/'+v.willpower.max)
  L.push('Pontos de Jutsu usados: '+r.pj+' | Pontos de Bônus usados: '+r.bonus)
  lista('Afinidades',Object.entries(r.afinidades).filter(([,n])=>n).map(([k,n])=>k+' '+n))
- lista('Mantido como está na mesa, porque evoluiu',r.mantidosDaMesa.map(([k,a,b])=>nomeDe(k)+': fica '+a+' (a ficha diz '+b+')'))
- lista('Muda',r.alterar.map(([k,a,b])=>nomeDe(k)+': '+a+' → '+b))
- lista('SAI da ficha',r.retirar.map(nomeDe))
- lista(r.ator?'Entra na ficha':'Itens da ficha',r.incluir.map(nomeDe))
+ if(r.ator)L.push(...(mudancas(r).length?mudancas(r):['','Nenhum valor vai mudar: a ficha já está igual ao arquivo.']))
+ else lista('Itens da ficha',r.incluir.map(nomeDe))
  if(typeof r.inicio==='string')L.push('',r.inicio);else L.push('','Dinheiro inicial: '+r.inicio.ryo+' ryō')
  lista('Confirmações do Narrador',Object.entries(r.avais).filter(([k,x])=>x===true).map(([k])=>k))
  lista('Confira o requisito no livro',r.conferirNoLivro.map(k=>nomeDe('specialManeuver/'+k)))
@@ -202,19 +226,11 @@ export function legivel(r){
  return L.join('\n')
 }
 function mostrar(r){
- return new Promise(resolve=>{
-  const box=document.createElement('dialog')
-  box.style.cssText='max-width:min(680px,94vw);max-height:85vh;padding:20px;overflow:auto;background:#faf8f2;color:#192a33'
-  const t=document.createElement('h2'),p=document.createElement('p'),pre=document.createElement('pre')
-  t.textContent='NRPG2 • '+r.acao+' • '+r.nome
-  p.textContent='Confira o ID, os custos e os requisitos narrativos. '+(r.ator?'A atualização solicitará o download de um backup.':'Um novo personagem será criado.')
-  pre.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;max-height:48vh;overflow:auto'
-  pre.textContent=legivel(r)
-  box.append(t,p,pre)
-  for(const op of ['Cancelar',r.acao]){
-   const b=document.createElement('button');b.type='button';b.textContent=op;b.onclick=()=>box.close(op);box.append(b)
-  }
-  box.onclose=()=>{box.remove();resolve(box.returnValue===r.acao)}
-  document.body.append(box);box.showModal()
- })
+ return tela.janela({
+  titulo:r.ator?'Atualizar '+r.nome:'Criar '+r.nome,
+  alerta:r.homonimos?(r.ator?'Atenção: existe outro personagem com este nome. Só este será atualizado.'
+   :'Já existe personagem com este nome. Isto vai criar OUTRO, que aparecerá na lista como “'+r.nome+'”. O que já existe não muda.'):'',
+  texto:legivel(r)+(r.ator?'\n\nAo confirmar, o navegador baixa um backup da ficha atual.':''),
+  botoes:[['sim',r.ator?'Atualizar este personagem':r.homonimos?'Criar outro personagem':'Criar personagem',true],[null,'Cancelar']]
+ }).then(x=>x==='sim')
 }

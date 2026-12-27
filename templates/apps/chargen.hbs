@@ -273,7 +273,11 @@
     <button type="button" data-action="prevStep" {{#if isFirstStep}}disabled{{/if}}><i class="fas fa-arrow-left"></i> {{localize "NARUTO_RPG.Chargen.prev"}}</button>
     {{#if isLastStep}}
     <button type="button" data-action="exportar">Exportar NRPG2</button>
+    {{#if podeCriar}}
     <button type="button" class="nrpg-cg-finish" data-action="finish" {{#unless canFinish}}disabled{{/unless}}><i class="fas fa-user-ninja"></i> {{localize "NARUTO_RPG.Chargen.finish"}}</button>
+    {{else}}
+    <span>Exporte a ficha e entregue o arquivo ao Narrador.</span>
+    {{/if}}
     {{else}}
     <button type="button" data-action="nextStep">{{localize "NARUTO_RPG.Chargen.next"}} <i class="fas fa-arrow-right"></i></button>
     {{/if}}

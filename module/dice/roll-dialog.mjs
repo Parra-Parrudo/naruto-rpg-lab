@@ -368,6 +368,7 @@ export class NarutoRpgRollDialog extends DialogV2 {
       targetActorId,
       targetName,
       isDamageRoll,
+      weaponIds: [...(dialogElement?.querySelectorAll('.fixed-modifier-item input[data-weapon-id]:checked') ?? [])].map((cb) => cb.dataset.weaponId),
     };
   }
 

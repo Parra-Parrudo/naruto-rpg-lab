@@ -1,4 +1,4 @@
-import {resolverSelecao,visivel} from "../motor/foundry.mjs";
+import {escolher,visivel} from "../motor/foundry.mjs";
 /**
  * Naruto RPG Maneuver Selection Dialog
  * Displays available maneuvers for a combatant to select during the selection phase
@@ -166,7 +166,7 @@ export class ManeuverSelectionDialog extends foundry.applications.api.Handlebars
       return;
     }
 
-    const preparedManeuver = resolverSelecao(actor,maneuver,calculateManeuverStats(actor,maneuver));
+    const preparedManeuver = await escolher(actor,maneuver,calculateManeuverStats(actor,maneuver));
     if(!preparedManeuver)return;
 
     // Get wits and perception for tiebreaker calculation

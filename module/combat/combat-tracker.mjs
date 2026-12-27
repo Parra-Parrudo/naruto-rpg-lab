@@ -75,6 +75,7 @@ export class NarutoRpgCombatTracker extends foundry.applications.sidebar.tabs.Co
     context.combatIndex = combat ? combats.findIndex(c => c.id === combat.id) + 1 : 0;
     context.viewed = combat;
 
+    context.usarCartas = game.settings.get("naruto-rpg-lab", "usarCartas") === true;
     // Always provide sfCombat context for template
     if (!combat) {
       context.sfCombat = {
