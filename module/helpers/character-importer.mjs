@@ -16,7 +16,9 @@ const dados=a=>a.system.importData
 const identificados=id=>game.actors.filter(a=>dados(a)?.characterId===id)
 const planos=new WeakMap()
 const versao=ator=>JSON.stringify(ator.toObject())
-const opts={nrpgResourcesPreset:true}
+// O Foundry escreve dentro do objeto de opções (parent, pack...). Reaproveitá-lo fazia a gravação
+// seguinte achar que o Ator era um item dele mesmo. Por isso, um objeto novo a cada chamada.
+const opts=()=>({nrpgResourcesPreset:true})
 const json=JSON.stringify
 function indice(items){
  const m=new Map()
@@ -101,6 +103,7 @@ function construir(txt,aval,alvo){
   homonimos:mesmos,
   renome:a?a.system.renown:data.system.renown,inicio:a?'Mantidos inventário, notas, renome e ryō da mesa':d.inicio,perfil:data.system.profile,afinidades:d.afinidades,avais:app.cg.lab2A,
   recursos:data.system.resources,pj:c.jutsu.used,bonus:c.bonusSpent,
+  niveis:data.items.map(i=>({k:fonte(i),tipo:i.type,cat:i.system.category??'',nome:i.name,valor:i.system.value??null,qtd:i.system.quantity??null})),
   mantidosDaMesa:mantidos,incluir:incluir.map(fonte),retirar:retirar.map(fonte),alterar:mudar.filter(x=>a.items.get(x._id).system.value!==x['system.value']).map(x=>[fonte(a.items.get(x._id)),a.items.get(x._id).system.value,x['system.value']]),
   conferirNoLivro:jutsus.filter(x=>!Object.hasOwn(regras,x))}
  const backup=a?structuredClone(a.toObject()):null
@@ -124,12 +127,12 @@ async function restaurar(p){
  const antigos=backup.items.filter(i=>dono(i)===id)
  const ids=new Set(antigos.map(i=>i._id))
  const extras=[...a.items].filter(i=>dono(i)===id&&!ids.has(i.id)).map(i=>i.id)
- if(extras.length)await a.deleteEmbeddedDocuments('Item',extras,opts)
+ if(extras.length)await a.deleteEmbeddedDocuments('Item',extras,opts())
  const ausentes=antigos.filter(i=>!a.items.get(i._id))
- if(ausentes.length)await a.createEmbeddedDocuments('Item',ausentes,{...opts,keepId:true})
+ if(ausentes.length)await a.createEmbeddedDocuments('Item',ausentes,{...opts(),keepId:true})
  const valores=antigos.filter(i=>i.system.value!==undefined).map(i=>({_id:i._id,'system.value':i.system.value,'flags.naruto-rpg-lab.nrpg2Base':base(i)??null}))
- if(valores.length)await a.updateEmbeddedDocuments('Item',valores,opts)
- await a.update(campos(a,backup),opts)
+ if(valores.length)await a.updateEmbeddedDocuments('Item',valores,opts())
+ await a.update(campos(a,backup),opts())
 }
 export async function confirmar(resumo,acao,salvar=baixar){
  gm()
@@ -146,7 +149,7 @@ export async function confirmar(resumo,acao,salvar=baixar){
   if(!a){
    data.flags["naruto-rpg-lab"].operacao=crypto.randomUUID()
    iniciou=true
-   const novo=await Actor.create(data,opts)
+   const novo=await Actor.create(data,opts())
    exigir(novo&&novo.items.size===data.items.length,'Criação incompleta')
    return novo
   }
@@ -154,10 +157,10 @@ export async function confirmar(resumo,acao,salvar=baixar){
   await salvar('Backup-'+id+'-'+Date.now()+'.json',structuredClone(backup))
   exigir(versao(a)===json(backup),'Ator alterado após a prévia')
   iniciou=true
-  if(p.incluir.length)await a.createEmbeddedDocuments('Item',p.incluir,opts)
-  if(p.mudar.length)await a.updateEmbeddedDocuments('Item',p.mudar,opts)
-  if(p.retirar.length)await a.deleteEmbeddedDocuments('Item',p.retirar.map(i=>i.id),opts)
-  await a.update(campos(a,data),opts)
+  if(p.incluir.length)await a.createEmbeddedDocuments('Item',p.incluir,opts())
+  if(p.mudar.length)await a.updateEmbeddedDocuments('Item',p.mudar,opts())
+  if(p.retirar.length)await a.deleteEmbeddedDocuments('Item',p.retirar.map(i=>i.id),opts())
+  await a.update(campos(a,data),opts())
   let pior=''
   const fim=indice([...a.items].filter(i=>dono(i)===id))
   exigir(fim.size===data.items.length&&data.items.every(i=>{const x=fim.get(fonte(i));if(!x||(i.system.value!==undefined&&x.system.value!==i.system.value)){pior=fonte(i);return false}return true}),'Atualização incompleta'+(pior?': '+nomeDe(pior):''))
@@ -225,12 +228,36 @@ export function legivel(r){
  L.push('','Identidade da ficha: '+r.id)
  return L.join('\n')
 }
+const ELEM={agua:'Água',terra:'Terra',raio:'Raio',fogo:'Fogo',vento:'Vento'}
+export function secoesDe(r){
+ const de=(t,f=()=>true)=>r.niveis.filter(i=>i.tipo===t&&f(i)),nivel=l=>l.map(i=>({nome:i.nome,nivel:i.valor})),qtd=l=>l.map(i=>({nome:i.nome,texto:'× '+(i.qtd??1)})),so=l=>l.map(nome=>({nome}))
+ const v=r.recursos,S=[],pos=(t,itens,destaque)=>{if(itens.length)S.push({titulo:t,itens,destaque})}
+ const estilo=de('fightingStyle')[0]?.nome
+ pos('Perfil',[['Estilo',estilo],['Clã',r.perfil.stable],['Vila',r.perfil.schoolName],['Saúde',v.health.value+' / '+v.health.max],['Chakra',v.chi.value+' / '+v.chi.max],['Força de Vontade',v.willpower.value+' / '+v.willpower.max]].map(([nome,t])=>({nome,texto:t||'—'})))
+ if(r.ator){
+  pos('Muda',r.alterar.map(([k,a,b])=>({nome:nomeDe(k),texto:a+' → '+b})),true)
+  pos('Entra na ficha',so(r.incluir.map(nomeDe)),true)
+  pos('Sai da ficha',so(r.retirar.map(nomeDe)),true)
+  pos('Fica como está, porque evoluiu na mesa',r.mantidosDaMesa.map(([k,a,b])=>({nome:nomeDe(k),texto:'fica '+a+' (ficha: '+b+')'})),true)
+  if(!mudancas(r).length)pos('Resultado',so(['Nenhum valor vai mudar: a ficha já está igual ao arquivo.']),true)
+  return S
+ }
+ for(const [c,t] of [['physical','Atributos Físicos'],['social','Atributos Sociais'],['mental','Atributos Mentais']])pos(t,nivel(de('attribute',i=>i.cat===c)))
+ pos('Habilidades',nivel(de('ability',i=>i.valor>0)));pos('Técnicas',nivel(de('technique',i=>i.valor>0)))
+ pos('Antecedentes',de('background',i=>i.valor>0).map(i=>i.k==='background/afinidade_elemental'?{nome:i.nome,texto:Object.entries(r.afinidades).filter(([,n])=>n).map(([k,n])=>ELEM[k]+' '+n).join(', ')}:{nome:i.nome,nivel:i.valor}))
+ const jut=new Set(r.conferirNoLivro.map(k=>'specialManeuver/'+k)),man=de('specialManeuver'),eJutsu=i=>jut.has(i.k)||Object.hasOwn(regras,i.k.split('/')[1])
+ pos('Jutsus • '+r.pj+' de 7 Pontos de Jutsu',so(man.filter(eJutsu).map(i=>i.nome)));pos('Manobras básicas',so(man.filter(i=>!eJutsu(i)).map(i=>i.nome)))
+ pos('Equipamento',[...qtd([...de('weapon'),...de('equipment')]),{nome:'Dinheiro',texto:r.inicio.ryo+' ryō'}])
+ return S
+}
 function mostrar(r){
+ const av=Object.entries(r.avais).filter(([k,x])=>x===true&&AVAIS[k]).map(([k])=>AVAIS[k])
  return tela.janela({
   titulo:r.ator?'Atualizar '+r.nome:'Criar '+r.nome,
   alerta:r.homonimos?(r.ator?'Atenção: existe outro personagem com este nome. Só este será atualizado.'
    :'Já existe personagem com este nome. Isto vai criar OUTRO, que aparecerá na lista como “'+r.nome+'”. O que já existe não muda.'):'',
-  texto:legivel(r)+(r.ator?'\n\nAo confirmar, o navegador baixa um backup da ficha atual.':''),
+  secoes:secoesDe(r),
+  texto:[av.length?'Confirmado pelo Narrador: '+av.join('; ')+'.':'',r.conferirNoLivro.length?'Confira no livro os requisitos narrativos destes jutsus: '+r.conferirNoLivro.map(k=>nomeDe('specialManeuver/'+k)).join(', ')+'.':'',r.ator?'Inventário, notas, renome e dinheiro da mesa ficam como estão. Ao confirmar, o navegador baixa um backup da ficha atual.':''].filter(Boolean).join('\n\n'),
   botoes:[['sim',r.ator?'Atualizar este personagem':r.homonimos?'Criar outro personagem':'Criar personagem',true],[null,'Cancelar']]
  }).then(x=>x==='sim')
 }

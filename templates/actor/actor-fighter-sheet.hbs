@@ -172,7 +172,7 @@
           <ul class="trait-list">
             {{#each items.backgrounds as |bg|}}
             <li class="trait-item {{#if bg.hasModifiers}}has-modifiers{{/if}}" data-item-id="{{bg.id}}">
-              <a class="trait-name rollable" data-action="rollTrait" title="{{localize 'NARUTO_RPG.Roll.click'}}">{{bg.name}}{{#if bg.afinidade}} • {{bg.afinidade}}{{/if}}</a>
+              <a class="trait-name rollable" data-action="rollTrait" title="{{localize 'NARUTO_RPG.Roll.click'}}">{{bg.name}}{{#if bg.elementos.length}}{{#each bg.elementos as |e|}} <i class="fas {{e.icone}}"></i> {{e.texto}}{{/each}}{{else}}{{#if bg.afinidade}} • {{bg.afinidade}}{{/if}}{{/if}}</a>
               {{{circlePips bg.effectiveValue 6 baseValue=bg.baseValue}}}
             </li>
             {{/each}}
@@ -584,10 +584,10 @@
         {{#each items.backgrounds as |bg|}}
         <div class="bg-detail-card" data-item-id="{{bg.id}}">
           <div class="bg-detail-header">
-            <a class="trait-name rollable" data-action="rollTrait" title="{{localize 'NARUTO_RPG.Roll.click'}}">{{bg.name}}{{#if bg.afinidade}} • {{bg.afinidade}}{{/if}}</a>
+            <a class="trait-name rollable" data-action="rollTrait" title="{{localize 'NARUTO_RPG.Roll.click'}}">{{bg.name}}{{#if bg.elementos.length}}{{#each bg.elementos as |e|}} <i class="fas {{e.icone}}"></i> {{e.texto}}{{/each}}{{else}}{{#if bg.afinidade}} • {{bg.afinidade}}{{/if}}{{/if}}</a>
             {{{circlePips bg.effectiveValue 6 baseValue=bg.baseValue}}}
             {{#if bg.afinidade}}{{#if @root.isGM}}
-            <a class="bg-edit" data-action="editAfinidade" title="Definir os elementos"><i class="fas fa-fire"></i></a>
+            <a class="bg-edit" data-action="editAfinidade" title="Definir os elementos"><i class="fas fa-sliders"></i> Ajustar elementos</a>
             {{/if}}{{/if}}
             {{#unless @root.isImported}}
             <a class="bg-edit" data-action="editItem" data-item-id="{{bg.id}}" title="{{localize 'NARUTO_RPG.Common.edit'}}"><i class="fas fa-edit"></i></a>

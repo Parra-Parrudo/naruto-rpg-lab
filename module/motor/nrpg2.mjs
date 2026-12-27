@@ -76,6 +76,8 @@ export function validarCriador(app){
    if(s.prio[g])exigir(Object.hasOwn(s.prio[g],m.system.category),'Categoria inválida: '+id)
   }
  }
+ const falta=app._faltaCla()
+ exigir(!falta.length,'O clã '+s.profile.cla+' exige: '+falta.join(', '))
  const pontos=elementos.reduce((n,k)=>n+(s.lab2A?.['af_'+k]??0),0)
  exigir(pontos===app._total('bgs','afinidade_elemental'),'Distribua exatamente os pontos comprados de Afinidade entre os elementos')
  const ids=[...s.jutsus,...s.bonus.jutsus]

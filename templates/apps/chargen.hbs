@@ -12,11 +12,12 @@
     <span class="nrpg-cg-namebox nrpg-cg-noexp">{{name}}</span>
     {{/if}}
     <span class="nrpg-cg-ctrl">
-      <button type="button" data-action="adjust" data-pool="{{pool}}" data-id="{{id}}" data-delta="-1">-</button>
+      <button type="button" data-action="adjust" data-pool="{{pool}}" data-id="{{id}}" data-delta="-1" {{#if travado}}disabled{{/if}}>-</button>
       <strong>{{value}}</strong>
       <button type="button" data-action="adjust" data-pool="{{pool}}" data-id="{{id}}" data-delta="1">+</button>
     </span>
   </div>
+  {{#if motivo}}<p class="nrpg-cg-trava"><i class="fas fa-lock"></i> {{motivo}}</p>{{/if}}
   {{/inline}}
 
   {{#* inline "nrpgBonusRow"}}
@@ -50,6 +51,7 @@
       {{#each reqs as |r|}}<span class="nrpg-cg-req {{#if r.met}}met{{else}}unmet{{/if}}">{{#if r.met}}✓{{else}}✗{{/if}} {{r.label}}</span>{{/each}}
     </div>
     {{/if}}
+    {{#if semPontos}}<div class="nrpg-cg-jnote">custa mais do que os pontos que restam</div>{{/if}}
     {{#if inOther}}<div class="nrpg-cg-jnote">já comprado na outra etapa</div>{{/if}}
     <details class="nrpg-cg-jdetails">
       <summary><i class="fas fa-book-open"></i> Descrição &amp; Regras</summary>
@@ -75,8 +77,11 @@
     <span class="{{#if (lt calc.bonusLeft 0)}}nrpg-cg-neg{{/if}}">
       <i class="fas fa-star"></i> {{localize "NARUTO_RPG.Chargen.bonusLeft"}}: <strong>{{calc.bonusLeft}}</strong>/15
     </span>
-    <span><i class="fas fa-fire"></i> {{localize "NARUTO_RPG.Chargen.jutsuPoints"}}: <strong>{{calc.jutsu.used}}</strong>/{{calc.jutsu.limit}}</span>
+    <span class="{{#if calc.jutsu.over}}nrpg-cg-neg{{/if}}"><i class="fas fa-fire"></i> {{localize "NARUTO_RPG.Chargen.jutsuPoints"}}: <strong>{{calc.jutsu.used}}</strong>/{{calc.jutsu.limit}}</span>
   </div>
+
+  {{#if faltaCla}}<p class="nrpg-cg-trava nrpg-cg-falta"><i class="fas fa-triangle-exclamation"></i> O clã ainda exige: {{faltaCla}}. Compre em Antecedentes ou com Pontos de Bônus.</p>{{/if}}
+  {{#if calc.jutsu.over}}<p class="nrpg-cg-trava nrpg-cg-falta"><i class="fas fa-triangle-exclamation"></i> Passou {{calc.jutsu.over}} do limite de Pontos de Jutsu. Retire um jutsu.</p>{{/if}}
 
   <section class="nrpg-cg-body">
 
@@ -175,10 +180,13 @@
     {{!-- PASSO 4: Jutsus (Pontos de Jutsu) --}}
     {{#if isStep.[4]}}
     <div class="nrpg-cg-filters">
-      <input type="text" class="nrpg-jutsu-search" placeholder="{{localize 'NARUTO_RPG.Chargen.search'}}" value="{{state.filter}}" />
+      <input type="text" id="nrpg-busca-jutsu" class="nrpg-jutsu-search" placeholder="{{localize 'NARUTO_RPG.Chargen.search'}}" value="{{state.filter}}" />
       <select data-jfilter="filterCat"><option value="">Todas as técnicas</option>{{#each jutsuCatOptions as |o|}}<option value="{{o.key}}" {{#if o.selected}}selected{{/if}}>{{o.label}}</option>{{/each}}</select>
       <select data-jfilter="filterClan"><option value="">Todos os clãs</option>{{#each jutsuClanOptions as |o|}}<option value="{{o.name}}" {{#if o.selected}}selected{{/if}}>{{o.name}}</option>{{/each}}</select>
+      <select data-jfilter="mostrar" title="O que mostrar">{{#each mostrarOptions as |o|}}<option value="{{o.key}}" {{#if o.selected}}selected{{/if}}>{{o.label}}</option>{{/each}}</select>
+      <select data-jfilter="ordem" title="Ordenar">{{#each ordemOptions as |o|}}<option value="{{o.key}}" {{#if o.selected}}selected{{/if}}>{{o.label}}</option>{{/each}}</select>
     </div>
+    <p class="nrpg-cg-resta">Restam <strong>{{jutsuResta}}</strong> Pontos de Jutsu • mostrando {{jutsuMostra}} de {{jutsuTotal}}</p>
     <div class="nrpg-cg-jutsus">
       {{#each jutsuRows as |j|}}{{> nrpgJutsuRow j}}{{/each}}
     </div>
@@ -258,9 +266,11 @@
 
     <h4>{{localize "NARUTO_RPG.Tabs.maneuvers"}} — {{localize "NARUTO_RPG.Chargen.bonusJutsus"}}</h4>
     <div class="nrpg-cg-filters">
-      <input type="text" class="nrpg-bjutsu-search" placeholder="{{localize 'NARUTO_RPG.Chargen.search'}}" value="{{state.bfilter}}" />
+      <input type="text" id="nrpg-busca-bonus" class="nrpg-bjutsu-search" placeholder="{{localize 'NARUTO_RPG.Chargen.search'}}" value="{{state.bfilter}}" />
       <select data-jfilter="bfilterCat"><option value="">Todas as técnicas</option>{{#each bjutsuCatOptions as |o|}}<option value="{{o.key}}" {{#if o.selected}}selected{{/if}}>{{o.label}}</option>{{/each}}</select>
       <select data-jfilter="bfilterClan"><option value="">Todos os clãs</option>{{#each bjutsuClanOptions as |o|}}<option value="{{o.name}}" {{#if o.selected}}selected{{/if}}>{{o.name}}</option>{{/each}}</select>
+      <select data-jfilter="mostrar" title="O que mostrar">{{#each mostrarOptions as |o|}}<option value="{{o.key}}" {{#if o.selected}}selected{{/if}}>{{o.label}}</option>{{/each}}</select>
+      <select data-jfilter="ordem" title="Ordenar">{{#each ordemOptions as |o|}}<option value="{{o.key}}" {{#if o.selected}}selected{{/if}}>{{o.label}}</option>{{/each}}</select>
     </div>
     <div class="nrpg-cg-jutsus">
       {{#each bonusJutsuRows as |j|}}{{> nrpgJutsuRow j}}{{/each}}

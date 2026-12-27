@@ -50,7 +50,7 @@ export const CLANS = [
     "expansion": false,
     "emoji": "🐛",
     "vila": "Konoha",
-    "req": "Clã Notável 3 (técnicas exclusivas)",
+    "req": "Clã Notável 3 + Mascote 2 (Kikkai)",
     "texto": "Hospedam colônias de insetos especiais (kikaichu) dentro do próprio corpo desde o nascimento. Os insetos drenam o chakra do inimigo e servem de rastreadores silenciosos."
   },
   {
@@ -58,7 +58,7 @@ export const CLANS = [
     "expansion": false,
     "emoji": "🐺",
     "vila": "Konoha",
-    "req": "Clã Notável 3 + Mascote 3 (cão ninja)",
+    "req": "Clã Notável 3 + Mascote (qualquer nível)",
     "texto": "Lutam em parceria com cães ninja (ninken), sincronizando ataques ferozes. Sentidos animalescos aguçados, sobretudo olfato. Selvagens, leais e instintivos."
   },
   {
@@ -98,7 +98,7 @@ export const CLANS = [
     "expansion": true,
     "emoji": "🦴",
     "vila": "Kirigakure",
-    "req": "Clã Notável 5 (Doujutsu corporal)",
+    "req": "Clã Notável 5 para o Shikotsumyaku; sem a linhagem, pode ser menor",
     "texto": "Clã guerreiro de fisiologia única: o Shikotsumyaku permite manipular, endurecer e projetar os próprios ossos como armas e armadura. Ferozes e orgulhosos do combate."
   },
   {
@@ -106,7 +106,7 @@ export const CLANS = [
     "expansion": true,
     "emoji": "💧",
     "vila": "Kirigakure",
-    "req": "Clã Notável 4 · Afinidade Água",
+    "req": "Clã Notável 5",
     "texto": "Capazes de liquefazer o próprio corpo em água, tornando-se intangíveis a ataques físicos. Mais fortes perto de grandes massas de água. Clã de Suigetsu."
   },
   {
@@ -122,7 +122,7 @@ export const CLANS = [
     "expansion": true,
     "emoji": "🧲",
     "vila": "Sunagakure",
-    "req": "Clã Notável 4 · Afinidade Terra",
+    "req": "Clã Notável 4 · Afinidade Vento 2 e Terra 2",
     "texto": "Linhagem recorrente na família dos Kazekages. O Jiton (Liberação Magnética) magnetiza o chakra para controlar metais e areia com precisão cirúrgica. O caso de Gaara é amplificado pelo Bijuu Shukaku."
   },
   {
@@ -252,3 +252,23 @@ export const CLAN_BY_NAME = Object.fromEntries(CLANS.map((c) => [c.name, c]));
 export function clanRequiredFor(sourceId) {
   return JUTSU_CLAN[sourceId] ?? null;
 }
+
+
+/**
+ * Antecedentes que o livro exige de quem nasce no clã (básico, pp. 90-98; Expansão, pp. 20-48).
+ * min: não pode ficar abaixo. inicial: valor sugerido ao escolher o clã. af: alternativas de Afinidade.
+ * Sarutobi, Hatake, Senju e Namikaze não têm nível obrigatório no livro.
+ */
+const so = (n) => ({ min: { cla_notavel: n } });
+export const EXIGE_CLA = {
+  Uchiha: so(5), Hyuuga: so(5), Nara: so(3), Akimichi: so(3), Yamanaka: so(3),
+  Aburame: { min: { cla_notavel: 3, mascote: 2 } },
+  Inuzuka: { min: { cla_notavel: 3, mascote: 1 } },
+  Uzumaki: so(3), Fuuma: so(3), Yotsuki: so(3), Hozuki: so(5),
+  Yuki: { min: { cla_notavel: 4 }, af: [{ agua: 1, vento: 1 }] },
+  Kaguya: { min: { cla_notavel: 1 }, inicial: { cla_notavel: 5 }, nota: "5 para usar o Shikotsumyaku; sem a linhagem, pode baixar" },
+  Terumi: { min: { cla_notavel: 4 }, af: [{ fogo: 1, agua: 1 }, { fogo: 1, terra: 1 }] },
+  "Linhagem Kazekage": { min: { cla_notavel: 4 }, af: [{ vento: 2, terra: 2 }] },
+  Hoshigaki: { min: { cla_notavel: 3 }, af: [{ agua: 1 }] },
+  Shimura: { min: { cla_notavel: 3 }, af: [{ vento: 1 }] },
+};

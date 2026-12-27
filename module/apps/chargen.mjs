@@ -1,5 +1,5 @@
 import {ficha,validarCriador,baixar} from "../motor/nrpg2.mjs";
-import {afinidades,faltam,rotulo,registro} from "../motor/afinidade.mjs";
+import {afinidades,faltam,rotulo,registro,NOMES} from "../motor/afinidade.mjs";
 import {regras as regras2A,avaliar,maiorPortao,tetoCriacao} from "../motor/motor.mjs";
 /**
  * Naruto RPG - Criador de Personagens Guiado
@@ -12,7 +12,7 @@ import {regras as regras2A,avaliar,maiorPortao,tetoCriacao} from "../motor/motor
  */
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
-import { CLANS, CLAN_BY_NAME, clanRequiredFor } from "../config/clans.mjs";
+import { CLANS, CLAN_BY_NAME, clanRequiredFor, EXIGE_CLA } from "../config/clans.mjs";
 
 const BONUS_COST = { attrs: 5, abils: 2, techs: 5, bgs: 1, chakra: 1, willpower: 1, health: 3, tempRenown: 1 };
 const JUTSU_BONUS_MULT = 4; // jutsu comprado com bonus custa (PJ x4)
@@ -29,6 +29,16 @@ const BASICS_BY_TECH = { jab: "punch", strong: "punch", fierce: "punch", short: 
   roundhouse: "kick", block: "block", jab_slash: "armas_brancas", strong_slash: "armas_brancas",
   fierce_slash: "armas_brancas", arremesso_basico: "arremesso" };
 const LAST_STEP = 6;
+const ORDENS = {
+  disponiveis: (a, b) => b.ok - a.ok,
+  nome: () => 0,
+  barato: (a, b) => a.preco - b.preco,
+  caro: (a, b) => (b.preco % 99) - (a.preco % 99),
+  tecnica: (a, b) => a.tecnica.localeCompare(b.tecnica),
+  cla: (a, b) => (a.clan || "zz").localeCompare(b.clan || "zz"),
+};
+const ROTULO_ORDEM = { disponiveis: "Disponíveis primeiro", nome: "Nome", barato: "Menor custo", caro: "Maior custo", tecnica: "Técnica", cla: "Clã" };
+const ROTULO_MOSTRAR = { cabem: "Que cabem nos pontos", posso: "Só os que posso comprar", todos: "Todos" };
 
 const podeCriar = () => game.user.isGM || (game.user.can?.("ACTOR_CREATE") ?? false);
 
@@ -46,7 +56,7 @@ export class NarutoRpgChargen extends HandlebarsApplicationMixin(ApplicationV2) 
       renown: { honor: 2, glory: 1 },
       bonus: { attrs: {}, abils: {}, techs: {}, bgs: {}, jutsus: [],
                chakra: 0, willpower: 0, health: 0, tempHonor: 0, tempGlory: 0 },
-      filter: "", bfilter: "", filterCat: "", filterClan: "", bfilterCat: "", bfilterClan: "",
+      filter: "", bfilter: "", filterCat: "", filterClan: "", bfilterCat: "", bfilterClan: "", mostrar: "cabem", ordem: "disponiveis",
     };
     this._loadWorldData();
   }
@@ -69,7 +79,7 @@ export class NarutoRpgChargen extends HandlebarsApplicationMixin(ApplicationV2) 
     },
   };
 
-  static PARTS = { body: { template: "systems/naruto-rpg-lab/templates/apps/chargen.hbs" } };
+  static PARTS = { body: { template: "systems/naruto-rpg-lab/templates/apps/chargen.hbs", scrollable: [".nrpg-cg-body"] } };
 
   /* ------------------------- dados do mundo ------------------------- */
   _loadWorldData() {
@@ -150,6 +160,32 @@ export class NarutoRpgChargen extends HandlebarsApplicationMixin(ApplicationV2) 
       for(const k of ['agua','terra','raio','fogo','vento'])s['af_'+k]=Math.min(c.lab2A['af_'+k]||0,this._total('bgs','afinidade_elemental'))
     }
     const r=regras2A[m.system.sourceId],a=avaliar(r,s);return a
+  }
+  /* ------------------------- exigências do clã ------------------------- */
+  _minCla(id) { return EXIGE_CLA[this.cg.profile.cla]?.min?.[id] ?? 0; }
+  /** Ao escolher o clã, compra o que ele exige; se faltar ponto, devolve os outros Antecedentes. */
+  _aplicarCla(nome) {
+    const s = this.cg, antes = EXIGE_CLA[s.profile.cla];
+    for (const id of Object.keys(antes?.min ?? {})) delete s.bgs[id];
+    s.profile.cla = nome;
+    const r = EXIGE_CLA[nome];
+    if (!r) { this._pruneBrokenJutsus(); return; }
+    const alvo = { ...r.min, ...(r.inicial ?? {}) };
+    for (const [id, n] of Object.entries(alvo)) s.bgs[id] = Math.max(s.bgs[id] ?? 0, n);
+    let excesso = Object.values(s.bgs).reduce((a, b) => a + b, 0) - BG_POOL;
+    for (const id of Object.keys(s.bgs)) {
+      if (excesso <= 0 || id in alvo) continue;
+      const tira = Math.min(excesso, s.bgs[id]); s.bgs[id] -= tira; excesso -= tira;
+    }
+    this._pruneBrokenJutsus();
+  }
+  /** O que ainda falta para o clã escolhido (lista vazia = cumprido). */
+  _faltaCla() {
+    const r = EXIGE_CLA[this.cg.profile.cla], cfg = this.cg.lab2A ?? {}, falta = [];
+    for (const [id, n] of Object.entries(r?.min ?? {})) if (this._total("bgs", id) < n) falta.push(`${this._bySource(this.backgrounds, id)?.name ?? id} ${n}`);
+    if (r?.af && !r.af.some((o) => Object.entries(o).every(([e, n]) => (cfg["af_" + e] ?? 0) >= n)))
+      falta.push("Afinidade " + r.af.map((o) => Object.entries(o).map(([e, n]) => `${NOMES[e]} ${n}`).join(" e ")).join(", ou "));
+    return falta;
   }
   _jutsuCost(id) {
     if(regras2A[id])return this._lab(this._bySource(this.maneuvers,id)).custo;
@@ -252,7 +288,7 @@ export class NarutoRpgChargen extends HandlebarsApplicationMixin(ApplicationV2) 
     const clanBase = CLANS.filter((c) => !c.expansion).map(clanOpt);
     const clanExp = CLANS.filter((c) => c.expansion).map(clanOpt);
 
-    const prioOptions = ["primary", "secondary", "tertiary"].map((p) => ({ key: p, label: L(`prio_${p}`) }));
+    const prioOptions = (pool) => ["primary", "secondary", "tertiary"].map((p) => ({ key: p, label: `${L(`prio_${p}`)} (${POOLS[pool][p]})` }));
     const catLabel = (key) => game.i18n.localize(CONFIG.NARUTO_RPG.maneuverCategories?.[key] ?? "NARUTO_RPG.Maneuver.Categories.other");
 
     // linhas da distribuicao normal (mostram o valor BASE)
@@ -285,7 +321,7 @@ export class NarutoRpgChargen extends HandlebarsApplicationMixin(ApplicationV2) 
         const inOther = isBonus ? s.jutsus.includes(id) : s.bonus.jutsus.includes(id);
         const selected = selectedList.includes(id);
         const payCost = isBonus ? (cost != null ? cost * JUTSU_BONUS_MULT : null) : cost;
-        const affordable = isBonus ? (payCost != null && c.bonusLeft >= payCost) : true;
+        const affordable = isBonus ? (payCost != null && c.bonusLeft >= payCost) : (cost != null && c.jutsu.used + cost <= JUTSU_POOL);
         return { id, name: m.name, category: catLabel(m.system.category), cost, payCost,
           costLabel: isBonus ? (payCost != null ? `${payCost}⭐` : "—") : (cost != null ? `${cost} PJ` : "—"),
           action: isBonus ? "toggleBonusJutsu" : "toggleJutsu",
@@ -294,16 +330,19 @@ export class NarutoRpgChargen extends HandlebarsApplicationMixin(ApplicationV2) 
           desc: m.system.description || "", rules: m.system.ruleSummary || "",
           chi: m.system.chiCost || 0, wp: m.system.willpowerCost || 0,
           clan: clanRequiredFor(id) || "",
+          semPontos: !selected && cost !== null && !affordable, tecnica: catLabel(m.system.category), preco: payCost ?? 99,
           selected, inOther, ok: cost !== null && miss.length === 0 && !inOther && affordable };
       })
-      .sort((a, b) => (b.selected - a.selected) || (b.ok - a.ok) || a.name.localeCompare(b.name))
-      .slice(0, 80);
+      .filter((j) => j.selected || s.mostrar === "todos" || (!j.semPontos && (s.mostrar !== "posso" || j.ok)))
+      .sort((a, b) => (b.selected - a.selected) || ORDENS[s.ordem](a, b) || a.name.localeCompare(b.name));
 
     // opcoes de filtro de jutsu (tecnica/cla)
     const catsPresent = [...new Set(this.maneuvers.map((m) => m.system.category || "other"))];
     const clansPresent = [...new Set(this.maneuvers.map((m) => clanRequiredFor(m.system.sourceId)).filter(Boolean))].sort();
     const catOpts = (sel) => catsPresent.map((k) => ({ key: k, label: catLabel(k), selected: k === sel }));
     const clanFOpts = (sel) => clansPresent.map((n) => ({ name: n, selected: n === sel }));
+
+    const linhas = buildJutsuRows(s.jutsus, { text: s.filter, cat: s.filterCat, clan: s.filterClan }, false);
 
     return {
       ready: this.ready,
@@ -315,30 +354,37 @@ export class NarutoRpgChargen extends HandlebarsApplicationMixin(ApplicationV2) 
       styleDesc: style?.system?.description ?? "",
       attrsByCat: ATTR_CATS.map((cat) => ({
         cat, label: game.i18n.localize(`NARUTO_RPG.Categories.${cat}`), prioKey: `attrs.${cat}`,
-        prioOptions: prioOptions.map((o) => ({ ...o, selected: o.key === s.prio.attrs[cat] })),
+        prioOptions: prioOptions("attrs").map((o) => ({ ...o, selected: o.key === s.prio.attrs[cat] })),
         pool: c.cat[`attrs.${cat}`], rows: baseRows("attrs", this.attributes.filter((a) => a.system.category === cat)),
       })),
       abilsByCat: ABIL_CATS.map((cat) => ({
         cat, label: game.i18n.localize(`NARUTO_RPG.Categories.${cat}`), prioKey: `abils.${cat}`,
-        prioOptions: prioOptions.map((o) => ({ ...o, selected: o.key === s.prio.abils[cat] })),
+        prioOptions: prioOptions("abils").map((o) => ({ ...o, selected: o.key === s.prio.abils[cat] })),
         pool: c.cat[`abils.${cat}`], rows: baseRows("abils", this.abilities.filter((a) => a.system.category === cat)),
       })),
       techRows: baseRows("techs", this.techniques),
-      bgRows: baseRows("bgs", this.backgrounds),
-      jutsuRows: buildJutsuRows(s.jutsus, { text: s.filter, cat: s.filterCat, clan: s.filterClan }, false),
+      bgRows: baseRows("bgs", this.backgrounds).map((r) => {
+        const min = this._minCla(r.id);
+        return min ? { ...r, travado: r.value <= min, motivo: `Clã ${claName} exige ${min}${EXIGE_CLA[claName].nota ? " • " + EXIGE_CLA[claName].nota : ""}` } : r;
+      }),
+      faltaCla: this._faltaCla().join(" • "),
+      jutsuRows: linhas.slice(0, 80), jutsuTotal: linhas.length, jutsuMostra: Math.min(80, linhas.length),
+      ordemOptions: Object.entries(ROTULO_ORDEM).map(([key, label]) => ({ key, label, selected: key === s.ordem })),
+      mostrarOptions: Object.entries(ROTULO_MOSTRAR).map(([key, label]) => ({ key, label, selected: key === s.mostrar })),
+      jutsuResta: JUTSU_POOL - c.jutsu.used,
       jutsuCatOptions: catOpts(s.filterCat), jutsuClanOptions: clanFOpts(s.filterClan),
       // bonus step data
       bonusAttrs: bonusRows("attrs", this.attributes),
       bonusAbils: bonusRows("abils", this.abilities),
       bonusTechs: bonusRows("techs", this.techniques),
       bonusBgs: bonusRows("bgs", this.backgrounds),
-      bonusJutsuRows: buildJutsuRows(s.bonus.jutsus, { text: s.bfilter, cat: s.bfilterCat, clan: s.bfilterClan }, true),
+      bonusJutsuRows: buildJutsuRows(s.bonus.jutsus, { text: s.bfilter, cat: s.bfilterCat, clan: s.bfilterClan }, true).slice(0, 80),
       bjutsuCatOptions: catOpts(s.bfilterCat), bjutsuClanOptions: clanFOpts(s.bfilterClan),
       resChakra: this._finalChakra(), resWillpower: this._finalWillpower(), resHealth: this._finalHealth(),
       style,
       finalChakra: this._finalChakra(), finalWillpower: this._finalWillpower(), finalHealth: this._finalHealth(),
       podeCriar: podeCriar(),
-      canFinish: this.ready && c.bonusLeft >= 0 && c.jutsu.over === 0 && c.renownSpent <= RENOWN_POOL && !!s.profile.name && !!s.styleId,
+      canFinish: this.ready && c.bonusLeft >= 0 && c.jutsu.over === 0 && c.renownSpent <= RENOWN_POOL && !!s.profile.name && !!s.styleId && !this._faltaCla().length,
       isLastStep: s.step === LAST_STEP,
       isFirstStep: s.step === 0,
     };
@@ -393,7 +439,7 @@ export class NarutoRpgChargen extends HandlebarsApplicationMixin(ApplicationV2) 
     bindSearch(".nrpg-jutsu-search", "filter");
     bindSearch(".nrpg-bjutsu-search", "bfilter");
     const claSel = this.element.querySelector("[data-cla-select]");
-    if (claSel) claSel.addEventListener("change", (ev) => { this.cg.profile.cla = ev.currentTarget.value; this.render(); });
+    if (claSel) claSel.addEventListener("change", (ev) => { this._aplicarCla(ev.currentTarget.value); this.render(); });
     this.element.querySelectorAll("[data-jfilter]").forEach((el) => {
       el.addEventListener("change", (ev) => { this.cg[ev.currentTarget.dataset.jfilter] = ev.currentTarget.value; this.render(); });
     });
@@ -422,6 +468,7 @@ export class NarutoRpgChargen extends HandlebarsApplicationMixin(ApplicationV2) 
       if (cc && cc.used >= cc.limit) return; // pool esgotado -> use Pontos de Bonus
       s[pool][id] = (s[pool][id] ?? 0) + 1;
     } else {
+      if (pool === "bgs" && this._base(pool, id) <= this._minCla(id)) return; // travado pelo clã
       s[pool][id] = Math.max(0, (s[pool][id] ?? 0) - 1);
     }
     this.render();
@@ -476,6 +523,11 @@ export class NarutoRpgChargen extends HandlebarsApplicationMixin(ApplicationV2) 
     } else {
       const m = this._bySource(this.maneuvers, id);
       if (!m || this._checkPrereqs(m).length || this._jutsuCost(id) === null || s.bonus.jutsus.includes(id)) return;
+      const usados = this.calc().jutsu.used, custo = this._jutsuCost(id);
+      if (usados + custo > JUTSU_POOL) {
+        ui.notifications.warn(`Custa ${custo}, e restam ${Math.max(0, JUTSU_POOL - usados)} Pontos de Jutsu. Para ir além, use a etapa de Pontos de Bônus.`);
+        return;
+      }
       s.jutsus.push(id);
     }
     this.render();

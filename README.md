@@ -2,7 +2,7 @@
 
 Versão **experimental** do sistema Naruto RPG para **Foundry VTT 13**, usada para testar as novas regras antes de elas chegarem ao sistema principal.
 
-**Versão atual: 0.9.17.6 (Etapa 4, segunda rodada de testes no Forge).** Use só em um mundo novo, com personagens fictícios. Ela tem ID próprio (`naruto-rpg-lab`) e não substitui o sistema `naruto-rpg`. Não há migração entre os dois.
+**Versão atual: 0.9.17.7 (Etapa 4, terceira rodada de testes no Forge).** Use só em um mundo novo, com personagens fictícios. Ela tem ID próprio (`naruto-rpg-lab`) e não substitui o sistema `naruto-rpg`. Não há migração entre os dois.
 
 ## Instalar no Forge
 
@@ -47,6 +47,14 @@ Também funciona pela tela de Setup do Foundry: **Game Systems → Install Syste
 - Ficha no formato NRPG2, com prévia em português, backup e proteção do que evoluiu na mesa.
 - Dinheiro e quantidade de itens editáveis na ficha.
 - Pular Turno e pedidos de jogadores executados pelo Narrador.
+
+### Novidades da 0.9.17.7
+
+- Atualização de ficha corrigida: antes, falhava dentro do Foundry e não terminava a reversão.
+- Criador: Antecedentes exigidos pelo clã já vêm comprados e travados.
+- Criador: não é possível passar de 7 Pontos de Jutsu. A lista mostra só o que cabe nos pontos e pode ser ordenada.
+- Prévia da importação com níveis, quantidades e visual novo.
+- Adicionar Manobras Básicas inclui só as das Técnicas que o ninja tem.
 
 ### Novidades da 0.9.17.6
 

@@ -242,6 +242,9 @@ export class NarutoRpgActorSheet extends HandlebarsApplicationMixin(ActorSheetV2
     for (const bg of context.items.backgrounds ?? []) {
       if (bg.system.sourceId !== "afinidade_elemental") continue;
       bg.afinidade = textoAfinidade(cfgAf, bg.baseValue) || "elemento não definido";
+      const tem = ELEMENTOS.filter((e) => cfgAf["af_" + e] > 0);
+      bg.elementos = tem.map((e) => ({ icone: { agua: "fa-water", terra: "fa-mountain", raio: "fa-bolt", fogo: "fa-fire", vento: "fa-wind" }[e],
+        texto: `${NOMES[e]} ${tem.length === 1 ? bg.baseValue : cfgAf["af_" + e]}` }));
     }
 
     // Clã (system.profile.stable) + descrição para painel expansível na ficha
@@ -1499,7 +1502,10 @@ export class NarutoRpgActorSheet extends HandlebarsApplicationMixin(ActorSheetV2
     );
     
     const existingSourceIds = existingManeuvers.map(m => m.system.sourceId);
-    const maneuversToAdd = BASIC_MANEUVERS.filter(id => !existingSourceIds.includes(id));
+    const tecnica = { jab: "punch", strong: "punch", fierce: "punch", short: "kick", forward: "kick", roundhouse: "kick", block: "block",
+      jab_slash: "armas_brancas", strong_slash: "armas_brancas", fierce_slash: "armas_brancas", arremesso_basico: "arremesso" };
+    const nivel = (id) => this.actor.items.find((i) => i.type === "technique" && i.system.sourceId === id)?.system.value ?? 0;
+    const maneuversToAdd = BASIC_MANEUVERS.filter(id => !existingSourceIds.includes(id) && (!tecnica[id] || nivel(tecnica[id]) >= 1));
     
     if (maneuversToAdd.length === 0) {
       ui.notifications.info(game.i18n.localize('NARUTO_RPG.Maneuvers.allBasicAlreadyAdded'));
@@ -1520,9 +1526,7 @@ export class NarutoRpgActorSheet extends HandlebarsApplicationMixin(ActorSheetV2
     // Adiciona as manobras
     try {
       await this.actor.createEmbeddedDocuments('Item', maneuvers.map(m => m.toObject()));
-      ui.notifications.info(game.i18n.format('NARUTO_RPG.Maneuvers.addedBasic', {
-        count: maneuvers.length
-      }));
+      ui.notifications.info('Adicionadas: ' + maneuvers.map((m) => m.name).join(', '));
     } catch (err) {
       console.error('Error adding basic maneuvers:', err);
       ui.notifications.error(game.i18n.localize('NARUTO_RPG.Maneuvers.addBasicError'));

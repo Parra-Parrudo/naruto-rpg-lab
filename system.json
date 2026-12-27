@@ -2,7 +2,7 @@
   "id": "naruto-rpg-lab",
   "title": "Naruto RPG LAB • Etapa 4",
   "description": "Sistema não-oficial de RPG baseado no universo Naruto (Naruto RPG + Livro de Expansão) para Foundry VTT. Baseado no sistema Street Fighter RPG de Kirlian Silvestre (MIT).",
-  "version": "0.9.17.6",
+  "version": "0.9.17.7",
   "socket": true,
   "compatibility": {
     "minimum": "13",
