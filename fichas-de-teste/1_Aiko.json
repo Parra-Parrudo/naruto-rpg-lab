@@ -1,0 +1,74 @@
+{
+  "formato": "NRPG2",
+  "versao": 1,
+  "id": "ficha_Aiko_001",
+  "perfil": {
+    "name": "Aiko",
+    "concept": "",
+    "vila": "",
+    "time": "",
+    "cla": "",
+    "nindo": ""
+  },
+  "estilo": "ninjutsu",
+  "afinidades": {
+    "agua": 0,
+    "terra": 0,
+    "raio": 0,
+    "fogo": 3,
+    "vento": 0
+  },
+  "aquisicoes": {
+    "prio": {
+      "attrs": {
+        "physical": "primary",
+        "social": "secondary",
+        "mental": "tertiary"
+      },
+      "abils": {
+        "talents": "primary",
+        "skills": "secondary",
+        "knowledge": "tertiary"
+      }
+    },
+    "renown": {
+      "honor": 2,
+      "glory": 1
+    },
+    "jutsus": [
+      "fire_element_ash_pile_burning_katon_haisekishou"
+    ],
+    "bonus": {
+      "attrs": {},
+      "abils": {},
+      "techs": {
+        "focus": 1
+      },
+      "bgs": {},
+      "jutsus": [],
+      "chakra": 0,
+      "willpower": 0,
+      "health": 0,
+      "tempHonor": 0,
+      "tempGlory": 0
+    },
+    "attrs": {},
+    "abils": {},
+    "techs": {
+      "focus": 3
+    },
+    "bgs": {
+      "afinidade_elemental": 3
+    }
+  },
+  "inicio": {
+    "ryo": 100,
+    "inventario": {
+      "w_kunai": 10,
+      "eq_mascara_de_gas": 1
+    },
+    "notas": {
+      "afinidade_elemental": "Fogo, treinamento de teste"
+    }
+  }
+}

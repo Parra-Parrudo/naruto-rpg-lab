@@ -1,0 +1,82 @@
+{
+  "formato": "NRPG2",
+  "versao": 1,
+  "id": "ficha_Raiden_001",
+  "perfil": {
+    "name": "Raiden",
+    "concept": "",
+    "vila": "",
+    "time": "",
+    "cla": "",
+    "nindo": ""
+  },
+  "estilo": "ninjutsu",
+  "afinidades": {
+    "agua": 0,
+    "terra": 0,
+    "raio": 4,
+    "fogo": 0,
+    "vento": 0
+  },
+  "aquisicoes": {
+    "prio": {
+      "attrs": {
+        "physical": "primary",
+        "social": "secondary",
+        "mental": "tertiary"
+      },
+      "abils": {
+        "talents": "primary",
+        "skills": "secondary",
+        "knowledge": "tertiary"
+      }
+    },
+    "renown": {
+      "honor": 2,
+      "glory": 1
+    },
+    "jutsus": [
+      "chakra_ball_tama_no_chakra",
+      "lightning_element_lightning_bolt_raiton_rakurai",
+      "lightning_element_false_darkness_raiton_gian"
+    ],
+    "bonus": {
+      "attrs": {},
+      "abils": {},
+      "techs": {
+        "focus": 1
+      },
+      "bgs": {},
+      "jutsus": [],
+      "chakra": 5,
+      "willpower": 5,
+      "health": 0,
+      "tempHonor": 0,
+      "tempGlory": 0
+    },
+    "attrs": {
+      "strength": 2,
+      "dexterity": 3,
+      "stamina": 2,
+      "wits": 1,
+      "intelligence": 2,
+      "charisma": 2,
+      "manipulation": 2,
+      "appearance": 1
+    },
+    "abils": {},
+    "techs": {
+      "focus": 3,
+      "punch": 3,
+      "block": 3
+    },
+    "bgs": {
+      "afinidade_elemental": 4
+    }
+  },
+  "inicio": {
+    "ryo": 0,
+    "inventario": {},
+    "notas": {}
+  }
+}

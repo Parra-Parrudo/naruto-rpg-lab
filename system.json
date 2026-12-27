@@ -1,0 +1,55 @@
+{
+  "id": "naruto-rpg-lab",
+  "title": "Naruto RPG LAB • Etapa 4",
+  "description": "Sistema não-oficial de RPG baseado no universo Naruto (Naruto RPG + Livro de Expansão) para Foundry VTT. Baseado no sistema Street Fighter RPG de Kirlian Silvestre (MIT).",
+  "version": "0.9.17.5",
+  "socket": true,
+  "compatibility": {
+    "minimum": "13",
+    "verified": "13",
+    "maximum": "13"
+  },
+  "authors": [
+    {
+      "name": "Leandro Nagy",
+      "flags": {}
+    },
+    {
+      "name": "Kirlian Silvestre (sistema original Street Fighter)",
+      "flags": {}
+    }
+  ],
+  "esmodules": [
+    "module/naruto-rpg-lab.mjs"
+  ],
+  "styles": [
+    "styles/naruto-rpg-lab.css"
+  ],
+  "languages": [
+    {
+      "lang": "pt-BR",
+      "name": "Português (Brasil)",
+      "path": "lang/pt-BR.json"
+    },
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    }
+  ],
+  "packs": [],
+  "packFolders": [],
+  "primaryTokenAttribute": "resources.health.value",
+  "secondaryTokenAttribute": "resources.willpower.value",
+  "grid": {
+    "type": 2,
+    "distance": 1,
+    "units": "m"
+  },
+  "url": "https://github.com/Parra-Parrudo/naruto-rpg-lab",
+  "manifest": "https://github.com/Parra-Parrudo/naruto-rpg-lab/releases/latest/download/system.json",
+  "download": "https://github.com/Parra-Parrudo/naruto-rpg-lab/releases/latest/download/naruto-rpg-lab.zip",
+  "license": "LICENSE",
+  "readme": "README.md",
+  "flags": {}
+}

@@ -1,0 +1,631 @@
+{
+  "NARUTO_RPG": {
+    "NoDamageRoll": "This maneuver has no direct damage roll. See its description.",
+    "System": "Naruto RPG",
+    "Actor": {
+      "Types": {
+        "fighter": "Shinobi",
+        "npc": "NPC"
+      }
+    },
+    "Item": {
+      "Types": {
+        "fightingStyle": "Ninja Art Style",
+        "specialManeuver": "Jutsu",
+        "attribute": "Attribute",
+        "ability": "Ability",
+        "technique": "Technique",
+        "background": "Background",
+        "weapon": "Weapon",
+        "division": "Ninja Rank",
+        "equipment": "Equipment",
+        "clan": "Clan"
+      }
+    },
+    "Attributes": {
+      "Categories": {
+        "physical": "Physical",
+        "social": "Social",
+        "mental": "Mental"
+      },
+      "strength": "Strength",
+      "dexterity": "Dexterity",
+      "stamina": "Stamina",
+      "charisma": "Charisma",
+      "manipulation": "Manipulation",
+      "appearance": "Appearance",
+      "perception": "Perception",
+      "intelligence": "Intelligence",
+      "wits": "Wits"
+    },
+    "Techniques": {
+      "punch": "Punch",
+      "kick": "Kick",
+      "block": "Block",
+      "grab": "Grab",
+      "athletics": "Athletics",
+      "focus": "Focus"
+    },
+    "Resources": {
+      "health": "Health",
+      "chi": "Chakra",
+      "willpower": "Willpower",
+      "editMax": "Edit Maximum",
+      "editMaxTitle": "Edit {resource} Maximum",
+      "maxValue": "Maximum Value",
+      "permanent": "Permanent"
+    },
+    "Maneuver": {
+      "Categories": {
+        "punch": "Punch",
+        "kick": "Kick",
+        "block": "Block",
+        "grab": "Grab",
+        "athletics": "Athletics",
+        "focus": "Focus",
+        "other": "Other",
+        "arremesso": "Throwing",
+        "armas_brancas": "Melee Weapons"
+      }
+    },
+    "Maneuvers": {
+      "addBasic": "Add Basic Maneuvers",
+      "allBasicAlreadyAdded": "All basic maneuvers are already added to this character.",
+      "basicNotFound": "Could not find basic maneuvers in the items directory.",
+      "addedBasic": "Added {count} basic maneuvers to the character.",
+      "addBasicError": "Error adding basic maneuvers."
+    },
+    "Trait": {
+      "Types": {
+        "attribute": "Attribute",
+        "ability": "Ability",
+        "technique": "Technique",
+        "background": "Background"
+      },
+      "Categories": {
+        "physical": "Physical",
+        "social": "Social",
+        "mental": "Mental",
+        "talents": "Talents",
+        "skills": "Skills",
+        "knowledge": "Knowledge",
+        "techniques": "Techniques",
+        "backgrounds": "Backgrounds"
+      },
+      "traitType": "Trait Type",
+      "category": "Category",
+      "bonusPointCost": "Bonus Point Cost",
+      "experiencePointCost": "XP Cost",
+      "startLevel": "Start Level",
+      "experiencePointCostOnStartLevel": "XP Cost at Start Level",
+      "isOptional": "Optional",
+      "isUnique": "Unique",
+      "isWeaponTechnique": "Weapon Technique",
+      "isFirearmTechnique": "Firearm Technique",
+      "techniqueType": "Technique Type",
+      "normalTechnique": "Normal",
+      "availableLevels": "Available Levels"
+    },
+    "FightingStyle": {
+      "initialChi": "Initial Chakra",
+      "initialWillpower": "Initial Willpower",
+      "motto": "Motto"
+    },
+    "SpecialManeuver": {
+      "category": "Category",
+      "speedModifier": "Speed Modifier",
+      "damageModifier": "Damage Modifier",
+      "movementModifier": "Movement Modifier",
+      "chiCost": "Chakra Cost",
+      "willpowerCost": "Willpower Cost",
+      "defaultPowerPointCost": "Default Jutsu Point Cost",
+      "bonusPointCost": "Bonus Point Cost",
+      "stylePowerPointCosts": "Jutsu Points per Style",
+      "backgroundPowerPointCosts": "Jutsu Points per Background",
+      "prerequisites": "Prerequisites",
+      "notes": "Notes",
+      "ruleSummary": "Rule Summary",
+      "damageTraitOverride": "Damage Trait Override",
+      "damageAttributeOverride": "Damage Attribute Override",
+      "speedTraitOverride": "Speed Trait Override",
+      "movementTraitOverride": "Movement Trait Override",
+      "system": "System",
+      "gmLockedLabel": "Legendary Jutsu — Unlocked by GM",
+      "gmLockedHint": "While unchecked, this jutsu is locked for players in the Jutsu purchase list. Imported NPCs are unaffected. Check to allow PC acquisition."
+    },
+    "Weapon": {
+      "techniqueId": "Technique ID",
+      "speed": "Speed",
+      "damage": "Damage",
+      "movement": "Movement",
+      "special": "Special",
+      "equip": "Equip/Unequip"
+    },
+    "Prerequisite": {
+      "Types": {
+        "techniqueRating": "Technique Rating",
+        "maneuver": "Jutsu",
+        "attributeRating": "Attribute Rating",
+        "abilityRating": "Ability Rating",
+        "background": "Background"
+      }
+    },
+    "Effect": {
+      "New": "New Effect",
+      "Types": {
+        "categoryBonus": "Category Bonus",
+        "categoryInitialFixed": "Category Initial Fixed",
+        "categoryInitialMax": "Category Initial Max",
+        "categoryXpCost": "Category XP Cost",
+        "traitBonus": "Trait Bonus",
+        "traitInitialFixed": "Trait Initial Fixed",
+        "traitInitialMax": "Trait Initial Max",
+        "traitXpCost": "Trait XP Cost",
+        "priorityPoints": "Priority Points",
+        "grantManeuver": "Grant Jutsu",
+        "bypassPrerequisite": "Bypass Prerequisite",
+        "grantDivision": "Grant Ninja Rank"
+      }
+    },
+    "Common": {
+      "name": "Name",
+      "description": "Description",
+      "sourceId": "Source ID",
+      "effects": "Effects",
+      "requirements": "Requirements",
+      "value": "Value",
+      "max": "Max",
+      "min": "Min",
+      "total": "Total",
+      "roll": "Roll",
+      "edit": "Edit",
+      "delete": "Delete",
+      "create": "Create",
+      "cancel": "Cancel",
+      "save": "Save",
+      "select": "Select",
+      "none": "None",
+      "special": "Special"
+    },
+    "Tabs": {
+      "details": "Details",
+      "combat": "Combat",
+      "costs": "Costs",
+      "prerequisites": "Prerequisites",
+      "levels": "Levels",
+      "effects": "Effects",
+      "biography": "Biography",
+      "traits": "Traits",
+      "maneuvers": "Jutsus",
+      "resources": "Resources",
+      "backgrounds": "Backgrounds"
+    },
+    "Renown": {
+      "honor": "Honor",
+      "glory": "Glory",
+      "editPermanent": "Edit Permanent Value",
+      "editPermanentTitle": "Edit {renown} Permanent",
+      "permanentValue": "Permanent Value",
+      "points": "Points",
+      "rollHint": "Click to roll the Level",
+      "convert": "Raise 1 Level (spends the 10 points)",
+      "levelUp": "{name} raised their {renown} Level!"
+    },
+    "Experience": {
+      "title": "Experience",
+      "total": "Total",
+      "spent": "Spent",
+      "available": "Available",
+      "totalSpent": "Total Spent",
+      "totalEarned": "Total Earned",
+      "add": "Add",
+      "spend": "Spend",
+      "notEnough": "Not enough available XP."
+    },
+    "SheetLabels": {
+      "Actor": "Naruto RPG Actor Sheet",
+      "Item": "Naruto RPG Item Sheet",
+      "Effect": "Naruto RPG Effect Sheet"
+    },
+    "Library": {
+      "import": "Import Library",
+      "importSuccess": "Library imported successfully",
+      "importError": "Error importing library",
+      "Folders": {
+        "attributes": "Attributes",
+        "abilities": "Abilities",
+        "techniques": "Techniques",
+        "backgrounds": "Backgrounds",
+        "divisions": "Ninja Ranks",
+        "fightingStyles": "Ninja Art Styles",
+        "specialManeuvers": "Jutsus",
+        "weapons": "Weapons",
+        "equipment": "Equipment",
+        "clans": "Clans"
+      },
+      "officialImport": "Official Content",
+      "officialImportPromptTitle": "Naruto RPG — Official Content",
+      "officialImportPromptContent": "Import the official Naruto RPG content now (Attributes, Abilities, Techniques, Backgrounds, Ninja Ranks, Ninja Art Styles, Weapons, Equipment and the combat rules journal)? You can also do it later via the \"Official Content\" button in the Items directory.",
+      "officialImportDone": "Official content imported: {count} items created ({skipped} already existed).",
+      "officialImportError": "Could not load the system's official content."
+    },
+    "Character": {
+      "import": "Import Characters",
+      "importSuccess": "Characters imported successfully",
+      "importError": "Error importing characters",
+      "isImported": "Imported Character",
+      "isManual": "Manual Character",
+      "readOnlyWarning": "This sheet is locked by the Narrator.",
+      "importMyCharacter": "Import My Character",
+      "playerImportHint": "Select a file containing exactly one character to import into this sheet.",
+      "reimportHint": "You can only reimport the same character ({name}). Select the file to update.",
+      "playerImportSuccess": "Character imported successfully!",
+      "invalidFileFormat": "Invalid file format: missing characters array.",
+      "multipleCharactersError": "File contains {count} characters. Please select a file with exactly one character.",
+      "reimportNameMismatch": "Cannot import: expected character \"{expected}\" but file contains \"{found}\".",
+      "importParseError": "Failed to parse file: {message}",
+      "importingFile": "Importing character from: {name}..."
+    },
+    "Profile": {
+      "characterName": "Character Name",
+      "playerName": "Player Name",
+      "chronicleName": "Chronicle",
+      "schoolName": "Village",
+      "fightingTeam": "Team",
+      "stable": "Clan",
+      "concept": "Concept",
+      "signature": "Nindo",
+      "background": "Background",
+      "motivations": "Motivations",
+      "appearanceNotes": "Appearance",
+      "languages": "Languages",
+      "sendNindo": "Send Nindo to chat",
+      "noNindo": "This character has no Nindo set yet.",
+      "nindoChatCaption": "{name}'s Nindo",
+      "nindoPlaceholder": "My ninja way..."
+    },
+    "Combo": {
+      "title": "Combos",
+      "isDizzy": "Dizzy",
+      "isDizzyHint": "This combo causes dizzy",
+      "maneuvers": "Maneuvers",
+      "add": "Add Combo",
+      "remove": "Remove Combo",
+      "selectManeuver": "Select maneuver...",
+      "minManeuvers": "A combo must have at least 2 maneuvers",
+      "maxManeuvers": "A combo can have at most 3 maneuvers"
+    },
+    "Categories": {
+      "physical": "Physical",
+      "social": "Social",
+      "mental": "Mental",
+      "talents": "Talents",
+      "skills": "Skills",
+      "knowledge": "Knowledge"
+    },
+    "Division": {
+      "rank": "Rank",
+      "wins": "Wins",
+      "draws": "Draws",
+      "losses": "Losses",
+      "knockouts": "KO"
+    },
+    "ContextMenu": {
+      "increment": "Increment",
+      "decrement": "Decrement",
+      "sendToChat": "Send to Chat"
+    },
+    "Dialog": {
+      "DeleteItem": {
+        "Title": "Delete Item",
+        "Content": "Are you sure you want to delete {name}?"
+      }
+    },
+    "Effects": {
+      "passive": "Passive Effects",
+      "temporary": "Temporary Effects",
+      "inactive": "Inactive Effects",
+      "noPassive": "No passive effects",
+      "noTemporary": "No temporary effects",
+      "noInactive": "No inactive effects",
+      "add": "Add Effect",
+      "new": "New Effect",
+      "toggle": "Toggle Effect",
+      "manual": "Manual Effect (GM Added)"
+    },
+    "ActiveEffects": {
+      "name": "Effect Name",
+      "disabled": "Disabled",
+      "disabledHint": "Disabled effects are inactive and do not apply their changes.",
+      "description": "Description",
+      "changesHint": "Define what this effect modifies when active.",
+      "addChange": "Add Change",
+      "targetType": "Type",
+      "target": "Target",
+      "allRolls": "All Rolls",
+      "Tabs": {
+        "details": "Details",
+        "duration": "Duration",
+        "changes": "Changes"
+      },
+      "Duration": {
+        "startTime": "Start Time",
+        "seconds": "Seconds",
+        "rounds": "Rounds",
+        "turns": "Turns",
+        "combat": "Combat"
+      },
+      "TargetTypes": {
+        "trait": "Modify Trait",
+        "resourceMax": "Modify Resource Max",
+        "rollAll": "Modify All Rolls",
+        "rollTrait": "Modify Rolls with Trait",
+        "maneuverTechniqueSpeed": "Maneuver Speed (by Technique)",
+        "maneuverTechniqueDamage": "Maneuver Damage (by Technique)",
+        "maneuverTechniqueMovement": "Maneuver Movement (by Technique)",
+        "maneuverSpecificSpeed": "Maneuver Speed (Specific)",
+        "maneuverSpecificDamage": "Maneuver Damage (Specific)",
+        "maneuverSpecificMovement": "Maneuver Movement (Specific)"
+      },
+      "TargetGroups": {
+        "traits": "Traits",
+        "rolls": "Rolls",
+        "maneuverTechnique": "Maneuver (by Technique)",
+        "maneuverSpecific": "Maneuver (Specific)"
+      },
+      "ManeuverStats": {
+        "speed": "Speed",
+        "damage": "Damage",
+        "movement": "Movement"
+      },
+      "technique": "Technique",
+      "maneuver": "Maneuver",
+      "modified": "Modified by effects (base value)",
+      "modifiedManeuverStat": "Modified by effects"
+    },
+    "Roll": {
+      "title": "Dice Roll",
+      "click": "Click to roll",
+      "attribute": "Attribute",
+      "secondTrait": "Second Trait",
+      "selectAttribute": "Select attribute...",
+      "selectTrait": "Select trait...",
+      "dicePool": "Dice Pool",
+      "difficulty": "Difficulty",
+      "difficultyShort": "Diff.",
+      "modifier": "Modifier",
+      "activeEffects": "Active Effects",
+      "roll": "Roll",
+      "noDice": "No dice to roll!",
+      "success": "Success",
+      "failure": "Failure",
+      "criticalFailure": "Critical Failure!",
+      "successCount": "{count} Success(es)",
+      "onesRemoved": "{count} success(es) removed by 1s",
+      "reroll": "Reroll",
+      "fixedModifiers": "Fixed Modifiers",
+      "maneuverDamage": "Maneuver Damage",
+      "targetSoak": "{name}'s Soak",
+      "applyDamage": "Apply Damage",
+      "applyDamageTo": "Apply damage to {name}",
+      "damageApplied": "{damage} damage applied to {name}",
+      "noDamageToApply": "No damage to apply"
+    },
+    "Errors": {
+      "noFileSelected": "Please select a file to import.",
+      "actorNotFound": "Actor not found",
+      "prerequisiteExists": "This prerequisite already exists."
+    },
+    "Settings": {
+      "AutoRollDamage": {
+        "Name": "Auto Roll Damage",
+        "Hint": "Automatically roll damage when an attack succeeds."
+      },
+      "ShowCombatAnimations": {
+        "Name": "Show Combat Animations",
+        "Hint": "Display animations during combat actions."
+      },
+      "OnesRemoveSuccesses": {
+        "Name": "Ones Remove Successes",
+        "Hint": "Each die showing 1 removes one success from the roll."
+      },
+      "CriticalFailureRule": {
+        "Name": "Critical Failure Rule",
+        "Hint": "Determines when a roll is considered a critical failure.",
+        "MoreOnesThanSuccesses": "More 1s than successes (and no net successes)",
+        "OnesWithNoSuccesses": "Any 1s with no successes",
+        "Disabled": "Disabled"
+      },
+      "HidePlayerManeuversFromGM": {
+        "Name": "Hide Player Maneuvers from GM",
+        "Hint": "When enabled, the GM cannot see the selected maneuvers of online players until they are revealed. This preserves the surprise element of combat."
+      },
+      "AutoAddTraitsOnImport": {
+        "Name": "Auto-add Traits on Import",
+        "Hint": "Automatically add all non-optional attributes, abilities, techniques, and backgrounds to imported characters."
+      },
+      "AutoAddTraitsOnManualCreate": {
+        "Name": "Auto-add Traits on Manual Creation",
+        "Hint": "Automatically add all non-optional attributes, abilities, techniques, and backgrounds to manually created characters."
+      }
+    },
+    "Combat": {
+      "Phase": {
+        "Setup": "Setup",
+        "Selection": "Selection Phase",
+        "Execution": "Execution Phase"
+      },
+      "Status": {
+        "Pending": "Pending",
+        "Ready": "Ready",
+        "Selecting": "Selecting...",
+        "Waiting": "Waiting",
+        "Acting": "Acting",
+        "Revealed": "Revealed",
+        "Interrupted": "Interrupted",
+        "Completed": "Completed",
+        "Skipped": "Skipped"
+      },
+      "StartTurn": "Start Turn",
+      "StartExecution": "Start Execution",
+      "NextTurn": "Next Turn",
+      "CompleteAction": "Complete Action",
+      "SelectManeuver": "Select Maneuver",
+      "ChangeManeuver": "Change Maneuver",
+      "SelectManeuverTitle": "Select Your Maneuver",
+      "SelectManeuverFor": "Select Maneuver for {name}",
+      "CurrentSelection": "Current Selection",
+      "NoManeuversAvailable": "No maneuvers available for this character.",
+      "ManeuverSelected": "Maneuver selected: {name}",
+      "CannotAffordManeuver": "You cannot afford this maneuver's cost.",
+      "CannotAfford": "Cannot Afford",
+      "Speed": "Speed",
+      "Damage": "Damage",
+      "Movement": "Movement",
+      "YourTurn": "Your Turn!",
+      "YourTurnTitle": "{name}'s Turn",
+      "SelectedManeuver": "Selected Maneuver",
+      "RevealManeuver": "Reveal Maneuver",
+      "SkipTurn": "Skip Turn",
+      "SkipTurnTitle": "Skip Turn",
+      "SkipTurnConfirm": "Are you sure you want to skip your turn?",
+      "ManeuverRevealed": "Maneuver Revealed!",
+      "ProceedWithRoll": "You may now proceed with your roll.",
+      "MoveBeforeRevealHint": "You can move on the map before revealing your maneuver.",
+      "NoManeuverSelected": "No maneuver selected!",
+      "ManeuverNotFound": "Maneuver not found in character!",
+      "RollManeuver": "Roll Maneuver",
+      "Interrupt": "Interrupt",
+      "InterruptTitle": "Interrupt Action",
+      "InterruptConfirm": "{name} will interrupt {target}'s action. Continue?",
+      "InterruptionNotification": "{interruptor} interrupts {interrupted}!",
+      "Uses": "uses",
+      "OnlyGMCanStartTurn": "Only the GM can start a new turn.",
+      "OnlyGMCanStartExecution": "Only the GM can start the execution phase.",
+      "OnlyGMCanAdvanceTurn": "Only the GM can advance to the next turn.",
+      "NotAllSelectionsComplete": "Not all combatants have selected their maneuvers.",
+      "NotAllActionsComplete": "Not all combatants have completed their actions.",
+      "NotYourCombatant": "You do not control this combatant.",
+      "NotInSelectionPhase": "Combat is not in the selection phase.",
+      "InvalidInterruption": "Invalid interruption attempt.",
+      "CannotInterrupt": "You cannot interrupt this combatant.",
+      "ActionAlreadyCompleted": "This action has already been completed.",
+      "SelectionPhaseStarted": "Selection phase started. Choose your maneuvers!",
+      "ExecutionPhaseStarted": "Execution phase started. Actions begin!",
+      "ResetSelections": "Reset all selections and start a new turn",
+      "OpenTurnDialog": "Open turn dialog",
+      "soak": "Soak",
+      "SortBy": {
+        "label": "Sort by",
+        "speed": "Speed",
+        "name": "Name",
+        "category": "Technique",
+        "damage": "Damage",
+        "movement": "Movement"
+      }
+    },
+    "Backgrounds": {
+      "officialDescription": "Official description",
+      "notesPlaceholder": "Detail this background: who are your allies or contacts, who is your sensei, your source of resources, which Bijuu...",
+      "empty": "No backgrounds added. Drag backgrounds from the items directory onto the sheet."
+    },
+    "Status": {
+      "atordoado": "Dizzy",
+      "atordoadoDesc": "Loses the next combat turn: no Combat Card, no action. Cannot be dizzied two turns in a row.",
+      "derrubado": "Knocked Down",
+      "derrubadoDesc": "−2 Speed on the next maneuver (or loses the action if they haven't acted this turn).",
+      "desequilibrado": "Off-Balance (Botch)",
+      "desequilibradoDesc": "Critical failure on damage: −2 Speed on next turn's maneuver.",
+      "surpreso": "Surprised",
+      "surpresoDesc": "Victim of Total Surprise: could not abort the maneuver; −2 Speed next turn.",
+      "bloqueando": "Blocking",
+      "bloqueandoDesc": "Adds the Block Technique to Soak (Grabs ignore it). Immune to Knockdown. Next turn: +2 Speed.",
+      "apresado": "Grabbed",
+      "apresadoDesc": "Held by a Sustained Grab: loses actions and takes damage each turn until escaping (Strength vs. Strength).",
+      "envenenado": "Poisoned",
+      "envenenadoDesc": "Under a poison's effect — see the specific poison.",
+      "cego": "Blinded",
+      "cegoDesc": "Cannot see: use the Blind Fighting rules.",
+      "inconsciente": "Unconscious",
+      "inconscienteDesc": "Health at zero or below: out of combat until the Narrator decides they wake.",
+      "Bijuu": {
+        "presenca": "Bijuu: Presence",
+        "presencaDesc": "Strength +1, Perception +1 (applied); unarmed attacks deal lethal damage. Free action, no cost. Requires Jinchuuriki Background ••.",
+        "manto": "Bijuu: Cloak",
+        "mantoDesc": "Accelerated: +2 Speed (applied). Add Strength/Soak manually by tails (1–2: +2/+1; 3–4: +3/+2; 5–6: +4/+2; 7–8: +5/+3; 9: +6/+4). Cost: Chakra = Cloak level; 1 Bashing/turn. Requires Background •••.",
+        "modo": "Bijuu: Bijuu Mode",
+        "modoDesc": "Incremental over the Cloak (keep both active): +1 Dexterity, +1 Soak (applied). No hand seals. Requires Background •••••.",
+        "forma": "Bijuu: Bijuu Form",
+        "formaDesc": "The full beast: +8 Strength, +6 Stamina (applied); Soak doubled (manual); colossal scale. Requires Background ••••••.",
+        "chakra": "Bijuu: Chakra Cloak (Full Control)",
+        "chakraDesc": "+2 Strength, +2 Dexterity, +2 Soak, +3 Speed (applied); hand seals allowed; Chakra Reaction 1×/turn. Cost: 3 Chakra + 1/turn. Requires Full Control."
+      }
+    },
+    "Cards": {
+      "sync": "Generate Cards",
+      "syncHint": "Creates/refreshes this character's Combat Cards hand (Foundry Cards menu)",
+      "handName": "Combat Cards — {name}",
+      "tableName": "Combat Table",
+      "cost": "Cost",
+      "synced": "{count} cards generated in \"{name}\". Open the Cards menu (deck icon in the sidebar).",
+      "noManeuvers": "This character has no maneuvers to generate cards from.",
+      "createDenied": "You lack permission to create card stacks — ask the Narrator to click Generate Cards on your sheet.",
+      "cardBack": "Combat Card",
+      "oldCard": "This card was generated by an older version — open the sheet and click Generate Cards again.",
+      "noCombatant": "This character is not in the current combat.",
+      "notSelectionPhase": "Combat is not in the Selection Phase — the card stays on the Table but selects no maneuver.",
+      "returned": "{count} cards returned to their hands.",
+      "returnBtn": "Return Cards",
+      "returnBtnHint": "Returns all cards from the Combat Table to their owners' hands (do not use the Table's native Reset!)"
+    },
+    "SheetLock": {
+      "lock": "Lock Sheet",
+      "unlock": "Unlock Sheet",
+      "locked": "{name}'s sheet locked.",
+      "unlocked": "{name}'s sheet unlocked."
+    },
+    "Chargen": {
+      "title": "Character Creator — Naruto RPG",
+      "button": "Create Character",
+      "step0": "Profile & Style",
+      "step1": "Attributes",
+      "step2": "Abilities",
+      "step3": "Techniques & Backgrounds",
+      "step4": "Jutsus",
+      "step5": "Finishing Touches",
+      "prio_primary": "Primary (7/9)",
+      "prio_secondary": "Secondary (5/7)",
+      "prio_tertiary": "Tertiary (3/4)",
+      "bonusLeft": "Bonus Points",
+      "jutsuPoints": "Jutsu Points",
+      "attrHint": "Prioritize the categories (7/5/3). Every attribute starts at 1; max 5 at creation. Exceeding the pool spends Bonus Points (5⭐/point).",
+      "abilHint": "Prioritize the categories (9/7/4). Max 3 at creation; the 4th point onward spends Bonus Points (2⭐/point).",
+      "jutsuHint": "7 Jutsu Points. Costs shown already consider your Style. Lock = unmet prerequisites (listed). Jutsus costing — are clan/style exclusive (ask the Narrator). Showing up to 80 results — use the search.",
+      "search": "Search jutsu...",
+      "extraPJ": "Extra Jutsu Point",
+      "bonusBuys": "Bonus Point purchases",
+      "summary": "Summary",
+      "finishHint": "On finish, the character is created with attributes, abilities, techniques, backgrounds, style, jutsus and eligible basic maneuvers.",
+      "prev": "Back",
+      "next": "Next",
+      "finish": "Create Character",
+      "needContent": "The Official Content must be imported into the world (Items directory button) before using the Creator.",
+      "overBudget": "You are over budget — reduce spending or buy extra Jutsu Points.",
+      "missingBasics": "Set at least the Name and the Ninja Art Style.",
+      "created": "{name} created! Welcome to the shinobi world.",
+      "createFailed": "Could not create the character (check Actor creation permissions).",
+      "step6": "Bonus Points",
+      "renownHint": "Distribute 3 points between Honor and Glory (permanent).",
+      "bonusStepHint": "In the next step you spend the 15 Bonus Points.",
+      "bonusHint": "Spend the 15 Bonus Points: attribute 5, ability 2, technique 5, background 1, jutsu (JP×4), chi/willpower 1, health 3, temp renown 1. Here you may exceed the normal step caps.",
+      "bonusJutsus": "buy extra jutsus (JP×4)"
+    },
+    "Clan": {
+      "vila": "Village",
+      "req": "Requirement",
+      "emoji": "Emoji",
+      "select": "Clan",
+      "none": "— No Clan —"
+    }
+  }
+}

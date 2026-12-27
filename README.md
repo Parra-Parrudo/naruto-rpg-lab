@@ -1,1 +1,76 @@
-# naruto-rpg-lab
+# Naruto RPG LAB
+
+Versão **experimental** do sistema Naruto RPG para **Foundry VTT 13**, usada para testar as novas regras antes de elas chegarem ao sistema principal.
+
+**Versão atual: 0.9.17.5 (Etapa 4, testes no Forge).** Use só em um mundo novo, com personagens fictícios. Ela tem ID próprio (`naruto-rpg-lab`) e não substitui o sistema `naruto-rpg`. Não há migração entre os dois.
+
+## Instalar no Forge
+
+### Pelo link (recomendado)
+
+1. No Forge, abra o **Bazaar** e escolha **Install From Manifest** na lateral.
+2. Cole este endereço:
+
+```
+https://github.com/Parra-Parrudo/naruto-rpg-lab/releases/latest/download/system.json
+```
+
+3. Confirme que o nome é **naruto-rpg-lab** e instale.
+4. Se o sistema não aparecer, pare e ligue o servidor de novo.
+
+Também funciona pela tela de Setup do Foundry: **Game Systems → Install System**, com o mesmo endereço em **Manifest URL**.
+
+### Pelo arquivo ZIP
+
+1. Baixe `naruto-rpg-lab.zip` na página de [Releases](https://github.com/Parra-Parrudo/naruto-rpg-lab/releases). Não extraia.
+2. Entre em forge-vtt.com/setup e pare o servidor.
+3. Em **Table Tools**, clique em **Summon Import Wizard**.
+4. Desligue **Install found packages from the Bazaar**.
+5. Escolha o ZIP e clique em **Analyze**.
+6. Confirme que o nome é **naruto-rpg-lab**. Se aparecer `naruto-rpg`, cancele.
+7. Importe e ligue o servidor de novo.
+
+## Primeiro uso
+
+1. Crie um mundo novo com o sistema **Naruto RPG LAB • Etapa 4**.
+2. Entre como Narrador e aceite a importação do **Conteúdo Oficial**. O mesmo botão fica na aba Itens.
+3. Na aba Atores, use **Criar Personagem** para montar uma ficha ou **Importar Personagens** para carregar uma ficha NRPG2.
+4. Para o jogador criar a própria ficha, libere **Create New Actors** para Player em **Configure Permissions**.
+
+## O que há de novo em relação à 0.9.16
+
+- Motor único de regras para compra, custo, Velocidade e dano.
+- Origem do dano registrada em todas as 479 manobras. 51 ficam a critério do Narrador.
+- Afinidade registrada por elemento, com desconto de 1 PJ quando é opcional.
+- Preço de clã para quem tem Clã Notável 3 ou mais.
+- Preços corrigidos em 18 jutsus do livro básico.
+- Ficha no formato NRPG2, com prévia em português, backup e proteção do que evoluiu na mesa.
+- Dinheiro e quantidade de itens editáveis na ficha.
+- Pular Turno e pedidos de jogadores executados pelo Narrador.
+
+## Ainda não funciona
+
+- Chakra e Força de Vontade não são descontados automaticamente.
+- Só dez grupos de jutsus têm todas as regras especiais automatizadas. Os demais usam o cálculo geral.
+- Fichas antigas (`.fscharacters` e `NRPG1`) não são aceitas.
+- O segredo das cartas vale para a tela, não contra quem abrir o console do navegador.
+
+## Testes
+
+O passo a passo está em [docs/ROTEIRO.md](https://github.com/Parra-Parrudo/naruto-rpg-lab/blob/main/docs/ROTEIRO.md), e os personagens fictícios, na pasta `fichas-de-teste`. Os cálculos e a importação foram testados em simulação. O funcionamento no Foundry real está em validação.
+
+## Remover
+
+Apague primeiro o mundo de teste e depois o sistema **Naruto RPG LAB**. O sistema principal não é afetado.
+
+## Créditos
+
+- **Sistema original (Street Fighter RPG para Foundry):** [Kirlian Silvestre](https://github.com/3darkman/street-fighter), licença MIT
+- **Naruto RPG (livro básico):** Jansen Victorino Azevedo
+- **Livro de Expansão e conversão:** Leandro Nagy
+
+Projeto de fã, não oficial e sem fins lucrativos. Naruto pertence a Masashi Kishimoto / Shueisha.
+
+## Licença
+
+O código usa a licença [MIT](LICENSE). Ela não cobre os nomes, os textos e o conteúdo dos livros e da obra original, que pertencem aos respectivos autores.
