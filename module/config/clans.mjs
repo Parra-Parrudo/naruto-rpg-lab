@@ -190,31 +190,18 @@ export const JUTSU_CLAN = {
   "sixty_four_palms_of_divination_hakke_rokujuuyon_shou": "Hyuuga",
   "divination_whirl_hakkeshou_kaiten": "Hyuuga",
   "extended_aerial_palm_of_divination_hakke_kuushou": "Hyuuga",
-  "double_piercing_fang_gatsuuga": "Inuzuka",
-  "human_beast_clone_jyuujin_bunshin": "Inuzuka",
-  "exceptional_scent_tracking_kakudan_senro_nioi": "Inuzuka",
-  "beast_imitation_technique_shikyaku_no_jutsu": "Inuzuka",
-  "shadow_sewing_kage_nui": "Nara",
-  "shadow_hand_technique_kage_kubi_shiabari_no_jutsu": "Nara",
-  "shadow_imitation_technique_kage_mane_no_jutsu": "Nara",
   "sharingan_lv2": "Uchiha",
   "sharingan_lv3": "Uchiha",
   "mangekyu_sharingan": "Uchiha",
-  "mind_transfer_technique_shintenshin_no_jutsu": "Yamanaka",
-  "betrayal_technique_shinranshin_no_jutsu": "Yamanaka",
   "partial_multi_size_technique_bubun_baika_no_jutsu": "Akimichi",
   "adamantine_prison_wall_adamantine_nyoi_mugen_sajin_daitouryou": "Uzumaki",
   "adamantine_sealing_chains_sajin_kessho_adamantine_chains": "Uzumaki",
-  "basic_sealing_technique_fuinjutsu_kihon": "Uzumaki",
   "bracken_dance_shida_no_mai": "Kaguya",
-  "chakra_expandido_chakra_kakudai": "Uzumaki",
   "clematis_dance_flower_tsubaki_no_mai_hana": "Kaguya",
   "clematis_dance_vine_tsubaki_no_mai_kazura": "Kaguya",
   "congelamento_toketsu": "Yuki",
   "corpulencia_akimichi": "Akimichi",
   "demonic_ice_mirrors_makyou_hyoushou": "Yuki",
-  "demonio_do_vento_fuuma_no_oni": "Fuuma",
-  "genialidade_tensai": "Fuuma",
   "hydration_armor_suirou_no_yoroi": "Hozuki",
   "hydrification_technique_suika_no_jutsu": "Hozuki",
   "hyoton_activation_hyoton_kaika": "Yuki",
@@ -223,27 +210,233 @@ export const JUTSU_CLAN = {
   "jiton_activation_sand_armor_jiton_kaika_suna_yoroi": "Linhagem Kazekage",
   "lava_style_lava_sphere_yoton_yokai_no_jutsu": "Terumi",
   "lava_style_melting_apparition_technique_yoton_youton_seinaru_zue": "Terumi",
-  "lamina_da_lua_tsuki_no_yaiba": "Yotsuki",
   "predador_aquatico_suichu_hokushokusha": "Hoshigaki",
   "regeneracao_uzumaki_uzumaki_saisei": "Uzumaki",
-  "reserva_de_agua_mizu_no_takuwae": "Hoshigaki",
   "resiliencia_akimichi": "Akimichi",
   "rinkaichuu_inseto_parasita_venenoso_aburame": "Aburame",
-  "selos_com_uma_mao_katte_inin": "Yuki",
   "shikotsumyaku_activation_shikotsumyaku_kaika": "Kaguya",
   "ten_finger_drilling_bullets_juuha_sandan_shiki": "Kaguya",
   "uzumaki_sealing_chain_uzumaki_fuuin_kusari": "Uzumaki",
   "vapor_style_acide_mist_futton_komu_hane": "Terumi",
   "water_body_liquid_assault_mizu_karada_ekitai_totsugeki": "Hozuki",
-  "willow_dance_yanagi_no_mai": "Kaguya",
-  "bringer_of_darkness_meimu_meimu_no_jutsu": "Nara",
-  "eight_trigrams_sealing_style_hakke_no_fuuin_shiki": "Uzumaki",
-  "enton_chamas_negras_enton_amaterasu": "Uchiha",
-  "imortalidade_de_jashin_fushosei": "Uzumaki",
-  "kotoamatsukami_kotoamatsukami_no_jutsu": "Uchiha",
-  "mokuton_supressao_de_bijuu_mokuton_rinbo": "Senju",
-  "susanoo_susanoo_no_yoroi": "Uchiha"
+  "willow_dance_yanagi_no_mai": "Kaguya"
 };
+// Associação para busca, sem impor restrições de compra.
+const filtros = {
+  "genjutsu_release_aburame_style_kai_no_genjutsu_aburame_ryu": [
+    "Aburame"
+  ],
+  "locate_female_kikkai_genshi_josei_kikkai": [
+    "Aburame"
+  ],
+  "kikkai_poisons_absorption_technique_kikkai_dokukeshi_no_jutsu": [
+    "Aburame"
+  ],
+  "kikkais_chakra_feast_technique_kikkai_chakra_kyouen_no_jutsu": [
+    "Aburame"
+  ],
+  "bug_clone_technique_mushi_bunshin_no_jutsu": [
+    "Aburame"
+  ],
+  "double_size_technique_baika_no_jutsu": [
+    "Akimichi"
+  ],
+  "mega_multi_size_technique_chou_baika_no_jutsu": [
+    "Akimichi"
+  ],
+  "meat_tank_nikudan_sensha": [
+    "Akimichi"
+  ],
+  "byakugan": [
+    "Hyuuga"
+  ],
+  "jyuuken_ryu": [
+    "Hyuuga"
+  ],
+  "sixty_four_palms_of_divination_hakke_rokujuuyon_shou": [
+    "Hyuuga"
+  ],
+  "divination_whirl_hakkeshou_kaiten": [
+    "Hyuuga"
+  ],
+  "extended_aerial_palm_of_divination_hakke_kuushou": [
+    "Hyuuga"
+  ],
+  "double_piercing_fang_gatsuuga": [
+    "Inuzuka"
+  ],
+  "human_beast_clone_jyuujin_bunshin": [
+    "Inuzuka"
+  ],
+  "exceptional_scent_tracking_kakudan_senro_nioi": [
+    "Inuzuka"
+  ],
+  "beast_imitation_technique_shikyaku_no_jutsu": [
+    "Inuzuka"
+  ],
+  "shadow_sewing_kage_nui": [
+    "Nara"
+  ],
+  "shadow_hand_technique_kage_kubi_shiabari_no_jutsu": [
+    "Nara"
+  ],
+  "shadow_imitation_technique_kage_mane_no_jutsu": [
+    "Nara"
+  ],
+  "sharingan_lv2": [
+    "Uchiha"
+  ],
+  "sharingan_lv3": [
+    "Uchiha"
+  ],
+  "mangekyu_sharingan": [
+    "Uchiha"
+  ],
+  "mind_transfer_technique_shintenshin_no_jutsu": [
+    "Yamanaka"
+  ],
+  "betrayal_technique_shinranshin_no_jutsu": [
+    "Yamanaka"
+  ],
+  "partial_multi_size_technique_bubun_baika_no_jutsu": [
+    "Akimichi"
+  ],
+  "adamantine_prison_wall_adamantine_nyoi_mugen_sajin_daitouryou": [
+    "Uzumaki"
+  ],
+  "adamantine_sealing_chains_sajin_kessho_adamantine_chains": [
+    "Uzumaki"
+  ],
+  "basic_sealing_technique_fuinjutsu_kihon": [
+    "Uzumaki"
+  ],
+  "bracken_dance_shida_no_mai": [
+    "Kaguya"
+  ],
+  "chakra_expandido_chakra_kakudai": [
+    "Uzumaki",
+    "Hoshigaki"
+  ],
+  "clematis_dance_flower_tsubaki_no_mai_hana": [
+    "Kaguya"
+  ],
+  "clematis_dance_vine_tsubaki_no_mai_kazura": [
+    "Kaguya"
+  ],
+  "congelamento_toketsu": [
+    "Yuki"
+  ],
+  "corpulencia_akimichi": [
+    "Akimichi"
+  ],
+  "demonic_ice_mirrors_makyou_hyoushou": [
+    "Yuki"
+  ],
+  "demonio_do_vento_fuuma_no_oni": [
+    "Fuuma"
+  ],
+  "genialidade_tensai": [
+    "Fuuma"
+  ],
+  "hydration_armor_suirou_no_yoroi": [
+    "Hozuki"
+  ],
+  "hydrification_technique_suika_no_jutsu": [
+    "Hozuki"
+  ],
+  "hyoton_activation_hyoton_kaika": [
+    "Yuki"
+  ],
+  "ice_prison_technique_hyoton_roga_nadare_kesshou": [
+    "Yuki"
+  ],
+  "ice_release_ice_spears_hyoton_tsubame_fubuki": [
+    "Yuki"
+  ],
+  "jiton_activation_sand_armor_jiton_kaika_suna_yoroi": [
+    "Linhagem Kazekage"
+  ],
+  "lava_style_lava_sphere_yoton_yokai_no_jutsu": [
+    "Terumi"
+  ],
+  "lava_style_melting_apparition_technique_yoton_youton_seinaru_zue": [
+    "Terumi"
+  ],
+  "lamina_da_lua_tsuki_no_yaiba": [
+    "Yotsuki"
+  ],
+  "predador_aquatico_suichu_hokushokusha": [
+    "Hoshigaki"
+  ],
+  "regeneracao_uzumaki_uzumaki_saisei": [
+    "Uzumaki"
+  ],
+  "resiliencia_akimichi": [
+    "Akimichi"
+  ],
+  "rinkaichuu_inseto_parasita_venenoso_aburame": [
+    "Aburame"
+  ],
+  "selos_com_uma_mao_katte_inin": [
+    "Yuki"
+  ],
+  "shikotsumyaku_activation_shikotsumyaku_kaika": [
+    "Kaguya"
+  ],
+  "ten_finger_drilling_bullets_juuha_sandan_shiki": [
+    "Kaguya"
+  ],
+  "uzumaki_sealing_chain_uzumaki_fuuin_kusari": [
+    "Uzumaki"
+  ],
+  "vapor_style_acide_mist_futton_komu_hane": [
+    "Terumi"
+  ],
+  "water_body_liquid_assault_mizu_karada_ekitai_totsugeki": [
+    "Hozuki"
+  ],
+  "willow_dance_yanagi_no_mai": [
+    "Kaguya"
+  ],
+  "eight_trigrams_sealing_style_hakke_no_fuuin_shiki": [
+    "Uzumaki"
+  ],
+  "larch_dance_karamatsu_no_mai": [
+    "Kaguya"
+  ],
+  "camellia_dance_tsubaki_no_mai": [
+    "Kaguya"
+  ],
+  "sand_binding_coffin_sabaku_kyuu": [
+    "Linhagem Kazekage"
+  ],
+  "sand_burial_sabaku_soso": [
+    "Linhagem Kazekage"
+  ],
+  "sand_tsunami_suna_no_takane": [
+    "Linhagem Kazekage"
+  ],
+  "water_element_great_water_arm_suiton_gousuiwan": [
+    "Hozuki"
+  ],
+  "drowning_water_blob_technique_suiton_oboreru_mizu": [
+    "Hozuki"
+  ],
+  "water_element_tate_eboshi_suiton_tate_eboshi": [
+    "Hozuki"
+  ],
+  "sand_waterfall_imperial_funeral_sabaku_taiso": [
+    "Linhagem Kazekage"
+  ],
+  "ultimately_hard_absolute_defence_shield_of_shukaku_saiko_zettai_bogyo_shukaku_no_tate": [
+    "Linhagem Kazekage"
+  ],
+  "shadow_possession_shuriken_kagemane_shuriken_no_jutsu": [
+    "Nara"
+  ]
+};
+export const clasDoFiltro = id => filtros[id] ?? [];
+
 
 /** nome do cla -> objeto de descricao (busca rapida) */
 export const CLAN_BY_NAME = Object.fromEntries(CLANS.map((c) => [c.name, c]));

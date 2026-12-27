@@ -246,6 +246,10 @@
       "officialImport": "Official Content",
       "officialImportPromptTitle": "Naruto RPG — Official Content",
       "officialImportPromptContent": "Import the official Naruto RPG content now (Attributes, Abilities, Techniques, Backgrounds, Ninja Ranks, Ninja Art Styles, Weapons, Equipment and the combat rules journal)? You can also do it later via the \"Official Content\" button in the Items directory.",
+      "officialUpdateTitle": "Naruto RPG — Update jutsus",
+      "officialUpdateContent": "This system version brings new and corrected jutsus. Update this world now? Existing character sheets do not change. If you choose No, you will be asked again next time.",
+      "officialUpdateRunning": "Updating jutsus. This may take a minute or two. Do not close the world.",
+      "officialUpdateErrors": "{count} official item(s) were not updated. Try again with the Official Content button.",
       "officialImportDone": "Official content imported: {count} items created ({skipped} already existed).",
       "officialImportError": "Could not load the system's official content."
     },

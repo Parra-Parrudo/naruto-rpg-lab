@@ -1,6 +1,6 @@
 # Roteiro de testes no Forge
 
-Versão testada: **0.9.17.8**. Quarta rodada, com o visual novo da ficha. Use só os personagens fictícios da pasta `fichas-de-teste`.
+Versão testada: **0.9.18.0**. Quinta rodada, com os jutsus atualizados pelo livro. Use só os personagens fictícios da pasta `fichas-de-teste`.
 
 Em caso de erro, tire uma foto da tela. Se conseguir, aperte F12, abra a aba **Console** e fotografe as linhas vermelhas.
 
@@ -8,62 +8,82 @@ Em caso de erro, tire uma foto da tela. Se conseguir, aperte F12, abra a aba **C
 
 ### Atualizar o sistema (u1)
 
-1. Publique a versão 0.9.17.8 no GitHub, seguindo o arquivo **1_COMO_PUBLICAR.txt**.
+1. Publique a versão 0.9.18.0 no GitHub, seguindo o arquivo **1_COMO_PUBLICAR.txt**.
 2. No Bazaar do Forge, atualize só o **naruto-rpg-lab** e abra o mundo LAB Naruto.
 
-**Deve acontecer:** O mundo abre sem mensagem vermelha.
+**Deve acontecer:** Aparece a janela **Atualizar jutsus**.
 
 - [ ] Certo
 
-## Ficha nova
+### Atualizar os jutsus do mundo (u2)
 
-### Topo da ficha (v1)
+1. Na janela, clique em **Sim**.
+2. Espere o aviso de que terminou. Pode levar um ou dois minutos.
+3. Recarregue a página com F5.
+
+**Deve acontecer:** Um aviso mostra quantos itens entraram, sem mensagem vermelha. Depois do F5, a janela não aparece de novo.
+
+- [ ] Certo
+
+### Fichas antigas (u3)
 
 1. Abra a ficha da Aiko.
-2. Escreva um Conceito, escolha um clã e escreva o Nindô.
-3. Feche e abra a ficha.
 
-**Deve acontecer:** O topo ocupa bem menos espaço e tudo o que você escreveu continua lá.
+**Deve acontecer:** A ficha abre normalmente, com os mesmos valores de antes.
 
 - [ ] Certo
 
-### Texto do clã e do estilo (v2)
+## Criador: os três jogadores
 
-1. Clique no **i** ao lado do clã. Depois, no **i** ao lado do estilo.
-2. Clique de novo para fechar.
+### Nara, Ninjutsu (c1)
 
-**Deve acontecer:** O texto abre por cima da ficha, sem empurrar nada, e só um fica aberto por vez.
+1. Crie um Nara com Focus 4, Apresamento 2 e Arremesso 2. Se faltar ponto, use os Pontos de Bônus.
+2. Escolha Kage Mane, Shadow Hand e Kage Nui.
 
-- [ ] Certo
-
-### Saúde, Chakra e Vontade (v3)
-
-1. Use os botões **−** e **+** no topo.
-2. Abra a aba Jutsus, abra o texto de um jutsu, role a página e gaste 1 de Chakra.
-
-**Deve acontecer:** Os valores mudam sem passar do máximo. O jutsu continua aberto e a página não volta para o começo.
+**Deve acontecer:** Custam 2, 2 e 3: total de 7. A Shadow Possession Shuriken também aparece na lista de todos os jutsus.
 
 - [ ] Certo
 
-### Características (v4)
+### Uzumaki, Fuinjutsu (c2)
 
-1. Olhe Atributos, Habilidades, Técnicas e Antecedentes.
-2. Clique em Força e faça uma rolagem.
-3. Clique com o botão direito em Força e aumente 1.
+1. Crie um Uzumaki com Focus 4.
+2. Mostre todos os jutsus e procure **Seal**.
+3. Compre Basic Sealing e olhe de novo a Barrier Seal.
 
-**Deve acontecer:** Dá para ler sem esforço. A rolagem e o menu funcionam como antes.
+**Deve acontecer:** Basic Sealing custa 1. A Barrier Seal só libera depois dela e custa 2.
 
 - [ ] Certo
 
-### Mudar o tamanho (v5)
+### Aburame, Ninjutsu (c3)
 
-1. Diminua a largura da janela da ficha, depois aumente.
+1. Crie um Aburame com Focus 4.
+2. Mostre todos os jutsus e procure **Kikkai**.
 
-**Deve acontecer:** As colunas se reorganizam e nada fica cortado.
+**Deve acontecer:** Os jutsus do clã aparecem, e os que você ainda não pode comprar dizem em português o que falta.
+
+- [ ] Certo
+
+### Quem não é do clã (c4)
+
+1. Crie um ninja sem clã, de Ninjutsu, com Focus 3 e Apresamento 2.
+2. Procure **Shadow Imitation**. Depois, procure **Uzumaki Sealing Chain**.
+
+**Deve acontecer:** A Shadow Imitation pode ser comprada por 3. A corrente Uzumaki não pode, e a lista diz que falta o clã.
+
+- [ ] Certo
+
+## Jogar
+
+### Usar um jutsu atualizado (j1)
+
+1. Termine um dos personagens e abra a ficha.
+2. Abra o texto de um jutsu da Expansão e use-o em uma rolagem.
+
+**Deve acontecer:** O texto mostra a página do livro, e a rolagem funciona.
 
 - [ ] Certo
 
 ## Impressões de uso
 
-- Que nota você dá para a ficha agora? O que falta para o 10?
-- Que clã e estilo a sua esposa escolheu?
+- Algum jutsu está com texto, preço ou requisito estranho?
+- Como foi o teste com o seu amigo? Que jutsus vocês usaram?

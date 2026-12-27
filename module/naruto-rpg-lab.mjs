@@ -22,7 +22,7 @@ import { registerCombatSockets } from "./combat/combat-socket.mjs";
 
 import { registerEffects } from "./effects/index.mjs";
 
-import { importOfficialContent, showImportDialog } from "./helpers/library-importer.mjs";
+import { importOfficialContent, showImportDialog, EDICAO_CONTEUDO } from "./helpers/library-importer.mjs";
 import { registerCombatCardHooks } from "./helpers/combat-cards.mjs";
 import { openChargen } from "./apps/chargen.mjs";
 import { showCharacterImportDialog } from "./helpers/character-importer.mjs";
@@ -176,9 +176,21 @@ Hooks.once("i18nInit", () => {
 /* Oferece a importacao do conteudo oficial na primeira vez que o GM abre o mundo */
 Hooks.once("ready", async () => {
   if (!game.user.isGM) return;
-  if (game.settings.get("naruto-rpg-lab", "officialContentImported")) return;
-
   const { DialogV2 } = foundry.applications.api;
+  if (game.settings.get("naruto-rpg-lab", "officialContentImported")) {
+    // Sistema atualizado, mas os itens do mundo ainda são os antigos
+    const tem = game.items.some((i) => i.type === "specialManeuver" && i.system.sourceId);
+    if (!tem || game.settings.get("naruto-rpg-lab", "officialContentEdition") === EDICAO_CONTEUDO) return;
+    const atualizar = await DialogV2.confirm({
+      window: { title: game.i18n.localize("NARUTO_RPG.Library.officialUpdateTitle") },
+      content: `<p>${game.i18n.localize("NARUTO_RPG.Library.officialUpdateContent")}</p>`,
+    });
+    if (!atualizar) return;
+    ui.notifications.info(game.i18n.localize("NARUTO_RPG.Library.officialUpdateRunning"));
+    await importOfficialContent();
+    return;
+  }
+
   const confirmed = await DialogV2.confirm({
     window: { title: game.i18n.localize("NARUTO_RPG.Library.officialImportPromptTitle") },
     content: `<p>${game.i18n.localize("NARUTO_RPG.Library.officialImportPromptContent")}</p>`,

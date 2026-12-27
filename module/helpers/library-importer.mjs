@@ -28,7 +28,7 @@ export async function importLibrary(file) {
  * Import a parsed library object and create Foundry items
  * Skips items whose sourceId already exists in the world
  */
-export async function importLibraryData(library, fallbackName = "Library") {
+export async function importLibraryData(library, fallbackName = "Library", atualizarOficial = false) {
   const errors = [];
   const counts = {
     fightingStyles: 0,
@@ -125,7 +125,14 @@ export async function importLibraryData(library, fallbackName = "Library") {
     if (library.special_maneuvers && Array.isArray(library.special_maneuvers)) {
       for (const maneuver of library.special_maneuvers) {
         try {
-          if (exists(maneuver.id, "specialManeuver")) { counts.skipped++; continue; }
+          const anterior=exists(maneuver.id, "specialManeuver");
+          if (anterior) {
+            if (atualizarOficial && maneuver.edicao50 && !anterior.getFlag?.("naruto-rpg-lab","origemManual")) {
+              await createSpecialManeuverItem(maneuver, anterior.folder, anterior);
+              counts.specialManeuvers++;
+            } else counts.skipped++;
+            continue;
+          }
           const catKey = maneuver.category || "other";
           const catLabel = game.i18n.localize(CONFIG.NARUTO_RPG.maneuverCategories?.[catKey] ?? "NARUTO_RPG.Maneuver.Categories.other");
           const catFolder = await getOrCreateSubfolder(catLabel, folders.specialManeuvers);
@@ -196,6 +203,9 @@ async function createEquipmentItem(data, folder) {
  * Import the official Naruto RPG content bundled with the system
  * (characteristics, styles, ranks, weapons, equipment and rules journal)
  */
+/** Mude este valor sempre que data/conteudo-oficial.json mudar: o mundo oferece a atualização ao Narrador. */
+export const EDICAO_CONTEUDO = "5.0.1";
+
 export async function importOfficialContent({ silent = false } = {}) {
   const response = await fetch("systems/naruto-rpg-lab/data/conteudo-oficial.json");
   if (!response.ok) {
@@ -203,7 +213,7 @@ export async function importOfficialContent({ silent = false } = {}) {
     return { success: false };
   }
   const data = await response.json();
-  const result = await importLibraryData(data.library, "Naruto RPG");
+  const result = await importLibraryData(data.library, "Naruto RPG", true);
 
   // Rules journal (creates it, or adds any missing pages to an existing one)
   if (data.journal) {
@@ -232,6 +242,9 @@ export async function importOfficialContent({ silent = false } = {}) {
   }
 
   await game.settings.set("naruto-rpg-lab", "officialContentImported", true);
+  // Com erro, a edição não é registrada e a oferta volta na próxima abertura
+  if (result.success && !result.errors.length) await game.settings.set("naruto-rpg-lab", "officialContentEdition", EDICAO_CONTEUDO);
+  else ui.notifications.error(game.i18n.format("NARUTO_RPG.Library.officialUpdateErrors", { count: result.errors.length }), { permanent: true });
   if (!silent) {
     const total = Object.entries(result.counts).filter(([k]) => k !== "skipped").reduce((a, [, v]) => a + v, 0);
     ui.notifications.info(game.i18n.format("NARUTO_RPG.Library.officialImportDone", { count: total, skipped: result.counts.skipped ?? 0 }));
@@ -335,7 +348,7 @@ async function createFightingStyleItem(data, folder) {
  * @param {object} data - Special maneuver data from library
  * @param {Folder} folder - Folder to place item in
  */
-async function createSpecialManeuverItem(data, folder) {
+export async function createSpecialManeuverItem(data, folder, anterior=null) {
   origem(data);
   // Keep sourceId as link values for portability between worlds
   const category = data.category || "punch";
@@ -395,6 +408,16 @@ async function createSpecialManeuverItem(data, folder) {
       gmUnlocked: false,
     },
   };
+  if (anterior) {
+    const sys=itemData.system;
+    // Uma nova restrição exige nova liberação. Não tocar em efeitos, pastas ou atores.
+    sys.gmUnlocked = sys.gmLocked && anterior.system.gmLocked===true && anterior.system.gmUnlocked===true;
+    for(const k of ["stylePowerPointCosts","backgroundPowerPointCosts","origemDano"]){
+      for(const prop of Object.keys(anterior.system[k]??{}))
+        if(!Object.hasOwn(sys[k],prop))sys[k]["-="+prop]=null;
+    }
+    return anterior.update({name:itemData.name,system:sys});
+  }
   const item = await Item.create(itemData);
   await createActiveEffectsFromData(item, data.effects);
   await createRawActiveEffects(item, data);

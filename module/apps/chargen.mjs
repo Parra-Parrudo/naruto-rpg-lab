@@ -1,3 +1,4 @@
+import {regra50,visivel50,compra50} from "../motor/compra50.mjs";
 import {ficha,validarCriador,baixar} from "../motor/nrpg2.mjs";
 import {afinidades,faltam,rotulo,registro,NOMES} from "../motor/afinidade.mjs";
 import {regras as regras2A,avaliar,maiorPortao,tetoCriacao} from "../motor/motor.mjs";
@@ -12,7 +13,7 @@ import {regras as regras2A,avaliar,maiorPortao,tetoCriacao} from "../motor/motor
  */
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
-import { CLANS, CLAN_BY_NAME, clanRequiredFor, EXIGE_CLA } from "../config/clans.mjs";
+import { CLANS, CLAN_BY_NAME, clasDoFiltro, clanRequiredFor, EXIGE_CLA } from "../config/clans.mjs";
 
 const BONUS_COST = { attrs: 5, abils: 2, techs: 5, bgs: 1, chakra: 1, willpower: 1, health: 3, tempRenown: 1 };
 const JUTSU_BONUS_MULT = 4; // jutsu comprado com bonus custa (PJ x4)
@@ -187,7 +188,41 @@ export class NarutoRpgChargen extends HandlebarsApplicationMixin(ApplicationV2) 
       falta.push("Afinidade " + r.af.map((o) => Object.entries(o).map(([e, n]) => `${NOMES[e]} ${n}`).join(" e ")).join(", ou "));
     return falta;
   }
+  /** "jutsu.x 1 ou cla Uzumaki" vira "X ou Clã Uzumaki" */
+  _legivel(texto) {
+    const partes = texto.split(" ou ").map((p) => p.split(" + ").map((t) => {
+      const x = t.match(/^(\S+) (.+)$/);
+      if (!x) return t;
+      const [, k, v] = x;
+      if (k.startsWith("jutsu.")) return (this._bySource(this.maneuvers, k.slice(6))?.name ?? k.slice(6)).split(" (")[0];
+      if (k === "cla") return `Clã ${v}`;
+      if (k === "estilo") return `estilo ${this._bySource(this.styles, v)?.name ?? v}`;
+      if (k === "fv") return `Força de Vontade ${v}`;
+      if (k.startsWith("af_")) return `Afinidade ${NOMES[k.slice(3)] ?? k.slice(3)} ${v}`;
+      if (k.startsWith("aval.")) return "Autorização do Narrador";
+      const item = this._bySource([...this.attributes, ...this.abilities, ...this.techniques, ...this.backgrounds], k);
+      return item ? `${item.name} ${v}` : t;
+    }).join(" + "));
+    return partes.length > 5 ? `${partes.slice(0, 3).join(" ou ")} ou outra equivalente` : partes.join(" ou ");
+  }
+  _compra50(m) {
+    const c=this.cg, id=m.system.sourceId;
+    const s={cla:c.profile.cla, estilo:c.styleId, fv:this._finalWillpower(),
+      jutsus:[...c.jutsus,...c.bonus.jutsus], liberado:m.system.gmUnlocked===true};
+    for (const [pool,list] of [["attrs",this.attributes],["techs",this.techniques],["abils",this.abilities],["bgs",this.backgrounds]])
+      for (const item of list) {
+        const key=item.system.sourceId;
+        if (!Object.hasOwn(s,key) && key!=="__proto__") s[key]=this._total(pool,key);
+      }
+    for (const k of ["agua","terra","raio","fogo","vento"])
+      s["af_"+k]=Math.min(c.lab2A?.["af_"+k]||0,s.afinidade_elemental||0);
+    return compra50(id,s);
+  }
   _jutsuCost(id) {
+    if(regra50(id)){
+      const item=this._bySource(this.maneuvers,id);
+      return item ? this._compra50(item).custo : null;
+    }
     if(regras2A[id])return this._lab(this._bySource(this.maneuvers,id)).custo;
     const m = this._bySource(this.maneuvers, id);
     if (!m) return null;
@@ -202,7 +237,7 @@ export class NarutoRpgChargen extends HandlebarsApplicationMixin(ApplicationV2) 
     return af?.opcional && custo > 1 && !faltam(af, this.cg.lab2A).length ? custo - 1 : custo;
   }
 
-  _checkPrereqs(m) { if(regras2A[m.system.sourceId])return this._lab(m).falta;
+  _checkPrereqs(m) { if(regra50(m.system.sourceId))return this._compra50(m).falta;  if(regras2A[m.system.sourceId])return this._lab(m).falta;
     const s = this.cg;
     const has = (id) => s.jutsus.includes(id) || s.bonus.jutsus.includes(id);
     const missing = [];
@@ -241,7 +276,13 @@ export class NarutoRpgChargen extends HandlebarsApplicationMixin(ApplicationV2) 
   }
 
   /** Lista TODOS os requisitos de um jutsu (atendidos ou nao) para exibicao clara. */
-  _jutsuRequirements(m) { if(regras2A[m.system.sourceId]){const a=this._lab(m);return [{label:a.ok ? "Requisitos atendidos" : a.falta.join(", "),met:a.ok}]};
+  _jutsuRequirements(m) {
+    if(regra50(m.system.sourceId)){
+      const a=this._compra50(m);
+      const livro={label:(m.system.notes??"").split("Pré-requisitos: ").pop() || "Ver regra",met:a.ok};
+      return a.ok ? [livro] : [livro,{label:"Falta: "+[...new Set(a.falta.map((f)=>this._legivel(f)))].join(", "),met:false}];
+    }
+ if(regras2A[m.system.sourceId]){const a=this._lab(m);return [{label:a.ok ? "Requisitos atendidos" : [...new Set(a.falta.map((f)=>this._legivel(f)))].join(", "),met:a.ok}]};
     const s = this.cg;
     const all = [...this.attributes, ...this.abilities, ...this.techniques, ...this.backgrounds];
     const reqs = [];
@@ -306,12 +347,18 @@ export class NarutoRpgChargen extends HandlebarsApplicationMixin(ApplicationV2) 
     });
 
     // catalogo de jutsus (pool) e jutsus de bonus, com filtros por texto/tecnica/cla
+    const aliases = new Map();
+    for (const m of this.maneuvers) {
+      const ref=regra50(m.system.sourceId)?.alias;
+      if(ref) aliases.set(ref,(aliases.get(ref)??"")+" "+m.name.toLowerCase());
+    }
     const buildJutsuRows = (selectedList, f, isBonus) => this.maneuvers
       .filter((m) => {
+        if (!visivel50(m.system.sourceId)) return false;
         const txt = (f.text ?? "").toLowerCase();
-        if (txt && !m.name.toLowerCase().includes(txt)) return false;
+        if (txt && !(m.name.toLowerCase()+(aliases.get(m.system.sourceId)??"")).includes(txt)) return false;
         if (f.cat && (m.system.category || "other") !== f.cat) return false;
-        if (f.clan && clanRequiredFor(m.system.sourceId) !== f.clan) return false;
+        if (f.clan && !clasDoFiltro(m.system.sourceId).includes(f.clan)) return false;
         return true;
       })
       .map((m) => {
@@ -329,7 +376,7 @@ export class NarutoRpgChargen extends HandlebarsApplicationMixin(ApplicationV2) 
           reqs: this._jutsuRequirements(m),
           desc: m.system.description || "", rules: m.system.ruleSummary || "",
           chi: m.system.chiCost || 0, wp: m.system.willpowerCost || 0,
-          clan: clanRequiredFor(id) || "",
+          clan: clasDoFiltro(id).join(" / "),
           semPontos: !selected && cost !== null && !affordable, tecnica: catLabel(m.system.category), preco: payCost ?? 99,
           selected, inOther, ok: cost !== null && miss.length === 0 && !inOther && affordable };
       })
@@ -338,7 +385,7 @@ export class NarutoRpgChargen extends HandlebarsApplicationMixin(ApplicationV2) 
 
     // opcoes de filtro de jutsu (tecnica/cla)
     const catsPresent = [...new Set(this.maneuvers.map((m) => m.system.category || "other"))];
-    const clansPresent = [...new Set(this.maneuvers.map((m) => clanRequiredFor(m.system.sourceId)).filter(Boolean))].sort();
+    const clansPresent = [...new Set(this.maneuvers.flatMap((m) => clasDoFiltro(m.system.sourceId)))].sort();
     const catOpts = (sel) => catsPresent.map((k) => ({ key: k, label: catLabel(k), selected: k === sel }));
     const clanFOpts = (sel) => clansPresent.map((n) => ({ name: n, selected: n === sel }));
 

@@ -71,6 +71,14 @@ export function registerSettings() {
     default: false,
   });
 
+  // Edição do conteúdo oficial que este mundo já recebeu
+  game.settings.register("naruto-rpg-lab", "officialContentEdition", {
+    scope: "world",
+    config: false,
+    type: String,
+    default: "",
+  });
+
   game.settings.register("naruto-rpg-lab", "autoAddTraitsOnManualCreate", {
     name: "NARUTO_RPG.Settings.AutoAddTraitsOnManualCreate.Name",
     hint: "NARUTO_RPG.Settings.AutoAddTraitsOnManualCreate.Hint",
