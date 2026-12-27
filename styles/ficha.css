@@ -1,0 +1,274 @@
+/* Ficha do personagem (0.9.17.8). Só vale dentro de .nrpg-ficha. */
+
+.nrpg-ficha {
+  --nrpg-primary: #f07a2b;
+  --nrpg-primary-dark: #c9540a;
+  --nrpg-primary-light: #ffa566;
+  --nrpg-background: #101a26;
+  --nrpg-surface: #16283c;
+  --nrpg-surface-light: #1f3550;
+  --nrpg-text: #eef3f8;
+  --nrpg-text-muted: #a9b9ca;
+  --nrpg-border: #2c435c;
+  --nrpg-health: #ef5a5a;
+  --nrpg-chi: #4aa8f5;
+  --nrpg-super: #f2b632;
+  --nf-fonte: "Signika", "Helvetica Neue", Arial, sans-serif;
+  container: ficha / inline-size;
+  background: var(--nrpg-background);
+  color: var(--nrpg-text);
+  font-family: var(--nf-fonte);
+}
+.naruto-rpg-lab.sheet:has(.nrpg-ficha) { border-color: #2c435c; }
+
+/* ---------- Topo ---------- */
+.naruto-rpg-lab.sheet .nrpg-ficha header.sheet-header.nf-topo {
+  position: relative;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: 100px minmax(0, 1fr);
+  align-items: stretch;
+  gap: 12px 16px;
+  padding: 12px 16px;
+  background: var(--nrpg-surface);
+  border-bottom: 0;
+}
+.naruto-rpg-lab.sheet .nrpg-ficha .nf-topo img.profile-img {
+  width: 100px;
+  height: 116px;
+  margin: 0;
+  border: 0;
+  border-radius: 8px;
+  background: var(--nrpg-background);
+  object-fit: cover;
+  object-position: top;
+  cursor: pointer;
+}
+.nrpg-ficha .nf-id { display: flex; flex-direction: column; justify-content: space-between; gap: 6px; min-width: 0; }
+
+.naruto-rpg-lab.sheet .nrpg-ficha .nf-topo h1.charname { margin: 0; line-height: 1; }
+.naruto-rpg-lab.sheet .nrpg-ficha .nf-topo h1.charname input {
+  height: 32px;
+  padding: 0;
+  font-family: var(--nf-fonte);
+  font-size: 26px;
+  font-weight: 700;
+  color: #fff;
+  border: 0;
+  border-radius: 0;
+}
+
+.nrpg-ficha .nf-campos { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 0 18px; }
+.nrpg-ficha .nf-campo { min-width: 0; }
+.nrpg-ficha .nf-campo > label,
+.nrpg-ficha .nf-nindo > label { display: block; font-size: 12px; line-height: 1.2; font-weight: 400; color: var(--nrpg-text-muted); }
+.nrpg-ficha .nf-linha { display: flex; align-items: center; gap: 6px; height: 26px; }
+
+.naruto-rpg-lab.sheet .nrpg-ficha .nf-topo .nf-campo input,
+.naruto-rpg-lab.sheet .nrpg-ficha .nf-topo .nf-campo select,
+.naruto-rpg-lab.sheet .nrpg-ficha .nf-topo .nf-nindo input {
+  width: 100%;
+  min-width: 0;
+  height: 26px;
+  padding: 0 4px 0 0;
+  font-family: var(--nf-fonte);
+  font-size: 15px;
+  color: var(--nrpg-text);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  border-radius: 0;
+  box-shadow: none;
+  outline: none;
+  text-overflow: ellipsis;
+}
+.naruto-rpg-lab.sheet .nrpg-ficha .nf-topo select option { background: var(--nrpg-surface); color: var(--nrpg-text); }
+.naruto-rpg-lab.sheet .nrpg-ficha .nf-topo input:not(:disabled):hover,
+.naruto-rpg-lab.sheet .nrpg-ficha .nf-topo select:not(:disabled):hover { border-bottom: 1px solid var(--nrpg-border); }
+.naruto-rpg-lab.sheet .nrpg-ficha .nf-topo input:focus,
+.naruto-rpg-lab.sheet .nrpg-ficha .nf-topo select:focus { border-bottom: 1px solid var(--nrpg-primary); }
+.naruto-rpg-lab.sheet .nrpg-ficha .nf-topo ::placeholder { color: var(--nrpg-text-muted); opacity: .7; }
+
+.naruto-rpg-lab.sheet .nrpg-ficha .nf-topo .header-style { display: block; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 600; color: var(--nrpg-primary-light); cursor: context-menu; }
+
+.nrpg-ficha .nf-nindo { display: flex; align-items: center; gap: 10px; }
+.naruto-rpg-lab.sheet .nrpg-ficha .nf-topo .nf-nindo input { flex: 1; font-style: italic; }
+.naruto-rpg-lab .nrpg-ficha .nindo-chat-btn { padding: 4px 6px; color: var(--nrpg-text-muted); }
+.naruto-rpg-lab .nrpg-ficha .nindo-chat-btn:hover { color: var(--nrpg-primary-light); text-shadow: none; }
+
+/* Texto do clã e do estilo: abre por cima, sem empurrar a ficha */
+.nrpg-ficha .nf-info { flex: 0 0 auto; }
+.nrpg-ficha .nf-info > summary { list-style: none; cursor: pointer; padding: 4px; font-size: 14px; color: var(--nrpg-text-muted); }
+.nrpg-ficha .nf-info > summary::-webkit-details-marker { display: none; }
+.nrpg-ficha .nf-info > summary:hover,
+.nrpg-ficha .nf-info[open] > summary { color: var(--nrpg-primary-light); }
+.nrpg-ficha .nf-info-texto {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  top: calc(100% - 4px);
+  max-height: 340px;
+  overflow-y: auto;
+  padding: 12px 16px;
+  font-size: 14px;
+  line-height: 1.5;
+  background: #0c1520;
+  border: 1px solid var(--nrpg-primary);
+  border-radius: 8px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, .5);
+}
+.nrpg-ficha .nf-info-texto h4 { margin: 0 0 6px; font-family: var(--nf-fonte); font-size: 16px; color: #fff; }
+.nrpg-ficha .nf-info-texto p { margin: 0 0 8px; }
+
+/* ---------- Saúde, Chakra e Vontade ---------- */
+.nrpg-ficha .nf-vitais { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.nrpg-ficha .nf-vital { --cor: var(--nrpg-health); display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 4px 8px; }
+.nrpg-ficha .nf-vital[data-vital="chi"] { --cor: var(--nrpg-chi); }
+.nrpg-ficha .nf-vital[data-vital="willpower"] { --cor: var(--nrpg-super); }
+.nrpg-ficha .nf-vital-nome { font-size: 14px; white-space: nowrap; }
+.nrpg-ficha .nf-vital-nome i { color: var(--cor); margin-right: 3px; }
+.nrpg-ficha .nf-vital-num { font-size: 14px; color: var(--nrpg-text-muted); font-variant-numeric: tabular-nums; }
+.nrpg-ficha .nf-vital-num strong { font-size: 18px; color: #fff; }
+.nrpg-ficha .nf-vital-botoes { display: flex; gap: 4px; }
+.naruto-rpg-lab.sheet .nrpg-ficha .nf-vital-botoes button {
+  width: 26px;
+  min-height: 0;
+  height: 24px;
+  padding: 0;
+  font-size: 17px;
+  line-height: 1;
+  color: var(--nrpg-text);
+  background: var(--nrpg-surface-light);
+  border: 0;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.naruto-rpg-lab.sheet .nrpg-ficha .nf-vital-botoes button:hover { background: var(--cor); color: #0c1520; box-shadow: none; }
+.nrpg-ficha .nf-barra { position: relative; grid-column: 1 / -1; height: 8px; overflow: hidden; background: var(--nrpg-background); border-radius: 4px; }
+.nrpg-ficha .nf-barra > div { height: 100%; background: var(--cor); transition: width .2s ease; }
+.nrpg-ficha .nf-barra::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 calc(100% / var(--n) - 2px), var(--nrpg-surface) calc(100% / var(--n) - 2px) calc(100% / var(--n))); }
+
+/* ---------- Abas ---------- */
+.naruto-rpg-lab.sheet .nrpg-ficha nav.sheet-tabs { flex: none; gap: 0; padding: 0 16px; background: var(--nrpg-surface); border: 0; border-bottom: 1px solid var(--nrpg-border); }
+.naruto-rpg-lab.sheet .nrpg-ficha nav.sheet-tabs .item {
+  padding: 8px 10px;
+  font-size: 14px;
+  color: var(--nrpg-text-muted);
+  background: transparent;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+}
+.naruto-rpg-lab.sheet .nrpg-ficha nav.sheet-tabs .item:hover { color: #fff; background: transparent; }
+.naruto-rpg-lab.sheet .nrpg-ficha nav.sheet-tabs .item.active { color: #fff; font-weight: 600; background: transparent; border-bottom-color: var(--nrpg-primary); }
+
+/* ---------- Corpo ---------- */
+.naruto-rpg-lab.sheet .nrpg-ficha .sheet-body { min-height: 0; padding: 18px 20px 24px; background: var(--nrpg-background); }
+.nrpg-ficha .traits-section { margin-bottom: 26px; }
+.nrpg-ficha .traits-section h3,
+.nrpg-ficha .effects-section h3,
+.nrpg-ficha .biography-section h3 {
+  margin: 0 0 12px;
+  padding: 0 0 5px;
+  font-family: var(--nf-fonte);
+  font-size: 17px;
+  font-weight: 700;
+  text-align: left;
+  color: #fff;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--nrpg-border);
+}
+.nrpg-ficha .traits-columns { gap: 26px; }
+.nrpg-ficha .traits-row { gap: 40px; }
+.nrpg-ficha .trait-column h4 {
+  margin: 0 0 4px;
+  padding: 0;
+  font-family: var(--nf-fonte);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--nrpg-primary-light);
+  background: transparent;
+  border: 0;
+}
+.nrpg-ficha .trait-item,
+.nrpg-ficha .trait-column .trait-item { min-height: 28px; padding: 2px 6px; margin: 0 -6px; font-size: 14px; border: 0; border-radius: 5px; }
+.nrpg-ficha .trait-item:hover { background: var(--nrpg-surface); }
+.nrpg-ficha .trait-name,
+.nrpg-ficha .trait-column .trait-name { min-width: 0; letter-spacing: 0; font-size: 14px; line-height: 1.2; }
+.nrpg-ficha .trait-item.zerado .trait-name { color: var(--nrpg-text-muted); }
+
+.nrpg-ficha .circle-pips { gap: 2px; }
+.nrpg-ficha .circle-pips .pip,
+.nrpg-ficha .trait-column .circle-pips .pip,
+.nrpg-ficha .traits-half .circle-pips .pip { box-sizing: border-box; flex: none; width: 11px; height: 11px; border-width: 1px; }
+.nrpg-ficha .circle-pips .pip.empty { border-color: #4d6580; }
+/* Respiro depois do 5º ponto: dá para ler o nível sem contar */
+.nrpg-ficha .trait-item .pip:nth-child(5):not(:last-child),
+.nrpg-ficha .resource-row .pip:nth-child(5n):not(:last-child),
+.nrpg-ficha .bg-detail-header .pip:nth-child(5):not(:last-child) { margin-right: 5px; }
+
+/* ---------- Jutsus, armas e equipamento ---------- */
+.nrpg-ficha .section-header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.nrpg-ficha .section-header h3 { flex: 1; min-width: 160px; }
+.naruto-rpg-lab .nrpg-ficha .maneuver-group-label { margin: 16px 0 6px; padding: 0; font-family: var(--nf-fonte); font-size: 14px; font-weight: 600; color: var(--nrpg-primary-light); background: transparent; border: 0; }
+.naruto-rpg-lab .nrpg-ficha .maneuver-list,
+.naruto-rpg-lab .nrpg-ficha .weapon-list { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.naruto-rpg-lab .nrpg-ficha .maneuver-card,
+.naruto-rpg-lab .nrpg-ficha .weapon-card { border-color: transparent; border-radius: 6px; }
+.naruto-rpg-lab .nrpg-ficha .maneuver-card:hover,
+.naruto-rpg-lab .nrpg-ficha .weapon-card:hover { border-color: var(--nrpg-border); }
+.naruto-rpg-lab .nrpg-ficha .maneuver-row,
+.naruto-rpg-lab .nrpg-ficha .weapon-row { gap: 10px; min-height: 36px; padding: 6px 12px; }
+.naruto-rpg-lab .nrpg-ficha .maneuver-name,
+.naruto-rpg-lab .nrpg-ficha .weapon-name { flex: 1 1 auto; min-width: 0; font-size: 14px; font-weight: 600; white-space: normal; }
+.naruto-rpg-lab .nrpg-ficha .maneuver-stats-inline,
+.naruto-rpg-lab .nrpg-ficha .weapon-stats-inline { flex: none; gap: 6px; }
+.naruto-rpg-lab .nrpg-ficha .stat-inline { min-width: 74px; font-size: 14px; white-space: nowrap; }
+.naruto-rpg-lab .nrpg-ficha .stat-inline i,
+.naruto-rpg-lab .nrpg-ficha .stat-inline .stat-original { font-size: 12px; }
+.naruto-rpg-lab .nrpg-ficha .maneuver-notes,
+.naruto-rpg-lab .nrpg-ficha .weapon-notes { max-height: none; padding: 10px 14px; background: #0c1520; border-top: 0; }
+.naruto-rpg-lab .nrpg-ficha .maneuver-notes.collapsed,
+.naruto-rpg-lab .nrpg-ficha .weapon-notes.collapsed { max-height: 0; padding: 0 14px; }
+.naruto-rpg-lab .nrpg-ficha .notes-content { font-size: 14px; line-height: 1.5; font-style: normal; color: var(--nrpg-text); }
+.naruto-rpg-lab .nrpg-ficha .maneuver-rule,
+.naruto-rpg-lab .nrpg-ficha .maneuver-note { margin: 8px 0 0; font-size: 14px; }
+
+.naruto-rpg-lab.sheet .nrpg-ficha .add-basic-maneuvers,
+.naruto-rpg-lab.sheet .nrpg-ficha .combo-add button,
+.naruto-rpg-lab.sheet .nrpg-ficha .xp-action button { width: auto; min-height: 30px; padding: 0 12px; font-size: 14px; color: var(--nrpg-text); background: var(--nrpg-surface-light); border: 0; border-radius: 5px; }
+.naruto-rpg-lab.sheet .nrpg-ficha .add-basic-maneuvers:hover,
+.naruto-rpg-lab.sheet .nrpg-ficha .combo-add button:hover,
+.naruto-rpg-lab.sheet .nrpg-ficha .xp-action button:hover { color: #14202c; background: var(--nrpg-primary); box-shadow: none; }
+.naruto-rpg-lab.sheet .nrpg-ficha .effect-add button { color: #14202c; font-weight: 600; }
+
+/* ---------- Recursos ---------- */
+.nrpg-ficha .resources-section { padding: 0; margin-bottom: 26px; }
+.nrpg-ficha .resource-row { min-height: 40px; padding: 6px 0; }
+.nrpg-ficha .resource-row label { font-size: 14px; text-transform: none; }
+.nrpg-ficha .resource-row .resource-value { font-size: 14px; }
+.naruto-rpg-lab .nrpg-ficha .xp-stat.xp-available-box strong { color: #7ddc8b; }
+
+/* ---------- Antecedentes ---------- */
+.naruto-rpg-lab .nrpg-ficha .bg-detail-card { padding: 10px 14px; margin-bottom: 10px; background: var(--nrpg-surface); border: 0; border-radius: 6px; }
+.naruto-rpg-lab .nrpg-ficha .bg-notes,
+.naruto-rpg-lab .nrpg-ficha .bg-official-desc { font-size: 14px; }
+.naruto-rpg-lab .nrpg-ficha .bg-notes { color: var(--nrpg-text); background: var(--nrpg-background); border: 1px solid var(--nrpg-border); }
+
+/* ---------- Janela estreita ---------- */
+@container ficha (max-width: 720px) {
+  .nrpg-ficha .traits-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 28px; }
+  .nrpg-ficha .stat-inline .stat-original { display: none; }
+  .naruto-rpg-lab .nrpg-ficha .stat-inline { min-width: 40px; }
+  .nrpg-ficha .nf-vitais { gap: 14px; }
+}
+@container ficha (max-width: 540px) {
+  .nrpg-ficha .traits-columns, .nrpg-ficha .nf-vitais { grid-template-columns: minmax(0, 1fr); }
+  .naruto-rpg-lab.sheet .nrpg-ficha nav.sheet-tabs { flex-wrap: wrap; }
+  .nrpg-ficha .traits-row { flex-direction: column; gap: 0; }
+  .nrpg-ficha .nf-campos { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}

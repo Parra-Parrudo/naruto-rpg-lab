@@ -1,4 +1,4 @@
-<section class="{{cssClass}} flexcol">
+<section class="{{cssClass}} flexcol nrpg-ficha">
   {{#if isImported}}
   <div class="import-warning">
     <i class="fas fa-lock"></i>
@@ -6,68 +6,97 @@
   </div>
   {{/if}}
 
-  <header class="sheet-header">
+  <header class="sheet-header nf-topo">
     <img class="profile-img" src="{{actor.img}}" data-action="editImage" data-field="img" title="{{actor.name}}" />
-    <div class="header-fields">
+
+    <div class="nf-id">
       <h1 class="charname">
         <input name="name" type="text" value="{{actor.name}}" placeholder="{{localize 'NARUTO_RPG.Common.name'}}" {{#if isImported}}disabled{{/if}} />
       </h1>
-      {{!-- Fighting Style in header --}}
-      {{#each items.fightingStyles as |style|}}
-      <div class="header-style" data-item-id="{{style.id}}">
-        <span class="style-label">{{localize "NARUTO_RPG.Item.Types.fightingStyle"}}:</span>
-        <span class="style-name">{{style.name}}</span>
+
+      <div class="nf-campos">
+        <div class="nf-campo">
+          <label>{{localize "NARUTO_RPG.Profile.concept"}}</label>
+          <input type="text" name="system.profile.concept" value="{{systemData.profile.concept}}" placeholder="—" {{#unless isEditable}}disabled{{/unless}} />
+        </div>
+
+        <div class="nf-campo">
+          <label>{{localize "NARUTO_RPG.Clan.select"}}</label>
+          <div class="nf-linha">
+            <select name="system.profile.stable" {{#unless isEditable}}disabled{{/unless}}>
+              <option value="">{{localize "NARUTO_RPG.Clan.none"}}</option>
+              {{#each clanOptions as |c|}}<option value="{{c.name}}" {{#if c.selected}}selected{{/if}}>{{c.emoji}} {{c.name}}</option>{{/each}}
+            </select>
+            {{#if clanInfo}}
+            <details class="nf-info" name="nf-info">
+              <summary title="{{localize 'NARUTO_RPG.Common.description'}}"><i class="fas fa-circle-info"></i></summary>
+              <div class="nf-info-texto">
+                <h4>{{clanInfo.emoji}} {{clanInfo.name}} • {{clanInfo.vila}}</h4>
+                {{#if clanInfo.req}}<p><strong>{{localize "NARUTO_RPG.Clan.req"}}:</strong> {{clanInfo.req}}</p>{{/if}}
+                <p>{{clanInfo.texto}}</p>
+              </div>
+            </details>
+            {{/if}}
+          </div>
+        </div>
+
+        <div class="nf-campo">
+          <label>{{localize "NARUTO_RPG.Item.Types.fightingStyle"}}</label>
+          <div class="nf-linha">
+            {{#each items.fightingStyles as |style|}}
+            <span class="header-style" data-item-id="{{style.id}}">{{style.name}}</span>
+            {{else}}
+            <span class="nf-vazio">—</span>
+            {{/each}}
+            {{#if styleDescription}}
+            <details class="nf-info" name="nf-info">
+              <summary title="{{localize 'NARUTO_RPG.Common.description'}}"><i class="fas fa-circle-info"></i></summary>
+              <div class="nf-info-texto">{{{styleDescription}}}</div>
+            </details>
+            {{/if}}
+          </div>
+        </div>
+      </div>
+
+      <div class="nf-nindo">
+        <label>{{localize "NARUTO_RPG.Profile.signature"}}</label>
+        <input type="text" name="system.profile.signature" value="{{systemData.profile.signature}}" placeholder="{{localize 'NARUTO_RPG.Profile.nindoPlaceholder'}}" {{#unless isEditable}}disabled{{/unless}} />
+        <a class="nindo-chat-btn" data-action="sendNindoToChat" title="{{localize 'NARUTO_RPG.Profile.sendNindo'}}"><i class="fas fa-bullhorn"></i></a>
+      </div>
+    </div>
+
+    <div class="nf-vitais">
+      {{#each vitais as |v|}}
+      <div class="nf-vital" data-vital="{{v.key}}">
+        <span class="nf-vital-nome"><i class="fas {{v.icone}}"></i> {{localize v.rotulo}}</span>
+        <span class="nf-vital-num"><strong>{{v.valor}}</strong> / {{v.max}}</span>
+        <span class="nf-vital-botoes">
+          {{#if @root.isOwner}}
+          <button type="button" data-action="ajustarRecurso" data-resource="{{v.key}}" data-delta="-1" title="{{localize v.rotulo}} −1" aria-label="{{localize v.rotulo}} −1">−</button>
+          <button type="button" data-action="ajustarRecurso" data-resource="{{v.key}}" data-delta="1" title="{{localize v.rotulo}} +1" aria-label="{{localize v.rotulo}} +1">+</button>
+          {{/if}}
+        </span>
+        <div class="nf-barra" style="--n:{{v.max}}"><div style="width:{{v.pct}}%"></div></div>
       </div>
       {{/each}}
-      {{#if clanInfo}}
-      <details class="nrpg-desc-panel">
-        <summary>{{clanInfo.emoji}} {{localize "NARUTO_RPG.Profile.stable"}}: {{clanInfo.name}} · {{clanInfo.vila}}</summary>
-        {{#if clanInfo.req}}<p class="nrpg-desc-req"><strong>Requisito:</strong> {{clanInfo.req}}</p>{{/if}}
-        <p>{{clanInfo.texto}}</p>
-      </details>
-      {{/if}}
-      {{#if styleDescription}}
-      <details class="nrpg-desc-panel">
-        <summary><i class="fas fa-book"></i> {{localize "NARUTO_RPG.Item.Types.fightingStyle"}} — {{localize "NARUTO_RPG.Common.description"}}</summary>
-        <div class="nrpg-desc-body">{{{styleDescription}}}</div>
-      </details>
-      {{/if}}
-      <div class="header-details">
-        <div class="form-group">
-          <label>{{localize "NARUTO_RPG.Profile.concept"}}</label>
-          <input type="text" name="system.profile.concept" value="{{systemData.profile.concept}}" {{#unless isEditable}}disabled{{/unless}} />
-        </div>
-        <div class="form-group">
-          <label>{{localize "NARUTO_RPG.Clan.select"}}</label>
-          <select name="system.profile.stable" {{#unless isEditable}}disabled{{/unless}}>
-            <option value="">{{localize "NARUTO_RPG.Clan.none"}}</option>
-            {{#each clanOptions as |c|}}<option value="{{c.name}}" {{#if c.selected}}selected{{/if}}>{{c.emoji}} {{c.name}}</option>{{/each}}
-          </select>
-        </div>
-        <div class="form-group nindo-group">
-          <label>{{localize "NARUTO_RPG.Profile.signature"}}</label>
-          <input type="text" name="system.profile.signature" value="{{systemData.profile.signature}}" placeholder="{{localize 'NARUTO_RPG.Profile.nindoPlaceholder'}}" {{#unless isEditable}}disabled{{/unless}} />
-          <a class="nindo-chat-btn" data-action="sendNindoToChat" title="{{localize 'NARUTO_RPG.Profile.sendNindo'}}"><i class="fas fa-bullhorn"></i></a>
-        </div>
-      </div>
     </div>
   </header>
 
   <nav class="sheet-tabs tabs" data-group="primary">
-    <a class="item active" data-tab="traits">{{localize "NARUTO_RPG.Tabs.traits"}}</a>
-    <a class="item" data-tab="maneuvers">{{localize "NARUTO_RPG.Tabs.maneuvers"}}</a>
-    <a class="item" data-tab="resources">{{localize "NARUTO_RPG.Tabs.resources"}}</a>
-    <a class="item" data-tab="effects">{{localize "NARUTO_RPG.Tabs.effects"}}</a>
-    <a class="item" data-tab="backgrounds">{{localize "NARUTO_RPG.Tabs.backgrounds"}}</a>
-    <a class="item" data-tab="biography">{{localize "NARUTO_RPG.Tabs.biography"}}</a>
+    <a class="item {{tabs.primary.traits.cssClass}}" data-tab="traits">{{localize "NARUTO_RPG.Tabs.traits"}}</a>
+    <a class="item {{tabs.primary.maneuvers.cssClass}}" data-tab="maneuvers">{{localize "NARUTO_RPG.Tabs.maneuvers"}}</a>
+    <a class="item {{tabs.primary.resources.cssClass}}" data-tab="resources">{{localize "NARUTO_RPG.Tabs.resources"}}</a>
+    <a class="item {{tabs.primary.effects.cssClass}}" data-tab="effects">{{localize "NARUTO_RPG.Tabs.effects"}}</a>
+    <a class="item {{tabs.primary.backgrounds.cssClass}}" data-tab="backgrounds">{{localize "NARUTO_RPG.Tabs.backgrounds"}}</a>
+    <a class="item {{tabs.primary.biography.cssClass}}" data-tab="biography">{{localize "NARUTO_RPG.Tabs.biography"}}</a>
   </nav>
 
   <section class="sheet-body">
     {{!-- Traits Tab (Attributes, Abilities, Techniques, Backgrounds) --}}
-    <div class="tab active" data-group="primary" data-tab="traits">
+    <div class="tab {{tabs.primary.traits.cssClass}}" data-group="primary" data-tab="traits">
       {{!-- Attributes - 3 columns by category --}}
       <div class="traits-section">
-        <h3>{{localize "NARUTO_RPG.Item.Types.attribute"}}</h3>
+        <h3>{{localize "NARUTO_RPG.Library.Folders.attributes"}}</h3>
         <div class="traits-columns">
           {{!-- Physical --}}
           <div class="trait-column">
@@ -110,14 +139,14 @@
 
       {{!-- Abilities - 3 columns by category --}}
       <div class="traits-section">
-        <h3>{{localize "NARUTO_RPG.Item.Types.ability"}}</h3>
+        <h3>{{localize "NARUTO_RPG.Library.Folders.abilities"}}</h3>
         <div class="traits-columns">
           {{!-- Talents --}}
           <div class="trait-column">
             <h4>{{localize "NARUTO_RPG.Categories.talents"}}</h4>
             <ul class="trait-list">
               {{#each items.abilitiesByCategory.talents as |ability|}}
-              <li class="trait-item {{#if ability.hasModifiers}}has-modifiers{{/if}}" data-item-id="{{ability.id}}">
+              <li class="trait-item {{#if ability.hasModifiers}}has-modifiers{{/if}} {{#unless ability.effectiveValue}}zerado{{/unless}}" data-item-id="{{ability.id}}">
                 <a class="trait-name rollable" data-action="rollTrait" title="{{localize 'NARUTO_RPG.Roll.click'}}">{{ability.name}}</a>
                 {{{circlePips ability.effectiveValue 8 baseValue=ability.baseValue}}}
               </li>
@@ -129,7 +158,7 @@
             <h4>{{localize "NARUTO_RPG.Categories.skills"}}</h4>
             <ul class="trait-list">
               {{#each items.abilitiesByCategory.skills as |ability|}}
-              <li class="trait-item {{#if ability.hasModifiers}}has-modifiers{{/if}}" data-item-id="{{ability.id}}">
+              <li class="trait-item {{#if ability.hasModifiers}}has-modifiers{{/if}} {{#unless ability.effectiveValue}}zerado{{/unless}}" data-item-id="{{ability.id}}">
                 <a class="trait-name rollable" data-action="rollTrait" title="{{localize 'NARUTO_RPG.Roll.click'}}">{{ability.name}}</a>
                 {{{circlePips ability.effectiveValue 8 baseValue=ability.baseValue}}}
               </li>
@@ -141,7 +170,7 @@
             <h4>{{localize "NARUTO_RPG.Categories.knowledge"}}</h4>
             <ul class="trait-list">
               {{#each items.abilitiesByCategory.knowledge as |ability|}}
-              <li class="trait-item {{#if ability.hasModifiers}}has-modifiers{{/if}}" data-item-id="{{ability.id}}">
+              <li class="trait-item {{#if ability.hasModifiers}}has-modifiers{{/if}} {{#unless ability.effectiveValue}}zerado{{/unless}}" data-item-id="{{ability.id}}">
                 <a class="trait-name rollable" data-action="rollTrait" title="{{localize 'NARUTO_RPG.Roll.click'}}">{{ability.name}}</a>
                 {{{circlePips ability.effectiveValue 8 baseValue=ability.baseValue}}}
               </li>
@@ -155,10 +184,10 @@
       <div class="traits-row">
         {{!-- Techniques --}}
         <div class="traits-section traits-half">
-          <h3>{{localize "NARUTO_RPG.Item.Types.technique"}}</h3>
+          <h3>{{localize "NARUTO_RPG.Library.Folders.techniques"}}</h3>
           <ul class="trait-list">
             {{#each items.techniques as |tech|}}
-            <li class="trait-item {{#if tech.hasModifiers}}has-modifiers{{/if}}" data-item-id="{{tech.id}}">
+            <li class="trait-item {{#if tech.hasModifiers}}has-modifiers{{/if}} {{#unless tech.effectiveValue}}zerado{{/unless}}" data-item-id="{{tech.id}}">
               <a class="trait-name rollable" data-action="rollTrait" title="{{localize 'NARUTO_RPG.Roll.click'}}">{{tech.name}}</a>
               {{{circlePips tech.effectiveValue 8 baseValue=tech.baseValue}}}
             </li>
@@ -168,7 +197,7 @@
 
         {{!-- Backgrounds --}}
         <div class="traits-section traits-half">
-          <h3>{{localize "NARUTO_RPG.Item.Types.background"}}</h3>
+          <h3>{{localize "NARUTO_RPG.Library.Folders.backgrounds"}}</h3>
           <ul class="trait-list">
             {{#each items.backgrounds as |bg|}}
             <li class="trait-item {{#if bg.hasModifiers}}has-modifiers{{/if}}" data-item-id="{{bg.id}}">
@@ -182,7 +211,7 @@
     </div>
 
     {{!-- Maneuvers Tab --}}
-    <div class="tab" data-group="primary" data-tab="maneuvers">
+    <div class="tab {{tabs.primary.maneuvers.cssClass}}" data-group="primary" data-tab="maneuvers">
       <div class="traits-section">
         <div class="section-header">
           <h3>{{localize "NARUTO_RPG.Item.Types.specialManeuver"}}</h3>
@@ -292,7 +321,7 @@
     </div>
 
     {{!-- Resources Tab --}}
-    <div class="tab" data-group="primary" data-tab="resources">
+    <div class="tab {{tabs.primary.resources.cssClass}}" data-group="primary" data-tab="resources">
       <div class="resources-section">
         {{!-- Health --}}
         <div class="resource-row" data-resource="health">
@@ -477,7 +506,7 @@
     </div>
 
     {{!-- Effects Tab --}}
-    <div class="tab" data-group="primary" data-tab="effects">
+    <div class="tab {{tabs.primary.effects.cssClass}}" data-group="primary" data-tab="effects">
       {{!-- Passive Effects --}}
       <div class="effects-section">
         <h3>
@@ -578,7 +607,7 @@
 
     {{!-- Biography Tab --}}
     {{!-- Backgrounds Detail Tab --}}
-    <div class="tab" data-group="primary" data-tab="backgrounds">
+    <div class="tab {{tabs.primary.backgrounds.cssClass}}" data-group="primary" data-tab="backgrounds">
       <div class="traits-section">
         <h3>{{localize "NARUTO_RPG.Trait.Categories.backgrounds"}}</h3>
         {{#each items.backgrounds as |bg|}}
@@ -607,7 +636,7 @@
       </div>
     </div>
 
-    <div class="tab" data-group="primary" data-tab="biography">
+    <div class="tab {{tabs.primary.biography.cssClass}}" data-group="primary" data-tab="biography">
       {{!-- Profile Fields --}}
       <div class="biography-section profile-fields">
         <div class="form-row">

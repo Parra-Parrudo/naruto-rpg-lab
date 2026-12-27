@@ -26,8 +26,8 @@ export class NarutoRpgActorSheet extends HandlebarsApplicationMixin(ActorSheetV2
   static DEFAULT_OPTIONS = {
     classes: ["naruto-rpg-lab", "sheet", "actor"],
     position: {
-      width: 800,
-      height: 680,
+      width: 860,
+      height: 780,
     },
     window: {
       resizable: true,
@@ -62,6 +62,7 @@ export class NarutoRpgActorSheet extends HandlebarsApplicationMixin(ActorSheetV2
       xpSpend: NarutoRpgActorSheet._onXpSpend,
       renownPoints: NarutoRpgActorSheet._onRenownPoints,
       convertRenown: NarutoRpgActorSheet._onConvertRenown,
+      ajustarRecurso: NarutoRpgActorSheet._onAjustarRecurso,
     },
     form: {
       submitOnChange: true,
@@ -73,6 +74,7 @@ export class NarutoRpgActorSheet extends HandlebarsApplicationMixin(ActorSheetV2
   static PARTS = {
     form: {
       template: "systems/naruto-rpg-lab/templates/actor/actor-fighter-sheet.hbs",
+      scrollable: [".sheet-body"],
     },
   };
 
@@ -125,6 +127,9 @@ export class NarutoRpgActorSheet extends HandlebarsApplicationMixin(ActorSheetV2
       biography: { id: "biography", group: "primary", label: "NARUTO_RPG.Tabs.biography" },
     },
   };
+
+  /** Jutsus com o texto aberto nesta janela */
+  _abertos = new Set();
 
   /** @inheritDoc */
   tabGroups = {
@@ -273,6 +278,11 @@ export class NarutoRpgActorSheet extends HandlebarsApplicationMixin(ActorSheetV2
     }));
     context.effects = this._prepareEffects(context);
     context.effectiveResources = this._prepareEffectiveResources();
+    // Saúde, Chakra e Vontade sempre à vista no topo da ficha
+    context.vitais = [["health", "fa-heart"], ["chi", "fa-yin-yang"], ["willpower", "fa-brain"]].map(([key, icone]) => {
+      const { value, effectiveMax: max } = context.effectiveResources[key];
+      return { key, icone, rotulo: `NARUTO_RPG.Resources.${key}`, valor: value, max, pct: max > 0 ? Math.round(Math.clamp(value / max, 0, 1) * 100) : 0 };
+    });
     context.tabs = this._prepareTabs(options);
 
     // Enrich HTML fields
@@ -755,13 +765,21 @@ export class NarutoRpgActorSheet extends HandlebarsApplicationMixin(ActorSheetV2
         const expandIcon = row.querySelector(".maneuver-expand i");
         
         if (notes) {
-          notes.classList.toggle("collapsed");
+          const fechado = notes.classList.toggle("collapsed");
+          if (fechado) this._abertos.delete(card.dataset.itemId);
+          else this._abertos.add(card.dataset.itemId);
           if (expandIcon) {
             expandIcon.classList.toggle("fa-chevron-down");
             expandIcon.classList.toggle("fa-chevron-up");
           }
         }
       });
+      // Mexer no Chakra redesenha a ficha: o jutsu que estava aberto continua aberto
+      const cartao = row.closest(".maneuver-card");
+      if (this._abertos.has(cartao.dataset.itemId)) {
+        cartao.querySelector(".maneuver-notes")?.classList.remove("collapsed");
+        row.querySelector(".maneuver-expand i")?.classList.replace("fa-chevron-down", "fa-chevron-up");
+      }
     });
   }
 
@@ -830,12 +848,16 @@ export class NarutoRpgActorSheet extends HandlebarsApplicationMixin(ActorSheetV2
    * @param {number} delta - The amount to change (+1 or -1)
    * @private
    */
+  static _onAjustarRecurso(event, target) {
+    return this._adjustResource(target.dataset.resource, Number(target.dataset.delta));
+  }
+
   async _adjustResource(resourceType, delta) {
     const resource = this.actor.system.resources[resourceType];
     if (!resource) return;
     
     const currentValue = resource.value ?? 0;
-    const maxValue = resource.max ?? 10;
+    const maxValue = this.actor.getEffectiveResourceMax(resourceType);
     const newValue = Math.clamp(currentValue + delta, 0, maxValue);
     
     if (newValue !== currentValue) {
