@@ -2,7 +2,7 @@
 
 Versão **experimental** do sistema Naruto RPG para **Foundry VTT 13**, usada para testar as novas regras antes de elas chegarem ao sistema principal.
 
-**Versão atual: 0.9.18.0 (catálogo de jutsus atualizado).** Use só em um mundo novo, com personagens fictícios. Ela tem ID próprio (`naruto-rpg-lab`) e não substitui o sistema `naruto-rpg`. Não há migração entre os dois.
+**Versão atual: 0.9.18.1 (botões de prender, sustentar e escapar).** Use só em um mundo novo, com personagens fictícios. Ela tem ID próprio (`naruto-rpg-lab`) e não substitui o sistema `naruto-rpg`. Não há migração entre os dois.
 
 ## Instalar no Forge
 
@@ -47,6 +47,12 @@ Também funciona pela tela de Setup do Foundry: **Game Systems → Install Syste
 - Ficha no formato NRPG2, com prévia em português, backup e proteção do que evoluiu na mesa.
 - Dinheiro e quantidade de itens editáveis na ficha.
 - Pular Turno e pedidos de jogadores executados pelo Narrador.
+
+### Novidades da 0.9.18.1
+
+- Kage Mane, Uzumaki Sealing Chain e Kikkai's Chakra Feast resolvidos por botões no chat: prender, fugir, manter e soltar.
+- Quem está preso ou atordoado fica sem ação no combate.
+- O Narrador pode atualizar os jutsus que já estão nas fichas.
 
 ### Novidades da 0.9.18.0
 

@@ -1,0 +1,46 @@
+// Livro Básico pp. 8–10, 56, 85–88, 91, 96. Expansão, p. 22.
+export const tecnicas={
+ shadow_imitation_technique_kage_mane_no_jutsu:'sombra',
+ uzumaki_sealing_chain_uzumaki_fuuin_kusari:'corrente',
+ kikkais_chakra_feast_technique_kikkai_chakra_kyouen_no_jutsu:'insetos'
+}
+export const nomes={sombra:'Kage Mane',corrente:'Corrente Uzumaki',insetos:'Kikkai • Banquete de Chakra'}
+export const escapeId='escape_technique_nawanuke_no_jutsu'
+export function exigir(ok,msg){if(!ok) throw Error(msg)}
+export function teste(dados,dificuldade=6){
+ exigir(Array.isArray(dados)&&dados.every(x=>Number.isInteger(x)&&x>=1&&x<=10)&&Number.isInteger(dificuldade)&&dificuldade>=2&&dificuldade<=10,'Teste inválido')
+ const saldo=dados.filter(x=>x>=dificuldade).length-dados.filter(x=>x===1).length
+ return {dados,dificuldade,sucessos:Math.max(0,saldo),critica:saldo<0}
+}
+export function disputa(a,b){return {vence:a.sucessos>b.sucessos,empate:a.sucessos===b.sucessos}}
+export function alcance(tipo,a,extra=0){
+ return a.focus+(tipo==='sombra'?extra:tipo==='corrente'?a.intelligence:a.wits)
+}
+export function fuga(tipo,a,b,extra=false){
+ return [ (tipo==='insetos'?b.dexterity:b.strength)+Number(extra),tipo==='sombra'?a.intelligence:a.focus ]
+}
+export function banquete(s,b){
+ // Um sucesso de dano simples tira Saúde. A partir do segundo, drena Chakra.
+ const saude=Math.min(b.health,Number(s>0)),chakra=Math.min(b.chi,Math.max(0,s-1))
+ return {saude,chakra,atordoado:chakra>b.stamina,debater:Math.max(0,b.athletics-3)}
+}
+export function inicial(){return {elos:[],atordoados:[],usos:[],fim:0}}
+export function bloqueio(s,id,r){
+ if(s.atordoados.some(e=>e.id===id&&e.turno===r))return 'Atordoado'
+ const e=s.elos.find(x=>x.alvo===id&&x.ate>=r)
+ return e?nomes[e.tipo]:null
+}
+export function obrigatoria(s,id,r){
+ return s.elos.find(e=>e.dono===id&&e.tipo!=='sombra'&&e.mantido===r&&e.inicio<r)
+}
+export function criar(s,e,r,focus){
+ exigir(focus>0&&Number.isSafeInteger(focus),'Focus insuficiente')
+ exigir(e.dono!==e.alvo&&!s.elos.some(x=>x.alvo===e.alvo&&x.dono===e.dono&&x.tipo===e.tipo),'Vínculo já existente ou alvo inválido')
+ s.elos.push({...e,inicio:r,ate:r+focus-1,mantido:r,fugiuEm:0})
+}
+export function retirar(s,e){s.elos=s.elos.filter(v=>v!==e)}
+export function proxima(s,r){
+ s.elos=s.elos.filter(e=>e.ate>=r&&e.mantido>=r)
+ s.atordoados=s.atordoados.filter(x=>x.turno>=r)
+ s.usos=[];s.fim=0
+}

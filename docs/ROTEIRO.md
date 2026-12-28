@@ -1,6 +1,6 @@
 # Roteiro de testes no Forge
 
-Versão testada: **0.9.18.0**. Quinta rodada, com os jutsus atualizados pelo livro. Use só os personagens fictícios da pasta `fichas-de-teste`.
+Versão testada: **0.9.18.1**. Sexta rodada, com os botões de prender e escapar. Use só os personagens fictícios da pasta `fichas-de-teste`.
 
 Em caso de erro, tire uma foto da tela. Se conseguir, aperte F12, abra a aba **Console** e fotografe as linhas vermelhas.
 
@@ -8,82 +8,83 @@ Em caso de erro, tire uma foto da tela. Se conseguir, aperte F12, abra a aba **C
 
 ### Atualizar o sistema (u1)
 
-1. Publique a versão 0.9.18.0 no GitHub, seguindo o arquivo **1_COMO_PUBLICAR.txt**.
+1. Publique a versão 0.9.18.1 no GitHub, seguindo o arquivo **1_COMO_PUBLICAR.txt**.
 2. No Bazaar do Forge, atualize só o **naruto-rpg-lab** e abra o mundo LAB Naruto.
 
-**Deve acontecer:** Aparece a janela **Atualizar jutsus**.
+**Deve acontecer:** O mundo abre sem mensagem vermelha. Se houver fichas com jutsus antigos, aparece a janela **Atualizar jutsus nas fichas?**
 
 - [ ] Certo
 
-### Atualizar os jutsus do mundo (u2)
+### Atualizar as fichas (u2)
 
-1. Na janela, clique em **Sim**.
-2. Espere o aviso de que terminou. Pode levar um ou dois minutos.
-3. Recarregue a página com F5.
+1. Se a janela não apareceu, clique em **Atualizar jutsus das fichas**, no topo da aba Atores.
+2. Leia a lista e confirme.
 
-**Deve acontecer:** Um aviso mostra quantos itens entraram, sem mensagem vermelha. Depois do F5, a janela não aparece de novo.
-
-- [ ] Certo
-
-### Fichas antigas (u3)
-
-1. Abra a ficha da Aiko.
-
-**Deve acontecer:** A ficha abre normalmente, com os mesmos valores de antes.
+**Deve acontecer:** A lista mostra o que muda em cada ninja. Depois, as fichas mantêm Saúde, Chakra e anotações. Se já estava tudo em dia, só aparece um aviso.
 
 - [ ] Certo
 
-## Criador: os três jogadores
+## Kage Mane (Nara)
 
-### Nara, Ninjutsu (c1)
+### Prender (n1)
 
-1. Crie um Nara com Focus 4, Apresamento 2 e Arremesso 2. Se faltar ponto, use os Pontos de Bônus.
-2. Escolha Kage Mane, Shadow Hand e Kage Nui.
+1. Crie um combate entre o Nara e o Gorou. Você controla os dois.
+2. Clique em **Iniciar Turno**. Escolha Kage Mane para o Nara e um golpe para o Gorou. Clique em **Iniciar Execução**.
+3. Na vez do Nara, revele a manobra. No cartão do chat, clique em **Prender pela sombra**, marque o Gorou, escreva distância 2 e confirme.
 
-**Deve acontecer:** Custam 2, 2 e 3: total de 7. A Shadow Possession Shuriken também aparece na lista de todos os jutsus.
-
-- [ ] Certo
-
-### Uzumaki, Fuinjutsu (c2)
-
-1. Crie um Uzumaki com Focus 4.
-2. Mostre todos os jutsus e procure **Seal**.
-3. Compre Basic Sealing e olhe de novo a Barrier Seal.
-
-**Deve acontecer:** Basic Sealing custa 1. A Barrier Seal só libera depois dela e custa 2.
+**Deve acontecer:** O chat diz que o Gorou foi capturado. Se ele ainda não tinha agido, perde a ação.
 
 - [ ] Certo
 
-### Aburame, Ninjutsu (c3)
+### Fugir e sustentar (n2)
 
-1. Crie um Aburame com Focus 4.
-2. Mostre todos os jutsus e procure **Kikkai**.
+1. Complete a ação e clique em **Próximo Turno**. O sistema pede a fuga antes de avançar.
+2. Clique em **Tentar fuga**. Se falhar, clique em **Sustentar a sombra** e depois em **Próximo Turno**.
 
-**Deve acontecer:** Os jutsus do clã aparecem, e os que você ainda não pode comprar dizem em português o que falta.
-
-- [ ] Certo
-
-### Quem não é do clã (c4)
-
-1. Crie um ninja sem clã, de Ninjutsu, com Focus 3 e Apresamento 2.
-2. Procure **Shadow Imitation**. Depois, procure **Uzumaki Sealing Chain**.
-
-**Deve acontecer:** A Shadow Imitation pode ser comprada por 3. A corrente Uzumaki não pode, e a lista diz que falta o clã.
+**Deve acontecer:** O Gorou fica sem ação no turno novo, e o Nara pode escolher outra carta. Se a fuga der certo, repita o teste n1.
 
 - [ ] Certo
 
-## Jogar
+### Soltar antes das cartas (n3)
 
-### Usar um jutsu atualizado (j1)
+1. Com o Gorou preso e as cartas ainda não reveladas, clique em **Encerrar vínculo** no chat.
 
-1. Termine um dos personagens e abra a ficha.
-2. Abra o texto de um jutsu da Expansão e use-o em uma rolagem.
+**Deve acontecer:** O Gorou fica livre e já pode escolher uma carta neste turno.
 
-**Deve acontecer:** O texto mostra a página do livro, e a rolagem funciona.
+- [ ] Certo
+
+## Corrente e insetos
+
+### Uzumaki Sealing Chain (c1)
+
+1. Em um combate novo, use a corrente do Uzumaki no Gorou.
+2. Se prender, passe o turno, falhe a fuga e clique em **Manter**.
+
+**Deve acontecer:** Há uma disputa de dados, e empate não prende. No turno seguinte, a carta da corrente já vem escolhida.
+
+- [ ] Certo
+
+### Instalar o sistema (i1)
+
+Siga a seção **Instalar no Forge** do [README](../README.md).
+
+**Deve acontecer:** O primeiro sucesso tira 1 de Saúde. Os outros tiram Chakra do Gorou, direto na ficha.
+
+- [ ] Certo
+
+## Com jogador
+
+### O jogador usa o próprio botão (j1)
+
+1. Entre como jogador em uma janela anônima, dono do Nara. Deixe a sua janela de Narrador aberta.
+2. Faça o jogador usar o Kage Mane no Gorou pelo botão do chat.
+
+**Deve acontecer:** Funciona sem você clicar em nada. O jogador não vê os botões do Gorou.
 
 - [ ] Certo
 
 ## Impressões de uso
 
-- Algum jutsu está com texto, preço ou requisito estranho?
-- Como foi o teste com o seu amigo? Que jutsus vocês usaram?
+- O que ficou confuso ou lento no combate?
+- Os textos dos botões dizem o que você precisa fazer?
+- A partida com o amigo já tem data?

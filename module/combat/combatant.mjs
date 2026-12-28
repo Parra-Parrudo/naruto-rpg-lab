@@ -1,3 +1,4 @@
+import {anexar,impedido,podeEscolher} from './vinculos.mjs'
 import {declararGian} from "../motor/foundry.mjs";
 /**
  * Naruto RPG Combatant Document
@@ -170,6 +171,7 @@ export class NarutoRpgCombatant extends Combatant {
    * @returns {Promise<Combatant>}
    */
   async selectManeuver(maneuverData) {
+    if(!podeEscolher(this,maneuverData))return false;
     const selectedManeuver = createSelectedManeuver(maneuverData);
 
     await this.setFlag(FLAG_SCOPE, COMBATANT_FLAGS.SELECTED_MANEUVER, selectedManeuver);
@@ -253,6 +255,7 @@ export class NarutoRpgCombatant extends Combatant {
       type: CONST.CHAT_MESSAGE_STYLES.OTHER
     };
 
+    anexar(this,messageData);
     await ChatMessage.create(messageData);
   }
 
@@ -266,6 +269,7 @@ export class NarutoRpgCombatant extends Combatant {
    * @returns {boolean}
    */
   canInterrupt(target) {
+    if(impedido(this))return false;
     if (!target || target.id === this.id) return false;
 
     if (this.isDefeated) return false;

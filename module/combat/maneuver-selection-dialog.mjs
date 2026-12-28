@@ -182,7 +182,7 @@ export class ManeuverSelectionDialog extends foundry.applications.api.Handlebars
     const perception = findTraitValue("perception");
     const speedTiebreaker = calculateSpeedTiebreaker(preparedManeuver.calculatedSpeed, wits, perception);
 
-    await this.combatant.selectManeuver({
+    if(await this.combatant.selectManeuver({
       itemId: maneuver.id,
       name: maneuver.name,
       speed: preparedManeuver.calculatedSpeed,
@@ -193,7 +193,7 @@ export class ManeuverSelectionDialog extends foundry.applications.api.Handlebars
       chiCost: preparedManeuver.chiCost,
       willpowerCost: preparedManeuver.willpowerCost,
       notes: preparedManeuver.notes
-    });
+    })===false)return;
 
     ui.notifications.info(game.i18n.format("NARUTO_RPG.Combat.ManeuverSelected", {
       name: maneuver.name

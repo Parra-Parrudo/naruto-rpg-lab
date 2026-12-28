@@ -1,3 +1,5 @@
+import {inicio,fim,fila,impedido,pendente,abandonar} from './vinculos.mjs'
+import {inicial} from '../motor/vinculos.mjs'
 /**
  * Naruto RPG Combat Document
  * Manages the two-phase combat system (selection and execution)
@@ -78,7 +80,7 @@ export class NarutoRpgCombat extends Combat {
   get allSelectionsComplete() {
     if (!this.combatants?.size) return false;
     return Array.from(this.combatants).every(c => {
-      if (c.isDefeated) return true;
+      if (c.isDefeated||impedido(c)) return true;
       const status = c.getFlag(FLAG_SCOPE, COMBATANT_FLAGS.SELECTION_STATUS);
       return status === SELECTION_STATUS.READY;
     });
@@ -91,7 +93,7 @@ export class NarutoRpgCombat extends Combat {
   get allActionsComplete() {
     if (!this.combatants?.size) return false;
     return Array.from(this.combatants).every(c => {
-      if (c.isDefeated) return true;
+      if (c.isDefeated||impedido(c)) return true;
       const status = c.getFlag(FLAG_SCOPE, COMBATANT_FLAGS.ACTION_STATUS);
       return status === ACTION_STATUS.COMPLETED || status === ACTION_STATUS.SKIPPED;
     });
@@ -131,6 +133,7 @@ export class NarutoRpgCombat extends Combat {
   async startCombat() {
     await this._resetSuperBars();
     await this._initializeCombatFlags();
+    await this.setFlag(FLAG_SCOPE,"vinculos51",inicial());
     return super.startCombat();
   }
 
@@ -220,6 +223,7 @@ export class NarutoRpgCombat extends Combat {
     }
 
     await this._resetCombatantFlags();
+    await inicio(this);
 
     await this.setFlag(FLAG_SCOPE, COMBAT_FLAGS.PHASE, COMBAT_PHASE.SELECTION);
     await this.setFlag(FLAG_SCOPE, COMBAT_FLAGS.TURN_STARTED, true);
@@ -260,7 +264,7 @@ export class NarutoRpgCombat extends Combat {
     // Pre-calculate the first combatant before changing phase
     // This ensures currentActingId is set atomically with the phase change
     const combatantsWithSpeed = Array.from(this.combatants)
-      .filter(c => !c.isDefeated)
+      .filter(c => !c.isDefeated && !impedido(c))
       .map(c => ({
         combatant: c,
         speed: c.selectedManeuverSpeed ?? 999,
@@ -327,7 +331,7 @@ export class NarutoRpgCombat extends Combat {
       return this;
     }
 
-    // Dispatch Foundry lifecycle hook for round end
+    if(!await fila(this,()=>fim(this)))return this;
     const roundContext = { round: this.round, skipped: false };
     await this._onEndRound(roundContext);
 
@@ -446,6 +450,7 @@ export class NarutoRpgCombat extends Combat {
       if (await current.revealManeuver() === false) return this;
     }
 
+    if(pendente(current)){ui.notifications.warn("Resolva a técnica no chat ou desista antes de concluir.");return this}
     await current.setFlag(FLAG_SCOPE, COMBATANT_FLAGS.ACTION_STATUS, ACTION_STATUS.COMPLETED);
 
     // Dispatch end turn event for the completing combatant
@@ -472,6 +477,7 @@ export class NarutoRpgCombat extends Combat {
 
     const currentTurn = this.turn;
 
+    await abandonar(current);
     await current.setFlag(FLAG_SCOPE, COMBATANT_FLAGS.ACTION_STATUS, ACTION_STATUS.SKIPPED);
 
     // Dispatch end turn event for the skipped combatant
@@ -490,7 +496,7 @@ export class NarutoRpgCombat extends Combat {
     while (stack.length) {
       const returnTo = this.combatants.get(stack.pop());
       await this.setFlag(FLAG_SCOPE, COMBAT_FLAGS.INTERRUPTION_STACK, [...stack]);
-      if (returnTo && !returnTo.isDefeated) {
+      if (returnTo && !returnTo.isDefeated && !impedido(returnTo)) {
         await this._setActingCombatant(returnTo);
         return true;
       }
@@ -509,7 +515,7 @@ export class NarutoRpgCombat extends Combat {
     for (let i = currentIndex + 1; i < ordered.length; i++) {
       const next = ordered[i];
       const status = next.getFlag(FLAG_SCOPE, COMBATANT_FLAGS.ACTION_STATUS);
-      if (status === ACTION_STATUS.PENDING) {
+      if (!impedido(next)&&status === ACTION_STATUS.PENDING) {
         await this._setActingCombatant(next);
         return;
       }

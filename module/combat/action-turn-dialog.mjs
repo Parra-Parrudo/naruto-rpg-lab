@@ -1,3 +1,4 @@
+import {tipoCarta} from './vinculos.mjs'
 import {pedirRolagem} from "../motor/foundry.mjs";
 /**
  * Naruto RPG Action Turn Dialog
@@ -198,6 +199,7 @@ export class ActionTurnDialog extends foundry.applications.api.HandlebarsApplica
    * @this {ActionTurnDialog}
    */
   static async _onRollManeuver(event, target) {
+    if(tipoCarta(this.combatant))return ui.notifications.info("Revele a carta e use o botão da técnica no chat.");
     event.preventDefault();
 
     const selectedManeuver = this.combatant.selectedManeuver;

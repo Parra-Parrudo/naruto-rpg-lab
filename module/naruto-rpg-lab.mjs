@@ -352,3 +352,8 @@ Hooks.on("renderChatMessageHTML", (message, html, data) => {
     await executeRoll(rollData);
   });
 });
+
+import {instalarCopias} from './helpers/copias.mjs'
+import {instalarVinculos} from './combat/vinculos.mjs'
+instalarCopias()
+instalarVinculos()

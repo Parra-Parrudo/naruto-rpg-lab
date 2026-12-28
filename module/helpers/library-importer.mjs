@@ -249,6 +249,7 @@ export async function importOfficialContent({ silent = false } = {}) {
     const total = Object.entries(result.counts).filter(([k]) => k !== "skipped").reduce((a, [, v]) => a + v, 0);
     ui.notifications.info(game.i18n.format("NARUTO_RPG.Library.officialImportDone", { count: total, skipped: result.counts.skipped ?? 0 }));
   }
+  if(result.success&&!result.errors.length)globalThis.Hooks?.callAll?.("nrpgBibliotecaAtualizada");
   return result;
 }
 
@@ -349,65 +350,7 @@ async function createFightingStyleItem(data, folder) {
  * @param {Folder} folder - Folder to place item in
  */
 export async function createSpecialManeuverItem(data, folder, anterior=null) {
-  origem(data);
-  // Keep sourceId as link values for portability between worlds
-  const category = data.category || "punch";
-  
-  // Convert prerequisites from library format to Foundry format
-  const rawPrereqs = data.prerequisites || [];
-  const prerequisites = rawPrereqs.map((prereq) => {
-    if (prereq.type === "maneuver" || prereq.requiredManeuverId) {
-      // Maneuver prerequisite
-      return {
-        type: "maneuver",
-        id: prereq.requiredManeuverId || prereq.id,
-        value: null,
-      };
-    } else {
-      // Trait prerequisite (techniqueRating, attributeRating, abilityRating, backgroundRating)
-      return {
-        type: "trait",
-        id: prereq.traitId || prereq.id,
-        value: prereq.minimumValue || prereq.value || 1,
-      };
-    }
-  });
-  
-  const stylePowerPointCosts = data.stylePowerPointCosts || {};
-  const backgroundPowerPointCosts = data.backgroundPowerPointCosts || {};
-  const damageTraitOverride = data.damageTraitOverride || null;
-  const damageAttributeOverride = data.damageAttributeOverride || null;
-  const speedTraitOverride = data.speedTraitOverride || null;
-  const movementTraitOverride = data.movementTraitOverride || null;
-
-  const itemData = {
-    name: data.name,
-    type: "specialManeuver",
-    folder: folder,
-    system: {
-      sourceId: data.id,
-      category,
-      prerequisites,
-      defaultPowerPointCost: data.defaultPowerPointCost ?? 0,
-      stylePowerPointCosts,
-      backgroundPowerPointCosts,
-      origemDano: data.origemDano,
-      chiCost: data.chiCost,
-      willpowerCost: data.willpowerCost,
-      speedModifier: data.speedModifier || "+0",
-      damageModifier: data.damageModifier || "+0",
-      movementModifier: data.movementModifier || "+0",
-      notes: data.notes || "",
-      ruleSummary: data.ruleSummary || "",
-      damageTraitOverride,
-      damageAttributeOverride,
-      speedTraitOverride,
-      movementTraitOverride,
-      description: data.description || "",
-      gmLocked: data.gmLocked === true,
-      gmUnlocked: false,
-    },
-  };
+  const itemData = dadosManobra(data,folder);
   if (anterior) {
     const sys=itemData.system;
     // Uma nova restrição exige nova liberação. Não tocar em efeitos, pastas ou atores.
@@ -580,4 +523,67 @@ export async function showImportDialog() {
     },
     rejectClose: false,
   });
+}
+
+export function dadosManobra(data,folder=null){
+  origem(data);
+  // Keep sourceId as link values for portability between worlds
+  const category = data.category || "punch";
+  
+  // Convert prerequisites from library format to Foundry format
+  const rawPrereqs = data.prerequisites || [];
+  const prerequisites = rawPrereqs.map((prereq) => {
+    if (prereq.type === "maneuver" || prereq.requiredManeuverId) {
+      // Maneuver prerequisite
+      return {
+        type: "maneuver",
+        id: prereq.requiredManeuverId || prereq.id,
+        value: null,
+      };
+    } else {
+      // Trait prerequisite (techniqueRating, attributeRating, abilityRating, backgroundRating)
+      return {
+        type: "trait",
+        id: prereq.traitId || prereq.id,
+        value: prereq.minimumValue || prereq.value || 1,
+      };
+    }
+  });
+  
+  const stylePowerPointCosts = data.stylePowerPointCosts || {};
+  const backgroundPowerPointCosts = data.backgroundPowerPointCosts || {};
+  const damageTraitOverride = data.damageTraitOverride || null;
+  const damageAttributeOverride = data.damageAttributeOverride || null;
+  const speedTraitOverride = data.speedTraitOverride || null;
+  const movementTraitOverride = data.movementTraitOverride || null;
+
+  const itemData = {
+    name: data.name,
+    type: "specialManeuver",
+    folder: folder,
+    system: {
+      sourceId: data.id,
+      category,
+      prerequisites,
+      defaultPowerPointCost: data.defaultPowerPointCost ?? 0,
+      stylePowerPointCosts,
+      backgroundPowerPointCosts,
+      origemDano: data.origemDano,
+      chiCost: data.chiCost,
+      willpowerCost: data.willpowerCost,
+      speedModifier: data.speedModifier || "+0",
+      damageModifier: data.damageModifier || "+0",
+      movementModifier: data.movementModifier || "+0",
+      notes: data.notes || "",
+      ruleSummary: data.ruleSummary || "",
+      damageTraitOverride,
+      damageAttributeOverride,
+      speedTraitOverride,
+      movementTraitOverride,
+      description: data.description || "",
+      gmLocked: data.gmLocked === true,
+      gmUnlocked: false,
+    },
+  };
+  return itemData;
 }
