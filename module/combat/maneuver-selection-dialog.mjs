@@ -1,4 +1,5 @@
 import {escolher,visivel} from "../motor/foundry.mjs";
+import {decidir} from "./vinculos.mjs";
 /**
  * Naruto RPG Maneuver Selection Dialog
  * Displays available maneuvers for a combatant to select during the selection phase
@@ -242,6 +243,8 @@ export class ManeuverSelectionDialog extends foundry.applications.api.Handlebars
       ui.notifications.warn(game.i18n.localize("NARUTO_RPG.Combat.CombatantDefeated"));
       return null;
     }
+
+    if (!await decidir(combatant)) return null;
 
     const existingDialog = [...(foundry.applications.instances?.values() ?? [])].find(
       w => w instanceof ManeuverSelectionDialog && w.combatant?.id === combatant.id

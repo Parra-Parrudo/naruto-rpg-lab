@@ -421,6 +421,7 @@
       "prerequisiteExists": "Este pré-requisito já existe."
     },
     "Settings": {
+      "KageManeOcupa": { "Name": "Kage Mane ocupa a ação", "Hint": "Desligado, segue o livro (p. 96): o Nara continua prendendo e ainda usa outra carta. Ligado, ele escolhe: ou continua prendendo, ou solta e usa outra carta." },
       "UsarCartas": { "Name": "Usar o baralho do Foundry no combate", "Hint": "Mostra os botões de cartas. Desligado, as manobras são escolhidas só pela janela de seleção, que é mais rápida." },
       "AutoRollDamage": {
         "Name": "Rolar Dano Automaticamente",

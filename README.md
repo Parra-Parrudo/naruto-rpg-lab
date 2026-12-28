@@ -2,7 +2,7 @@
 
 Versão **experimental** do sistema Naruto RPG para **Foundry VTT 13**, usada para testar as novas regras antes de elas chegarem ao sistema principal.
 
-**Versão atual: 0.9.18.1 (botões de prender, sustentar e escapar).** Use só em um mundo novo, com personagens fictícios. Ela tem ID próprio (`naruto-rpg-lab`) e não substitui o sistema `naruto-rpg`. Não há migração entre os dois.
+**Versão atual: 0.9.18.2 (Chakra automático e nova forma de prender).** Use só em um mundo novo, com personagens fictícios. Ela tem ID próprio (`naruto-rpg-lab`) e não substitui o sistema `naruto-rpg`. Não há migração entre os dois.
 
 ## Instalar no Forge
 
@@ -47,6 +47,15 @@ Também funciona pela tela de Setup do Foundry: **Game Systems → Install Syste
 - Ficha no formato NRPG2, com prévia em português, backup e proteção do que evoluiu na mesa.
 - Dinheiro e quantidade de itens editáveis na ficha.
 - Pular Turno e pedidos de jogadores executados pelo Narrador.
+
+### Novidades da 0.9.18.2
+
+- Chakra e Força de Vontade são pagos ao revelar a carta, com contador no chat para corrigir.
+- No turno novo, quem prende escolhe entre continuar ou soltar, antes das cartas.
+- Rolagens de prender e escapar no chat, uma por ninja, compatíveis com o Dice So Nice.
+- Ícones de Apresado e Atordoado entram e saem sozinhos.
+- Janelas móveis, distância medida pelo mapa e textos mais simples.
+- Chakra Expandido soma +3 ao máximo de Chakra na ficha.
 
 ### Novidades da 0.9.18.1
 

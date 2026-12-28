@@ -1,11 +1,13 @@
-// Livro Básico pp. 8–10, 56, 85–88, 91, 96. Expansão, p. 22.
+// Livro Básico pp. 8–10, 56, 62, 85–88, 91, 96. Expansão, p. 22.
 export const tecnicas={
  shadow_imitation_technique_kage_mane_no_jutsu:'sombra',
  uzumaki_sealing_chain_uzumaki_fuuin_kusari:'corrente',
  kikkais_chakra_feast_technique_kikkai_chakra_kyouen_no_jutsu:'insetos'
 }
-export const nomes={sombra:'Kage Mane',corrente:'Corrente Uzumaki',insetos:'Kikkai • Banquete de Chakra'}
+export const nomes={sombra:'Kage Mane',corrente:'Corrente Uzumaki',insetos:'Banquete de Chakra'}
 export const escapeId='escape_technique_nawanuke_no_jutsu'
+// Chakra para continuar prendendo em cada turno novo
+export const sustento={sombra:0,corrente:1,insetos:1}
 export function exigir(ok,msg){if(!ok) throw Error(msg)}
 export function teste(dados,dificuldade=6){
  exigir(Array.isArray(dados)&&dados.every(x=>Number.isInteger(x)&&x>=1&&x<=10)&&Number.isInteger(dificuldade)&&dificuldade>=2&&dificuldade<=10,'Teste inválido')
@@ -25,22 +27,33 @@ export function banquete(s,b){
  return {saude,chakra,atordoado:chakra>b.stamina,debater:Math.max(0,b.athletics-3)}
 }
 export function inicial(){return {elos:[],atordoados:[],usos:[],fim:0}}
+// Livre: o ninja prende e ainda age com outra carta (Kage Mane, p. 96)
+export const livre=e=>e.livre??e.tipo==='sombra'
+const ativo=(e,r)=>e.mantido===r&&e.ate>=r
 export function bloqueio(s,id,r){
  if(s.atordoados.some(e=>e.id===id&&e.turno===r))return 'Atordoado'
- const e=s.elos.find(x=>x.alvo===id&&x.ate>=r)
+ const e=s.elos.find(x=>x.alvo===id&&ativo(x,r))
  return e?nomes[e.tipo]:null
 }
+// Vínculos que vieram do turno passado e ainda esperam "continuar" ou "soltar"
+export const indecisos=(s,r)=>s.elos.filter(e=>e.mantido<r&&e.ate>=r)
 export function obrigatoria(s,id,r){
- return s.elos.find(e=>e.dono===id&&e.tipo!=='sombra'&&e.mantido===r&&e.inicio<r)
+ return s.elos.find(e=>e.dono===id&&!livre(e)&&ativo(e,r)&&e.inicio<r)
 }
 export function criar(s,e,r,focus){
  exigir(focus>0&&Number.isSafeInteger(focus),'Focus insuficiente')
- exigir(e.dono!==e.alvo&&!s.elos.some(x=>x.alvo===e.alvo&&x.dono===e.dono&&x.tipo===e.tipo),'Vínculo já existente ou alvo inválido')
+ exigir(e.dono!==e.alvo&&!s.elos.some(x=>x.alvo===e.alvo&&x.dono===e.dono&&x.tipo===e.tipo),'Esse alvo já está preso por esta técnica.')
  s.elos.push({...e,inicio:r,ate:r+focus-1,mantido:r,fugiuEm:0})
 }
 export function retirar(s,e){s.elos=s.elos.filter(v=>v!==e)}
+// Quem está preso ou atordoado não repete a carta: o vínculo que depende dela cai (p. 88)
+export function cair(s,r){
+ const caidos=[]
+ for(let e;e=s.elos.find(x=>!livre(x)&&bloqueio(s,x.dono,r)&&(x.inicio<r||s.atordoados.some(t=>t.id===x.dono&&t.turno===r)));){retirar(s,e);caidos.push(e)}
+ return caidos
+}
 export function proxima(s,r){
- s.elos=s.elos.filter(e=>e.ate>=r&&e.mantido>=r)
+ s.elos=s.elos.filter(e=>e.ate>=r)
  s.atordoados=s.atordoados.filter(x=>x.turno>=r)
  s.usos=[];s.fim=0
 }

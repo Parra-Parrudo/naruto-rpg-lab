@@ -671,7 +671,7 @@ export class NarutoRpgChargen extends HandlebarsApplicationMixin(ApplicationV2) 
           importData:{isImported:true,characterId:d.id,sourceVersion:"NRPG2",importedAt:new Date().toISOString()},
           profile: { characterName: s.profile.name, chronicleName: "", schoolName: s.profile.vila,
             fightingTeam: s.profile.time, stable: s.profile.cla, concept: s.profile.concept, signature: s.profile.nindo },
-          resources: { health: { value: hp, max: hp }, chi: { value: chi, max: chi }, willpower: { value: wp, max: wp } },
+          resources: { health: { value: hp, max: hp }, chi: { value: chi + (allJutsus.includes("chakra_expandido_chakra_kakudai") ? Math.min(3, Math.max(0, 20 - chi)) : 0), max: chi }, willpower: { value: wp, max: wp } },
           renown: { honor: { permanent: s.renown.honor, temporary: s.bonus.tempHonor },
                     glory: { permanent: s.renown.glory, temporary: s.bonus.tempGlory } },
           experience: { total: 0, spent: 0 },

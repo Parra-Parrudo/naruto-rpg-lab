@@ -272,3 +272,21 @@
   .nrpg-ficha .traits-row { flex-direction: column; gap: 0; }
   .nrpg-ficha .nf-campos { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 }
+
+/* ---------- Janelas próprias e cartões do chat (0.9.18.2) ---------- */
+.nrpg-janela input[type="checkbox"]::before,
+.nrpg-janela input[type="checkbox"]::after { content: none; display: none; }
+.nrpg-vinculo { display: flex; flex-direction: column; gap: 6px; margin: 6px 0 0; }
+.nrpg-vinculo p { margin: 0; line-height: 1.4; }
+.nrpg-vinculo button { width: 100%; min-height: 34px; margin: 0; white-space: normal; line-height: 1.25; }
+.nrpg-custo { margin-top: 6px; }
+.nrpg-custo-linha { display: flex; align-items: center; gap: 6px; padding: 3px 0; }
+.nrpg-custo-linha > span { flex: 1; }
+.nrpg-custo-linha.chi i { color: #2f86d1; }
+.nrpg-custo-linha.fv i { color: #b57a00; }
+.nrpg-custo-linha button { flex: none; width: 30px; min-height: 0; height: 26px; margin: 0; padding: 0; font-size: 17px; line-height: 1; }
+.nrpg-rolagem { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; align-items: baseline; }
+.nrpg-rolagem > div, .nrpg-rolagem > b { grid-column: 1 / -1; }
+.nrpg-d { display: inline-block; min-width: 26px; margin: 0 4px 4px 0; padding: 2px 4px; text-align: center; border: 1px solid #7a7a7a; border-radius: 4px; background: #fff; color: #222; }
+.nrpg-d.ok { background: #1f7a3d; border-color: #1f7a3d; color: #fff; font-weight: 700; }
+.nrpg-d.um { background: #b01919; border-color: #b01919; color: #fff; }

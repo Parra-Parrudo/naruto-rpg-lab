@@ -45,6 +45,15 @@ export function registerSettings() {
     default: true,
   });
 
+  game.settings.register("naruto-rpg-lab", "kageManeOcupa", {
+    name: "NARUTO_RPG.Settings.KageManeOcupa.Name",
+    hint: "NARUTO_RPG.Settings.KageManeOcupa.Hint",
+    scope: "world",
+    config: true,
+    type: Boolean,
+    default: false,
+  });
+
   game.settings.register("naruto-rpg-lab", "usarCartas", {
     name: "NARUTO_RPG.Settings.UsarCartas.Name",
     hint: "NARUTO_RPG.Settings.UsarCartas.Hint",

@@ -1,6 +1,6 @@
 # Roteiro de testes no Forge
 
-Versão testada: **0.9.18.1**. Sexta rodada, com os botões de prender e escapar. Use só os personagens fictícios da pasta `fichas-de-teste`.
+Versão testada: **0.9.18.2**. Sétima rodada, com Chakra automático e a nova forma de prender. Use só os personagens fictícios da pasta `fichas-de-teste`.
 
 Em caso de erro, tire uma foto da tela. Se conseguir, aperte F12, abra a aba **Console** e fotografe as linhas vermelhas.
 
@@ -8,83 +8,87 @@ Em caso de erro, tire uma foto da tela. Se conseguir, aperte F12, abra a aba **C
 
 ### Atualizar o sistema (u1)
 
-1. Publique a versão 0.9.18.1 no GitHub, seguindo o arquivo **1_COMO_PUBLICAR.txt**.
+1. Publique a versão 0.9.18.2 no GitHub, seguindo o arquivo **1_COMO_PUBLICAR.txt**.
 2. No Bazaar do Forge, atualize só o **naruto-rpg-lab** e abra o mundo LAB Naruto.
 
-**Deve acontecer:** O mundo abre sem mensagem vermelha. Se houver fichas com jutsus antigos, aparece a janela **Atualizar jutsus nas fichas?**
+**Deve acontecer:** O mundo abre sem mensagem vermelha.
 
 - [ ] Certo
 
-### Atualizar as fichas (u2)
+### Chakra Expandido (e1)
 
-1. Se a janela não apareceu, clique em **Atualizar jutsus das fichas**, no topo da aba Atores.
-2. Leia a lista e confirme.
+1. Abra a ficha do Uzumaki que tem Chakra Expandido.
+2. Se você já tinha somado os 3 à mão no máximo, tire esses 3 na aba Recursos.
 
-**Deve acontecer:** A lista mostra o que muda em cada ninja. Depois, as fichas mantêm Saúde, Chakra e anotações. Se já estava tudo em dia, só aparece um aviso.
-
-- [ ] Certo
-
-## Kage Mane (Nara)
-
-### Prender (n1)
-
-1. Crie um combate entre o Nara e o Gorou. Você controla os dois.
-2. Clique em **Iniciar Turno**. Escolha Kage Mane para o Nara e um golpe para o Gorou. Clique em **Iniciar Execução**.
-3. Na vez do Nara, revele a manobra. No cartão do chat, clique em **Prender pela sombra**, marque o Gorou, escreva distância 2 e confirme.
-
-**Deve acontecer:** O chat diz que o Gorou foi capturado. Se ele ainda não tinha agido, perde a ação.
+**Deve acontecer:** O máximo de Chakra no topo da ficha mostra 3 a mais que o valor base.
 
 - [ ] Certo
 
-### Fugir e sustentar (n2)
+## Chakra
 
-1. Complete a ação e clique em **Próximo Turno**. O sistema pede a fuga antes de avançar.
-2. Clique em **Tentar fuga**. Se falhar, clique em **Sustentar a sombra** e depois em **Próximo Turno**.
+### Pagar sozinho (p1)
 
-**Deve acontecer:** O Gorou fica sem ação no turno novo, e o Nara pode escolher outra carta. Se a fuga der certo, repita o teste n1.
+1. Em um combate, escolha um jutsu que custe Chakra e revele a carta.
 
-- [ ] Certo
-
-### Soltar antes das cartas (n3)
-
-1. Com o Gorou preso e as cartas ainda não reveladas, clique em **Encerrar vínculo** no chat.
-
-**Deve acontecer:** O Gorou fica livre e já pode escolher uma carta neste turno.
+**Deve acontecer:** O Chakra desce na ficha sozinho. O cartão do chat mostra quanto foi gasto, com botões **−** e **+** que mudam a ficha.
 
 - [ ] Certo
 
-## Corrente e insetos
+### Sem Chakra (p2)
 
-### Uzumaki Sealing Chain (c1)
+1. Deixe o ninja com 0 de Chakra e tente escolher um jutsu pago.
 
-1. Em um combate novo, use a corrente do Uzumaki no Gorou.
-2. Se prender, passe o turno, falhe a fuga e clique em **Manter**.
-
-**Deve acontecer:** Há uma disputa de dados, e empate não prende. No turno seguinte, a carta da corrente já vem escolhida.
+**Deve acontecer:** O jutsu aparece bloqueado e não pode ser escolhido.
 
 - [ ] Certo
 
-### Instalar o sistema (i1)
+## Prender e escapar
 
-Siga a seção **Instalar no Forge** do [README](../README.md).
+### Kage Mane (n1)
 
-**Deve acontecer:** O primeiro sucesso tira 1 de Saúde. Os outros tiram Chakra do Gorou, direto na ficha.
+1. Ponha o Nara e o Gorou no mapa, a 2 hexágonos. Use o Kage Mane.
+2. Na janela, arraste pela faixa laranja e mexa no mapa atrás dela.
+3. Marque o Gorou e confirme.
+
+**Deve acontecer:** A distância já vem preenchida. O Gorou fica preso e recebe o ícone de Apresado.
 
 - [ ] Certo
 
-## Com jogador
+### Continuar ou soltar (n2)
 
-### O jogador usa o próprio botão (j1)
+1. Passe o turno e faça o Gorou tentar escapar.
+2. No turno novo, clique em **Selecionar Manobra** para o Nara.
 
-1. Entre como jogador em uma janela anônima, dono do Nara. Deixe a sua janela de Narrador aberta.
-2. Faça o jogador usar o Kage Mane no Gorou pelo botão do chat.
+**Deve acontecer:** Antes das cartas, o sistema pergunta: continuar prendendo ou soltar. O Gorou espera essa decisão.
 
-**Deve acontecer:** Funciona sem você clicar em nada. O jogador não vê os botões do Gorou.
+- [ ] Certo
+
+### Correntes e insetos (c1)
+
+1. Prenda o Gorou com as correntes e passe o turno. Escolha **Continuar prendendo**.
+2. Repita com os insetos.
+
+**Deve acontecer:** Gasta 1 Chakra, e essa é a ação do turno. Se soltar, a mesma carta pode ser usada de novo, desde o início.
+
+- [ ] Certo
+
+### Dados na tela (d1)
+
+1. Com o módulo Dice So Nice ligado, use as correntes no Gorou.
+
+**Deve acontecer:** Os dados dos dois ninjas rolam, um de cada vez, e o resultado aparece depois.
+
+- [ ] Certo
+
+### Com jogador (j1)
+
+1. Repita o teste das correntes com um jogador em janela anônima.
+
+**Deve acontecer:** O jogador faz tudo sozinho. O Chakra dele desce e ele não vê os botões do Gorou.
 
 - [ ] Certo
 
 ## Impressões de uso
 
-- O que ficou confuso ou lento no combate?
-- Os textos dos botões dizem o que você precisa fazer?
-- A partida com o amigo já tem data?
+- Os textos novos estão claros? Qual ainda confunde?
+- Como foi a partida com o amigo? Que jutsus vocês usaram?

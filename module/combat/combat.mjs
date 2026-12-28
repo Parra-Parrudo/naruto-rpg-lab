@@ -1,4 +1,4 @@
-import {inicio,fim,fila,impedido,pendente,abandonar} from './vinculos.mjs'
+import {inicio,fim,fila,impedido,pendente,abandonar,faltaDecidir} from './vinculos.mjs'
 import {inicial} from '../motor/vinculos.mjs'
 /**
  * Naruto RPG Combat Document
@@ -78,7 +78,7 @@ export class NarutoRpgCombat extends Combat {
    * @returns {boolean}
    */
   get allSelectionsComplete() {
-    if (!this.combatants?.size) return false;
+    if (!this.combatants?.size || faltaDecidir(this)) return false;
     return Array.from(this.combatants).every(c => {
       if (c.isDefeated||impedido(c)) return true;
       const status = c.getFlag(FLAG_SCOPE, COMBATANT_FLAGS.SELECTION_STATUS);

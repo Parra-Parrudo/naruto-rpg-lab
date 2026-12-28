@@ -1,4 +1,5 @@
 import {anexar,impedido,podeEscolher} from './vinculos.mjs'
+import {anexarCusto,custoDaCarta,faltaSaldo,gastar} from './custos.mjs'
 import {declararGian} from "../motor/foundry.mjs";
 /**
  * Naruto RPG Combatant Document
@@ -214,6 +215,12 @@ export class NarutoRpgCombatant extends Combatant {
         await this.setFlag(FLAG_SCOPE,COMBATANT_FLAGS.SELECTED_MANEUVER,carta);
       }catch(e){ui.notifications.warn(e.message);return false}
     }
+    // O custo é pago uma vez, quando a carta é revelada
+    if(!this.maneuverRevealed){
+      const custo=custoDaCarta(this.selectedManeuver),falta=faltaSaldo(this.actor,custo);
+      if(falta){ui.notifications.warn(falta+" Use Pular Turno.");return false}
+      await gastar(this.actor,custo.chi,custo.fv);
+    }
     await this.setFlag(FLAG_SCOPE, COMBATANT_FLAGS.MANEUVER_REVEALED, true);
     await this.setFlag(FLAG_SCOPE, COMBATANT_FLAGS.ACTION_STATUS, ACTION_STATUS.REVEALED);
 
@@ -255,6 +262,7 @@ export class NarutoRpgCombatant extends Combatant {
       type: CONST.CHAT_MESSAGE_STYLES.OTHER
     };
 
+    anexarCusto(this,messageData);
     anexar(this,messageData);
     await ChatMessage.create(messageData);
   }

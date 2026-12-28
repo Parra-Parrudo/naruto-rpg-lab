@@ -96,6 +96,7 @@ export function collectTraitModifiers(actor, traitSourceId = null) {
  * @param {string|null} resourceType - Optional resource type to filter modifiers
  * @returns {Array<{resourceType: string, value: number, mode: number, effectId: string, effectName: string}>}
  */
+const CHAKRA_EXPANDIDO = "chakra_expandido_chakra_kakudai";
 export function collectResourceMaxModifiers(actor, resourceType = null) {
   const modifiers = [];
 
@@ -119,6 +120,13 @@ export function collectResourceMaxModifiers(actor, resourceType = null) {
         effectName: effect.name,
       });
     }
+  }
+
+  // Chakra Expandido (Expansão, p. 21): +3 no máximo, sem passar de 20. Fica fora do valor base, que conta para a Experiência.
+  if (resourceType === "chi") {
+    const item = Array.from(actor.items ?? []).find((i) => i.type === "specialManeuver" && i.system?.sourceId === CHAKRA_EXPANDIDO && !i.getFlag?.("naruto-rpg-lab", "origemManual"));
+    const value = item ? Math.min(3, Math.max(0, 20 - (actor.system?.resources?.chi?.max ?? 0))) : 0;
+    if (value) modifiers.push({ resourceType: "chi", value, mode: CONST.ACTIVE_EFFECT_MODES.ADD, effectId: item.id, effectName: item.name });
   }
 
   return modifiers;

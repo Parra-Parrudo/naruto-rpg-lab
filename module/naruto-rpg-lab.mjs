@@ -355,5 +355,7 @@ Hooks.on("renderChatMessageHTML", (message, html, data) => {
 
 import {instalarCopias} from './helpers/copias.mjs'
 import {instalarVinculos} from './combat/vinculos.mjs'
+import {instalarCustos} from './combat/custos.mjs'
 instalarCopias()
 instalarVinculos()
+instalarCustos()
