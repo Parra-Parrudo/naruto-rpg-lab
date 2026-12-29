@@ -421,6 +421,7 @@
       "prerequisiteExists": "This prerequisite already exists."
     },
     "Settings": {
+      "Rolagens": { "Name": "Jutsu rolls", "Hint": "Choose who clicks to roll dice for techniques with buttons. Automatic is faster.", "Clicar": "Everyone clicks to roll", "Jogadores": "Players click; the rest rolls by itself", "Auto": "All automatic" },
       "KageManeOcupa": { "Name": "Kage Mane uses the action", "Hint": "Off follows the book (p. 96): the Nara keeps the hold and still plays another card. On, they must choose one or the other." },
       "UsarCartas": { "Name": "Use Foundry cards in combat", "Hint": "Shows the card buttons. When off, maneuvers are chosen only in the selection window." },
       "AutoRollDamage": {

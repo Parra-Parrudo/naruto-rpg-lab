@@ -1,3 +1,4 @@
+import {tratamento} from './vinculos.mjs'
 import {escolher,visivel} from "../motor/foundry.mjs";
 import {decidir} from "./vinculos.mjs";
 /**
@@ -114,7 +115,8 @@ export class ManeuverSelectionDialog extends foundry.applications.api.Handlebars
       const data = calculateManeuverStats(actor, maneuver, { characterStats });
       return {
         ...data,
-        canAfford: canAffordManeuver(actor, maneuver),
+        chiCost: tratamento(this.combatant,maneuver)?0:data.chiCost,
+        canAfford: !!tratamento(this.combatant,maneuver)||canAffordManeuver(actor, maneuver),
         categoryLabel: catLabel(data.category || maneuver.system.category),
         description: maneuver.system.description || "",
         hasDetails: !!(maneuver.system.description || data.ruleSummary || data.notes),
@@ -162,7 +164,7 @@ export class ManeuverSelectionDialog extends foundry.applications.api.Handlebars
     const maneuver = actor.items.get(maneuverId);
     if (!maneuver) return;
 
-    if (!canAffordManeuver(actor, maneuver)) {
+    if (!tratamento(this.combatant,maneuver)&&!canAffordManeuver(actor, maneuver)) {
       ui.notifications.warn(game.i18n.localize("NARUTO_RPG.Combat.CannotAffordManeuver"));
       return;
     }

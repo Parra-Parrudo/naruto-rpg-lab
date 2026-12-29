@@ -1,6 +1,6 @@
 # Roteiro de testes no Forge
 
-Versão testada: **0.9.18.2**. Sétima rodada, com Chakra automático e a nova forma de prender. Use só os personagens fictícios da pasta `fichas-de-teste`.
+Versão testada: **0.9.18.3**. Oitava rodada, com dados por botão, quedas, apresamentos e jutsus de clã. Use só os personagens fictícios da pasta `fichas-de-teste`.
 
 Em caso de erro, tire uma foto da tela. Se conseguir, aperte F12, abra a aba **Console** e fotografe as linhas vermelhas.
 
@@ -8,87 +8,105 @@ Em caso de erro, tire uma foto da tela. Se conseguir, aperte F12, abra a aba **C
 
 ### Atualizar o sistema (u1)
 
-1. Publique a versão 0.9.18.2 no GitHub, seguindo o arquivo **1_COMO_PUBLICAR.txt**.
+1. Publique a versão 0.9.18.3 no GitHub, seguindo o arquivo **1_COMO_PUBLICAR.txt**.
 2. No Bazaar do Forge, atualize só o **naruto-rpg-lab** e abra o mundo LAB Naruto.
 
 **Deve acontecer:** O mundo abre sem mensagem vermelha.
 
 - [ ] Certo
 
-### Chakra Expandido (e1)
+## Dados por botão
 
-1. Abra a ficha do Uzumaki que tem Chakra Expandido.
-2. Se você já tinha somado os 3 à mão no máximo, tire esses 3 na aba Recursos.
+### Clicar para rolar (r1)
 
-**Deve acontecer:** O máximo de Chakra no topo da ficha mostra 3 a mais que o valor base.
+1. Use as correntes do Uzumaki no Gorou.
+2. Clique em **Rolar** no chat, primeiro pelo Uzumaki e depois pelo Gorou.
 
-- [ ] Certo
-
-## Chakra
-
-### Pagar sozinho (p1)
-
-1. Em um combate, escolha um jutsu que custe Chakra e revele a carta.
-
-**Deve acontecer:** O Chakra desce na ficha sozinho. O cartão do chat mostra quanto foi gasto, com botões **−** e **+** que mudam a ficha.
+**Deve acontecer:** Cada clique rola os dados de um ninja. O resultado da técnica só aparece depois do último.
 
 - [ ] Certo
 
-### Sem Chakra (p2)
+### Rolagem automática (r2)
 
-1. Deixe o ninja com 0 de Chakra e tente escolher um jutsu pago.
+1. Em Configurar Definições, abra **Naruto RPG LAB** e mude **Rolagens dos jutsus** para **Tudo automático**.
+2. Repita as correntes. Depois volte para **Cada um clica para rolar**.
 
-**Deve acontecer:** O jutsu aparece bloqueado e não pode ser escolhido.
-
-- [ ] Certo
-
-## Prender e escapar
-
-### Kage Mane (n1)
-
-1. Ponha o Nara e o Gorou no mapa, a 2 hexágonos. Use o Kage Mane.
-2. Na janela, arraste pela faixa laranja e mexa no mapa atrás dela.
-3. Marque o Gorou e confirme.
-
-**Deve acontecer:** A distância já vem preenchida. O Gorou fica preso e recebe o ícone de Apresado.
+**Deve acontecer:** No automático, os dados rolam sozinhos, sem botão.
 
 - [ ] Certo
 
-### Continuar ou soltar (n2)
+## Queda e apresamento
 
-1. Passe o turno e faça o Gorou tentar escapar.
-2. No turno novo, clique em **Selecionar Manobra** para o Nara.
+### Rasteira (q1)
 
-**Deve acontecer:** Antes das cartas, o sistema pergunta: continuar prendendo ou soltar. O Gorou espera essa decisão.
+1. Dê o Foot Sweep a um ninja e ponha o Gorou no hexágono ao lado.
+2. Escolha para o Gorou uma carta mais lenta que a rasteira. Use a rasteira e cause dano.
+3. Repita com o Gorou agindo **antes** da rasteira.
 
-- [ ] Certo
-
-### Correntes e insetos (c1)
-
-1. Prenda o Gorou com as correntes e passe o turno. Escolha **Continuar prendendo**.
-2. Repita com os insetos.
-
-**Deve acontecer:** Gasta 1 Chakra, e essa é a ação do turno. Se soltar, a mesma carta pode ser usada de novo, desde o início.
+**Deve acontecer:** Na primeira vez, o Gorou perde a ação do turno. Na segunda, a próxima carta dele fica com 2 a menos de Velocidade, só uma vez.
 
 - [ ] Certo
 
-### Dados na tela (d1)
+### Bear Hug (a1)
 
-1. Com o módulo Dice So Nice ligado, use as correntes no Gorou.
+1. Ponha o ninja no mesmo hexágono do Gorou. Use o Bear Hug e cause dano.
+2. Passe o turno, faça o Gorou tentar escapar e escolha **Continuar prendendo**.
 
-**Deve acontecer:** Os dados dos dois ninjas rolam, um de cada vez, e o resultado aparece depois.
+**Deve acontecer:** O Gorou fica preso. No turno novo, o Bear Hug rola dano outra vez, até o limite de turnos do Apresamento.
 
 - [ ] Certo
 
-### Com jogador (j1)
+## Jutsus dos clãs
 
-1. Repita o teste das correntes com um jogador em janela anônima.
+### Nara: mão de sombra (n1)
 
-**Deve acontecer:** O jogador faz tudo sozinho. O Chakra dele desce e ele não vê os botões do Gorou.
+1. Prenda o Gorou com o Kage Mane e passe o turno. Escolha **Continuar prendendo**.
+2. Use o **Shadow Hand** no mesmo alvo.
+
+**Deve acontecer:** O Kage Mane continua e a mão de sombra causa dano. No fim do turno, o Gorou tenta escapar de cada um.
+
+- [ ] Certo
+
+### Nara: lâmina na sombra (n2)
+
+1. Use o **Kagemane Shuriken**. Escolha o Gorou e marque que a lâmina está na mão.
+2. Clique em **Conferir a mira** e confirme.
+3. No turno seguinte, solte o Gorou e repita. Desta vez, mova o Gorou antes de conferir a mira.
+
+**Deve acontecer:** Na primeira vez, gasta 2 Chakra e prende. Na segunda, o sistema avisa que ele saiu do lugar e sugere cancelar, sem gastar.
+
+- [ ] Certo
+
+### Uzumaki: Correntes Adamantinas (z1)
+
+1. Ponha dois adversários no combate e lance as correntes nos dois.
+2. Passe o turno e continue prendendo.
+
+**Deve acontecer:** Gasta 3 Chakra e mais 1 pelo segundo alvo. Para continuar, gasta só 1 pelos dois.
+
+- [ ] Certo
+
+### Aburame: absorver veneno (b1)
+
+1. Use a **Absorção de Venenos** em outro ninja.
+2. No turno seguinte, use a mesma carta de novo.
+
+**Deve acontecer:** O alvo perde 1 de Saúde só na primeira vez. No segundo turno, os sucessos se somam e não gasta Chakra.
+
+- [ ] Certo
+
+## Com jogador
+
+### Dois computadores (j1)
+
+1. Abra um jogador em janela anônima, com o Uzumaki.
+2. Use as correntes no Gorou.
+
+**Deve acontecer:** O jogador vê só o botão de rolar do Uzumaki. O do Gorou aparece para o Narrador.
 
 - [ ] Certo
 
 ## Impressões de uso
 
-- Os textos novos estão claros? Qual ainda confunde?
+- Rolar por botão ficou bom ou deixou o combate lento?
 - Como foi a partida com o amigo? Que jutsus vocês usaram?

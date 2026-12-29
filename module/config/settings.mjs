@@ -45,6 +45,20 @@ export function registerSettings() {
     default: true,
   });
 
+  game.settings.register("naruto-rpg-lab", "rolagens", {
+    name: "NARUTO_RPG.Settings.Rolagens.Name",
+    hint: "NARUTO_RPG.Settings.Rolagens.Hint",
+    scope: "world",
+    config: true,
+    type: String,
+    choices: {
+      clicar: "NARUTO_RPG.Settings.Rolagens.Clicar",
+      jogadores: "NARUTO_RPG.Settings.Rolagens.Jogadores",
+      auto: "NARUTO_RPG.Settings.Rolagens.Auto",
+    },
+    default: "clicar",
+  });
+
   game.settings.register("naruto-rpg-lab", "kageManeOcupa", {
     name: "NARUTO_RPG.Settings.KageManeOcupa.Name",
     hint: "NARUTO_RPG.Settings.KageManeOcupa.Hint",

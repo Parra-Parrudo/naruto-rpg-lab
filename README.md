@@ -2,7 +2,7 @@
 
 Versão **experimental** do sistema Naruto RPG para **Foundry VTT 13**, usada para testar as novas regras antes de elas chegarem ao sistema principal.
 
-**Versão atual: 0.9.18.2 (Chakra automático e nova forma de prender).** Use só em um mundo novo, com personagens fictícios. Ela tem ID próprio (`naruto-rpg-lab`) e não substitui o sistema `naruto-rpg`. Não há migração entre os dois.
+**Versão atual: 0.9.18.3 (dados por botão, quedas, apresamentos e jutsus de clã).** Use só em um mundo novo, com personagens fictícios. Ela tem ID próprio (`naruto-rpg-lab`) e não substitui o sistema `naruto-rpg`. Não há migração entre os dois.
 
 ## Instalar no Forge
 
@@ -47,6 +47,14 @@ Também funciona pela tela de Setup do Foundry: **Game Systems → Install Syste
 - Ficha no formato NRPG2, com prévia em português, backup e proteção do que evoluiu na mesa.
 - Dinheiro e quantidade de itens editáveis na ficha.
 - Pular Turno e pedidos de jogadores executados pelo Narrador.
+
+### Novidades da 0.9.18.3
+
+- Cada um clica para rolar os próprios dados. Em Configurar Definições, dá para deixar tudo automático.
+- Quedas, golpes aéreos e apresamentos sustentados resolvidos por botões. Kippup e Breakfall funcionam sozinhos.
+- Nara: Shadow Hand, Kage Nui e Kagemane Shuriken.
+- Uzumaki: Correntes Adamantinas em mais de um alvo, com supressão de Jinchuuriki.
+- Aburame: Kai do clã, Kikkai fêmea e absorção de venenos.
 
 ### Novidades da 0.9.18.2
 

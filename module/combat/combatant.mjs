@@ -1,4 +1,4 @@
-import {anexar,impedido,podeEscolher} from './vinculos.mjs'
+import {anexar,impedido,podeEscolher,ajustarQueda,tratamento,tipoCarta,declararLamina} from './vinculos.mjs'
 import {anexarCusto,custoDaCarta,faltaSaldo,gastar} from './custos.mjs'
 import {declararGian} from "../motor/foundry.mjs";
 /**
@@ -173,7 +173,8 @@ export class NarutoRpgCombatant extends Combatant {
    */
   async selectManeuver(maneuverData) {
     if(!podeEscolher(this,maneuverData))return false;
-    const selectedManeuver = createSelectedManeuver(maneuverData);
+    if(tratamento(this,this.actor?.items?.get?.(maneuverData.itemId)))maneuverData={...maneuverData,chiCost:0,sustenta:true};
+    const selectedManeuver = createSelectedManeuver(ajustarQueda(this,maneuverData));
 
     await this.setFlag(FLAG_SCOPE, COMBATANT_FLAGS.SELECTED_MANEUVER, selectedManeuver);
     await this.setFlag(FLAG_SCOPE, COMBATANT_FLAGS.SELECTION_STATUS, SELECTION_STATUS.READY);
@@ -208,6 +209,9 @@ export class NarutoRpgCombatant extends Combatant {
       return this;
     }
 
+    if(this.selectedManeuver.sustenta&&this.actor?.items?.get?.(this.selectedManeuver.itemId)?.system.sourceId==='kikkai_poisons_absorption_technique_kikkai_dokukeshi_no_jutsu'&&!tratamento(this,this.actor.items.get(this.selectedManeuver.itemId))){
+      ui.notifications.warn('Concentração perdida. Pule a ação e recomece no próximo turno.');return false
+    }
     const motor=this.selectedManeuver.motor;
     if(motor?.declarados && !motor.confirmado){
       try{
@@ -215,11 +219,12 @@ export class NarutoRpgCombatant extends Combatant {
         await this.setFlag(FLAG_SCOPE,COMBATANT_FLAGS.SELECTED_MANEUVER,carta);
       }catch(e){ui.notifications.warn(e.message);return false}
     }
+    if(!this.maneuverRevealed&&tipoCarta(this)==='lamina'&&!await declararLamina(this))return false;
     // O custo é pago uma vez, quando a carta é revelada
     if(!this.maneuverRevealed){
       const custo=custoDaCarta(this.selectedManeuver),falta=faltaSaldo(this.actor,custo);
       if(falta){ui.notifications.warn(falta+" Use Pular Turno.");return false}
-      await gastar(this.actor,custo.chi,custo.fv);
+      if(tipoCarta(this)!=='lamina')await gastar(this.actor,custo.chi,custo.fv);
     }
     await this.setFlag(FLAG_SCOPE, COMBATANT_FLAGS.MANEUVER_REVEALED, true);
     await this.setFlag(FLAG_SCOPE, COMBATANT_FLAGS.ACTION_STATUS, ACTION_STATUS.REVEALED);
@@ -262,7 +267,7 @@ export class NarutoRpgCombatant extends Combatant {
       type: CONST.CHAT_MESSAGE_STYLES.OTHER
     };
 
-    anexarCusto(this,messageData);
+    if(tipoCarta(this)!=='lamina')anexarCusto(this,messageData);
     anexar(this,messageData);
     await ChatMessage.create(messageData);
   }

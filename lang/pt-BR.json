@@ -421,6 +421,7 @@
       "prerequisiteExists": "Este pré-requisito já existe."
     },
     "Settings": {
+      "Rolagens": { "Name": "Rolagens dos jutsus", "Hint": "Escolha quem clica para rolar os dados nas técnicas com botão. O automático deixa o jogo mais rápido.", "Clicar": "Cada um clica para rolar", "Jogadores": "Jogadores clicam; o resto rola sozinho", "Auto": "Tudo automático" },
       "KageManeOcupa": { "Name": "Kage Mane ocupa a ação", "Hint": "Desligado, segue o livro (p. 96): o Nara continua prendendo e ainda usa outra carta. Ligado, ele escolhe: ou continua prendendo, ou solta e usa outra carta." },
       "UsarCartas": { "Name": "Usar o baralho do Foundry no combate", "Hint": "Mostra os botões de cartas. Desligado, as manobras são escolhidas só pela janela de seleção, que é mais rápida." },
       "AutoRollDamage": {
@@ -547,7 +548,7 @@
       "bloqueando": "Bloqueando",
       "bloqueandoDesc": "Soma a Técnica Bloqueio à Absorção (Apresamentos ignoram). Imune a Knockdown. No próximo turno: +2 de Velocidade.",
       "apresado": "Apresado",
-      "apresadoDesc": "Imobilizado por Apresamento Sustentado: perde a ação e sofre dano por turno até escapar (Força vs. Força).",
+      "apresadoDesc": "Preso por um apresamento ou jutsu: fica sem ação até escapar. Só sofre dano por turno se a técnica causar dano.",
       "envenenado": "Envenenado",
       "envenenadoDesc": "Sob efeito de veneno — ver a descrição do veneno específico.",
       "cego": "Cego",

@@ -1,3 +1,4 @@
+import {perfis,agarra,repeteDano,ehSombra,alcance52,contato,queda,impactos} from '../motor/combate52.mjs'
 import {tecnicas,nomes,escapeId,sustento,exigir,teste,disputa,alcance,fuga,banquete,inicial,bloqueio,obrigatoria,indecisos,livre,criar,retirar,cair,proxima} from '../motor/vinculos.mjs'
 import {getEffectiveTraitValue,getEffectiveManeuverStat} from '../helpers/effect-helpers.mjs'
 import {tela} from '../motor/janela.mjs'
@@ -21,7 +22,7 @@ export function pendente(p){
  const t=tipoCarta(p),c=p.parent
  if(!t||!p.maneuverRevealed||estado(c).usos.includes(p.id))return false
  const rep=obrigatoria(estado(c),p.id,c.round)
- return !rep||rep.tipo==='insetos'
+ return !rep||repeteDano(rep.tipo)
 }
 const avisar=m=>{ui.notifications.warn(m);return false}
 export function podeEscolher(p,d){
@@ -33,25 +34,37 @@ export function podeEscolher(p,d){
  if(aDecidir(p).length)return avisar('Antes, decida se continua prendendo o alvo ou se solta.')
  if(obrigatoria(s,p.id,r))return avisar('Você escolheu continuar prendendo. Para usar outra carta, solte o alvo pelo chat.')
  const t=tipoItem(obter(p,d.itemId))
- if(t&&s.elos.some(e=>e.dono===p.id&&e.tipo===t))return avisar('Você já está usando '+nomes[t]+'. Solte o alvo atual para usar de novo.')
- const falta=faltaSaldo(p.actor,{chi:d.chiCost,fv:d.willpowerCost})
+ if(t==='lamina'&&s.elos.filter(x=>x.dono===p.id&&x.tipo===t).length>=2)return avisar('As duas lâminas já estão cravadas.')
+ if(t&&t!=='lamina'&&s.elos.some(e=>e.dono===p.id&&e.tipo===t))return avisar('Você já está usando '+nomes[t]+'. Solte o alvo atual para usar de novo.')
+ const falta=faltaSaldo(p.actor,{chi:tratamento(p,obter(p,d.itemId))?0:d.chiCost,fv:d.willpowerCost})
  return falta?avisar(falta):true
 }
 const controla=(u,p)=>u?.isGM||p?.actor?.testUserPermission?.(u,'OWNER')
 const lider=()=>game.users.activeGM??game.users.find(u=>u.active&&u.isGM)
 const vivo=p=>p?.actor&&!p.isDefeated&&(p.actor.system.resources?.health?.value??1)>0
+// Kippup reduz a penalidade de quem caiu para −1 (p. 54)
+const penaQueda=p=>possui(p,'kippup')?1:2
+const quedaDe=(s,p,r)=>s.quedas?.find(x=>x.id===p.id&&!x.perde&&x.turno<r)
+// A carta guardada para os próximos turnos volta à Velocidade normal: a queda pesa em uma carta só
+function cartaSustentada(s,p,r){
+ const d={...structuredClone(p.selectedManeuver),chiCost:0,willpowerCost:0,sustenta:true}
+ if(!quedaDe(s,p,r)||!Number.isFinite(d.speed))return d
+ const n=penaQueda(p)
+ return {...d,speed:d.speed+n,speedTiebreaker:(d.speedTiebreaker??d.speed)+n}
+}
 const possui=(p,id)=>Array.from(p.actor.items).some(m=>m.type==='specialManeuver'&&idItem(m)===id)
 function perfil(p){
  const a=p.actor,r=a.system.resources,o={health:r.health.value,chi:r.chi.value}
- for(const k of ['focus','strength','stamina','dexterity','athletics','wits','intelligence','alertness','block']){
+ for(const k of ['focus','strength','stamina','dexterity','athletics','wits','intelligence','alertness','block','grab','punch','kick','perception','jinchuuriki','animal_empathy','arremesso']){
   const v=Array.from(a.items).find(x=>x.system?.sourceId===k)?.system.value??0
   o[k]=Math.max(0,getEffectiveTraitValue(a,k,v).value)
  }
  return o
 }
 // Vigor e efeitos, mais Bloqueio se o alvo já revelou a carta de Bloqueio (p. 86)
-export function absorcao(p){
- const v=perfil(p),b=p.maneuverRevealed&&idItem(obter(p))==='block'
+// Apresamento ignora só o Bloqueio (p. 86). Os outros efeitos de absorção continuam valendo.
+export function absorcao(p,ignoraBloqueio=false){
+ const v=perfil(p),b=!ignoraBloqueio&&p.maneuverRevealed&&idItem(obter(p))==='block'
  return (p.actor.getEffectiveSoak?.()??v.stamina)+(b?v.block:0)
 }
 export function distancia(a,b){
@@ -71,15 +84,22 @@ export async function rolar(n,d=6){
  return {...teste(roll.dice[0].results.map(r=>r.result),d),roll}
 }
 // Cada ninja rola no chat com o próprio nome. É daqui que o Dice So Nice tira os dados.
+const cartaoDados=(rotulo,t)=>{
+  const faces=t.dados.map(x=>'<span class="nrpg-d'+(x>=t.dificuldade?' ok':x===1?' um':'')+'">'+x+'</span>').join('')||'<em>sem dados</em>'
+  return '<div class="nrpg-rolagem"><strong>'+esc(rotulo)+'</strong><small>Dificuldade '+t.dificuldade+'</small><div>'+faces+'</div><b>'+(t.critica?'Falha crítica':t.sucessos+(t.sucessos===1?' sucesso':' sucessos'))+'</b></div>'
+}
+const esperar3D=async id=>{
+ const espera=globalThis.game?.dice3d?.waitFor3DAnimationByMessageID?.(id)
+ if(espera)await Promise.race([espera,new Promise(ok=>setTimeout(ok,6000))]).catch(()=>{})
+}
+const postarDados=(p,rotulo,t,flags)=>ChatMessage.create({
+   speaker:ChatMessage.getSpeaker({actor:p.actor,token:p.token}),content:cartaoDados(rotulo,t),...(flags?{flags:{[ns]:flags}}:{}),
+   ...(t.roll?{rolls:[t.roll],sound:CONFIG.sounds?.dice}:{})})
 async function mostrarDados(lista){
  for(const {p,rotulo,t} of lista){
-  const faces=t.dados.map(x=>'<span class="nrpg-d'+(x>=t.dificuldade?' ok':x===1?' um':'')+'">'+x+'</span>').join('')||'<em>sem dados</em>'
-  const msg=await ChatMessage.create({
-   speaker:ChatMessage.getSpeaker({actor:p.actor,token:p.token}),
-   content:'<div class="nrpg-rolagem"><strong>'+esc(rotulo)+'</strong><small>Dificuldade '+t.dificuldade+'</small><div>'+faces+'</div><b>'+(t.critica?'Falha crítica':t.sucessos+(t.sucessos===1?' sucesso':' sucessos'))+'</b></div>',
-   ...(t.roll?{rolls:[t.roll],sound:CONFIG.sounds?.dice}:{})})
-  const espera=globalThis.game?.dice3d?.waitFor3DAnimationByMessageID?.(msg?.id)
-  if(espera)await Promise.race([espera,new Promise(ok=>setTimeout(ok,6000))]).catch(()=>{})
+  if(t.mostrado)continue
+  const msg=await postarDados(p,rotulo,t)
+  await esperar3D(msg?.id)
  }
 }
 const botao=(op,n)=>'<button type="button" data-v51="'+op+'">'+n+'</button>'
@@ -88,23 +108,37 @@ const ato=e=>({id:e.id,p:e.dono})
 const usar={sombra:'Prender com a sombra',corrente:'Lançar as correntes',insetos:'Atacar com os insetos'}
 export function anexar(p,msg){
  const t=tipoCarta(p)
- if(!t||!p.parent)return
+ if(!p.parent)return
+ if(t==='lamina'){
+  const alvo=mira(p)
+  if(alvo)msg.content+='<p>Mira: a sombra de <b>'+nome(p.parent,alvo.alvo)+'</b>, onde ela está agora. Se a sombra sair dali antes do lançamento, a carta é cancelada sem custo.</p>'
+ }
+ const info=avisos52[idItem(obter(p))]
+ if(info)msg.content+='<p class="nrpg-vinculo">'+info+'</p>'
+ if(!t)return
  const rep=obrigatoria(estado(p.parent),p.id,p.parent.round)
- if(rep&&t!=='insetos'){msg.content+='<p class="nrpg-vinculo">Continua prendendo '+nome(p.parent,rep.alvo)+'. Nada a rolar.</p>';return}
+ if(rep&&t==='diamante'){
+  msg.flags={...msg.flags,[ns]:{...msg.flags?.[ns],painel51:{c:p.parent.id,r:p.parent.round,p:p.id}}}
+  for(const x of estado(p.parent).elos.filter(x=>x.tipo===t&&x.dono===p.id)){
+   if(perfil(sujeito(p.parent,x.alvo)).jinchuuriki>0)msg.content+='<button type="button" data-v51="suprimir" data-elo="'+esc(x.id)+'">Suprimir forma ativa • '+nome(p.parent,x.alvo)+'</button>'
+  }
+ }
+ if(rep&&!repeteDano(t)){msg.content+='<p class="nrpg-vinculo">Continua prendendo '+nome(p.parent,rep.alvo)+'. Nada a rolar.</p>';return}
  msg.flags={...msg.flags,[ns]:{...msg.flags?.[ns],painel51:{c:p.parent.id,r:p.parent.round,p:p.id,item:p.selectedManeuver.itemId}}}
- msg.content+='<div class="nrpg-vinculo">'+botao('usar',rep?'Rolar o dano dos insetos':usar[t])+botao('passar',rep?'Soltar o alvo':'Não usar')+'</div>'
+ msg.content+='<div class="nrpg-vinculo">'+botao('usar',rep?'Rolar dano do turno':usar[t]??rotulo(t))+botao('passar',rep?'Soltar o alvo':'Não usar')+'</div>'
 }
-const preso={sombra:'está preso na sombra de',corrente:'está preso nas correntes de',insetos:'está coberto pelos insetos de'}
+const preso={lamina:'está com a sombra fixada por',diamante:'está nas correntes de',mao:'está na mão de sombra de',agarre:'está imobilizado por',sombra:'está preso na sombra de',corrente:'está preso nas correntes de',insetos:'está coberto pelos insetos de'}
 async function painelPreso(c,e){
  const b=sujeito(c,e.alvo),d=e.tipo==='insetos'?Math.max(0,perfil(b).athletics-3):0
+ if(e.tipo==='diamante'&&perfil(b).jinchuuriki>0)await chat(c,'<p><b>'+nome(c,e.alvo)+'</b> está com uma forma da Bijuu ativa? As correntes podem suprimir.</p>'+botao('suprimir','Disputar supressão'),ato(e))
  await chat(c,'<p><b>'+nome(c,e.alvo)+'</b> '+preso[e.tipo]+' <b>'+nome(c,e.dono)+'</b> e fica sem ação.'+(d?' Só pode se debater: move até '+d+' hex.':'')+(e.tipo==='sombra'?' Ele imita os movimentos do ninja.':'')+'</p>'+botao('soltar','Soltar o alvo'),ato(e))
 }
 async function painelFuga(c,e){
  const b=sujeito(c,e.alvo)
- await chat(c,'<p><b>'+nome(c,e.alvo)+'</b>, tente escapar!</p><p>'+(e.tipo==='insetos'?'Sua Destreza':'Sua Força')+' contra '+(e.tipo==='sombra'?'a Inteligência':'o Focus')+' de '+nome(c,e.dono)+'. Empate não solta.</p>'+botao('fugir','Tentar escapar')+(possui(b,escapeId)?botao('escape','Escapar com Nawanuke: +1 dado, 1 Chakra'):'')+botao('soltar','Soltar o alvo'),ato(e))
+ await chat(c,'<p><b>'+nome(c,e.alvo)+'</b>, tente escapar!</p><p>'+(e.tipo==='insetos'?'Sua Destreza':'Sua Força')+' contra '+(agarra(e.tipo)?'a Força':['lamina','sombra'].includes(e.tipo)?'a Inteligência':'o Focus')+' de '+nome(c,e.dono)+'. Empate não solta.</p>'+botao('fugir','Tentar escapar')+(e.tipo!=='lamina'&&possui(b,escapeId)?botao('escape','Escapar com Nawanuke: +1 dado, 1 Chakra'):'')+botao('soltar','Soltar o alvo'),ato(e))
 }
-const continuar=e=>'Continuar prendendo'+(sustento[e.tipo]?' ('+sustento[e.tipo]+' Chakra)':'')
-const dica=e=>livre(e)?'Você pode continuar prendendo e ainda escolher uma carta.':'Continuar prendendo é a sua ação do turno. Para usar outra carta, solte o alvo.'
+const continuar=e=>(e.tipo==='diamante'?'Manter todas as correntes':'Continuar prendendo')+(sustento[e.tipo]?' ('+sustento[e.tipo]+' Chakra)':'')
+const dica=e=>e.tipo==='diamante'?'Uma decisão para todas as correntes. Manter custa 1 Chakra pelo conjunto e ocupa a ação.':livre(e)?'Você pode continuar prendendo e ainda escolher uma carta.':'Continuar prendendo é a sua ação do turno. Para usar outra carta, solte o alvo.'
 async function painelDecisao(c,e){
  await chat(c,'<p><b>'+nome(c,e.dono)+'</b>, você ainda prende <b>'+nome(c,e.alvo)+'</b>. O que vai fazer?</p><p>'+dica(e)+'</p>'+botao('manter',continuar(e))+botao('soltar','Soltar o alvo'),ato(e))
 }
@@ -118,10 +152,19 @@ export function fila(c,fn){
 }
 // Ícones de Apresado e Atordoado no token, só quando a situação muda
 async function marcar(c,antes,s){
+ const quedas=x=>new Set((x.quedas??[]).map(e=>e.id))
  const presos=x=>new Set(x.elos.map(e=>e.alvo)),tontos=x=>new Set(x.atordoados.map(e=>e.id))
- for(const [id,de,para] of [['nrpg-apresado',presos(antes),presos(s)],['nrpg-atordoado',tontos(antes),tontos(s)]])
+ for(const [id,de,para] of [['nrpg-derrubado',quedas(antes),quedas(s)],['nrpg-apresado',presos(antes),presos(s)],['nrpg-atordoado',tontos(antes),tontos(s)]])
   for(const k of new Set([...de,...para]))if(de.has(k)!==para.has(k))
-   try{await sujeito(c,k)?.actor?.toggleStatusEffect?.(id,{active:para.has(k)})}catch(err){console.warn('Naruto RPG |',err)}
+   try{
+    const actor=sujeito(c,k)?.actor
+    if(id==='nrpg-derrubado'&&actor?.createEmbeddedDocuments){
+     // O ícone pertence apenas a este combate. A penalidade entra na carta uma vez.
+     const anterior=Array.from(actor.effects).find(x=>x.getFlag?.(ns,'queda52')===c.id)
+     if(para.has(k)&&!anterior)await actor.createEmbeddedDocuments('ActiveEffect',[{name:'Derrubado',img:'icons/svg/falling.svg',statuses:[id],changes:[],flags:{[ns]:{queda52:c.id}}}])
+     if(!para.has(k)&&anterior)await anterior.delete()
+    }else await actor?.toggleStatusEffect?.(id,{active:para.has(k)})
+   }catch(err){console.warn('Naruto RPG |',err)}
 }
 async function gravar(c,s){
  const antes=structuredClone(estado(c))
@@ -137,6 +180,8 @@ export async function fim(c){
  await limpar(c,s)
  if(s.elos.length){
   s.fim=c.round;await salvar(c,s)
+  s.elos=s.elos.filter(e=>e.tipo!=='lamina'||e.ate>c.round)
+  await gravar(c,s)
   const faltam=s.elos.filter(e=>e.fugiuEm!==c.round)
   if(faltam.length){
    for(const e of faltam)await painelFuga(c,e)
@@ -144,7 +189,12 @@ export async function fim(c){
    return false
   }
  }
- if(s.elos.length||s.usos.length||s.atordoados.length||s.fim){
+ if(s.tratamentos?.length){
+  s.tratamentos=s.tratamentos.filter(x=>x.turno===c.round&&vivo(sujeito(c,x.alvo))&&vivo(sujeito(c,x.dono)))
+  await salvar(c,s)
+ }
+ if(s.elos.length||s.usos.length||s.atordoados.length||s.fim||s.quedas?.length){
+  for(const x of s.quedas??[])if(x.turno<c.round&&sujeito(c,x.id)?.selectedManeuver)x.consumida=true
   proxima(s,c.round+1);await gravar(c,s)
  }
  return true
@@ -172,10 +222,12 @@ async function derrubar(c,s){
 export async function inicio(c){
  const s=structuredClone(estado(c))
  await derrubar(c,s)
+ for(const tr of s.tratamentos??[])await chat(c,'<p><b>'+nome(c,tr.dono)+'</b>, use de novo a Absorção de Venenos para continuar tratando <b>'+nome(c,tr.alvo)+'</b>, sem custo. Se usar outra carta, o progresso se perde.</p>'+botao('cancelarCura','Encerrar tratamento'),{p:tr.dono})
  for(const p of c.combatants)if(impedido(p))await semAcao(c,p)
  for(const e of s.elos){
   const p=sujeito(c,e.dono)
-  if(e.mantido<c.round)await painelDecisao(c,e)
+  if(e.tipo==='lamina'){await painelPreso(c,e);continue}
+  if(e.mantido<c.round){if(e.tipo!=='diamante'||s.elos.find(x=>x.tipo===e.tipo&&x.dono===e.dono)===e)await painelDecisao(c,e)}
   else if(p&&!livre(e)&&e.inicio<c.round&&!impedido(p))await p.selectManeuver(e.carta)
  }
 }
@@ -184,23 +236,66 @@ async function resolver(c,s,p,q,roll,log,dados,registrar){
  exigir(c.phase==='execution'&&c.currentActingCombatantId===p.id&&p.maneuverRevealed&&t&&m.id===q.item&&!s.usos.includes(p.id)&&!s.fim,'Esta carta não está mais disponível.')
  const rep=obrigatoria(s,p.id,r)
  if(q.op==='passar'){
+  if(t==='cura')s.tratamentos=(s.tratamentos??[]).filter(x=>x.dono!==p.id)
   if(rep)retirar(s,rep)
   s.usos.push(p.id);log.push(rep?nome(c,rep.alvo)+' fica livre.':'A técnica não foi usada.');return
  }
- exigir(vivo(p)&&!impedido(p)&&a.focus>0,'Este ninja não pode agir.')
+ const regra=perfis[idItem(m)]
+ exigir(vivo(p)&&!impedido(p)&&(regra||a.focus>0),'Este ninja não pode agir.')
  exigir(!rep||rep.item===m.id,'Para continuar prendendo, a carta precisa ser a mesma.')
- const ids=rep?[rep.alvo]:q.alvos,max=t==='sombra'?a.intelligence:1
+ if(agarra(t))exigir(a.grab>0,'É preciso ter Apresamento.')
+ const teste_=async(quem,rotulo,n,d=6)=>{const x=await roll(n,d,{p:quem,rotulo});dados.push({p:quem,rotulo,t:x});return x}
+ if(t==='lamina'){
+  const alvo=mira(p)
+  exigir(alvo&&alvo.r===r&&alvo.item===m.id,'Mira indisponível.')
+  const b=sujeito(c,alvo.alvo)
+  exigir(['livre','interceptada','cancelada'].includes(q.trajeto)&&Number.isSafeInteger(q.distancia)&&q.distancia>=0,'Confira a trajetória.')
+  if(!vivo(b)||q.trajeto==='cancelada'||postura(b).ar||q.distancia>a.strength+a.arremesso){
+   log.push('A mira se perdeu. A lâmina fica na mão e nenhum Chakra é gasto.')
+  }else{
+   exigir(!s.elos.some(x=>x.tipo==='lamina'&&x.alvo===b.id),'O alvo já está fixado.')
+   exigir(s.elos.filter(x=>x.tipo==='lamina'&&x.dono===p.id).length<2,'Duas lâminas já usadas.')
+   await pagarChakra(p,2,registrar)
+   if(q.trajeto==='interceptada')log.push('Lâmina interceptada: ninguém fica preso. Gastou 2 Chakra.'+sobra(p)+' Se ela acertou alguém, role Força + Arremesso de dano.')
+   else{
+    criar(s,{id:r+'.'+p.id+'.'+b.id,tipo:t,dono:p.id,alvo:b.id,item:m.id,livre:true,ponto:alvo.pos},r,a.focus)
+    log.push('Lâmina cravada na sombra. Gastou 2 Chakra.'+sobra(p)+' O vínculo acaba se o ninja se afastar mais de '+(a.strength+a.arremesso)+' hex da lâmina ou se alguém a retirar.')
+   }
+  }
+  s.usos.push(p.id);return
+ }
+ if(t==='kai'||t==='salto'){
+  if(t==='kai'){
+   const z=await teste_(p,'Perceber Genjutsu',a.perception+a.focus)
+   log.push(z.sucessos?'O Genjutsu se rompe. Remova a ilusão afetada.':'Não percebeu a ilusão.')
+  }else if(q.projetil){
+   const at=sujeito(c,c.interruptionStack.at(-1))
+   exigir(vivo(at)&&p.selectedManeuverSpeed>at.selectedManeuverSpeed,'Interrompa um projétil mais lento dirigido a você.')
+   const x=perfil(at),ataque=await teste_(at,'Projétil',x.wits+x.focus),salto=await teste_(p,'Esquiva',a.dexterity+a.athletics)
+   log.push(disputa(ataque,salto).vence?'Projétil acertou. Encerre o salto e resolva o dano na carta do atacante.':'Esquivou do projétil. Não aplique dano.')
+  }else log.push('Faça o movimento do salto no mapa.')
+  s.usos.push(p.id);return
+ }
+ const ids=rep?[rep.alvo]:q.alvos,max=t==='sombra'?a.intelligence:t==='diamante'?a.focus:1
  exigir(Array.isArray(ids)&&ids.length&&new Set(ids).size===ids.length&&ids.length<=max,'Escolha de 1 a '+max+' alvo(s).')
  const alvos=ids.map(id=>sujeito(c,id))
- exigir(alvos.every(b=>b&&vivo(b)&&b.id!==p.id&&b.actor!==p.actor),'Alvo inválido ou fora de combate.')
+ exigir(alvos.every(b=>b&&vivo(b)&&(b.id!==p.id&&b.actor!==p.actor||t==='cura'&&b.id===p.id)),'Alvo inválido ou fora de combate.')
  if(!rep){
   exigir(!s.elos.some(e=>e.dono===p.id&&e.tipo===t),'Solte o alvo atual antes de usar de novo.')
   exigir(ids.every(id=>!s.elos.some(e=>e.dono===id&&e.alvo===p.id)),'Os dois ninjas se prenderiam ao mesmo tempo. O Narrador decide.')
  }
- const teste_=async(quem,rotulo,n,d=6)=>{const x=await roll(n,d);dados.push({p:quem,rotulo,t:x});return x}
+ if(regra&&t!=='diamante'){
+  await ataque52({c,s,p,q,m,a,alvos,rep,teste_,log,registrar})
+  s.usos.push(p.id);return
+ }
+ if(t==='diamante'){
+  exigir(alvos.every(b=>Number.isSafeInteger(q.dist?.[b.id])&&q.dist[b.id]>=0&&q.dist[b.id]<=a.intelligence+a.focus)&&q.confirmado,'Confirme alvos dentro do alcance.')
+  temChakra(p,ids.length-1)
+  if(ids.length>1)log.push('Alvos extras: gastou '+(ids.length-1)+' Chakra.')
+ }
  let extra=0
  if(t==='sombra'&&q.estender===true)extra=(await teste_(p,'Esticar a sombra • Raciocínio + Prontidão',a.wits+a.alertness,7)).sucessos
- const limite=alcance(t,a,extra)
+ const limite=alcance(t==='diamante'?'corrente':t,a,extra)
  for(const b of alvos){
   const v=perfil(b),dist=q.dist?.[b.id]
   let sucesso=true
@@ -208,7 +303,7 @@ async function resolver(c,s,p,q,roll,log,dados,registrar){
    exigir(Number.isSafeInteger(dist)&&dist>=0&&q.confirmado===true,'Informe a distância até o alvo.')
    if(dist>limite){log.push('<b>'+esc(b.name)+'</b> está a '+dist+' hex. O alcance é '+limite+'. Não alcançou.');continue}
   }
-  if(!rep&&t==='corrente'){
+  if(!rep&&(t==='corrente'||t==='diamante')){
    const x=await teste_(p,'Correntes • Raciocínio + Focus',a.wits+a.focus),y=await teste_(b,'Desviar • Destreza + Esportes',v.dexterity+v.athletics)
    sucesso=disputa(x,y).vence
   }
@@ -234,42 +329,67 @@ async function resolver(c,s,p,q,roll,log,dados,registrar){
    }
   }
   if(sucesso&&!rep){
+   if(t==='sombra')s.elos=s.elos.filter(x=>!(x.tipo==='lamina'&&x.dono===p.id&&x.alvo===b.id))
    const ocupa=t!=='sombra'||game.settings?.get?.(ns,'kageManeOcupa')===true
-   criar(s,{id:r+'.'+p.id+'.'+b.id,tipo:t,dono:p.id,alvo:b.id,item:m.id,livre:!ocupa,carta:ocupa?{...structuredClone(p.selectedManeuver),chiCost:0,willpowerCost:0,sustenta:true}:null},r,a.focus)
+   criar(s,{id:r+'.'+p.id+'.'+b.id,tipo:t,dono:p.id,alvo:b.id,item:m.id,livre:!ocupa,carta:ocupa?cartaSustentada(s,p,r):null},r,a.focus)
   }else if(!sucesso&&v.health>0&&t!=='insetos')log.push('<b>'+esc(b.name)+'</b> escapou.')
  }
+ if(t==='diamante')await pagarChakra(p,ids.length-1,registrar)
  s.usos.push(p.id)
 }
+const temChakra=(p,n)=>exigir(p.actor.system.resources.chi.value>=n,p.name+' não tem Chakra para isso.')
 async function pagarChakra(p,n,registrar){
  if(!n)return
+ temChakra(p,n)
  const v=p.actor.system.resources.chi.value
- exigir(v>=n,p.name+' não tem Chakra para isso.')
  await p.actor.update({'system.resources.chi.value':v-n})
  registrar(()=>p.actor.update({'system.resources.chi.value':v}))
 }
+const sobra=p=>' Resta'+(p.actor.system.resources.chi.value===1?' ':'m ')+p.actor.system.resources.chi.value+' de Chakra.'
 export async function executar(c,q,u,roll=rolar){
  exigir(c&&q.c===c.id&&q.r===c.round&&u?.active,'Este botão é de um turno que já passou.')
  const s=structuredClone(estado(c)),log=[],dados=[],r=c.round
  const p=sujeito(c,q.p),e=s.elos.find(x=>x.id===q.id&&x.dono===q.p)
  const fugir=['fugir','escape'].includes(q.op)
  exigir(p&&controla(u,fugir&&e?sujeito(c,e.alvo):p),'Sem permissão para esta ação.')
+ const liberados=s.elos.filter(x=>x.id===e?.id||e?.tipo==='diamante'&&x.tipo===e.tipo&&x.dono===e.dono).map(x=>x.alvo)
+ const rola=async(quem,rotulo,n,d)=>{const x=await roll(n,d,{p:quem,rotulo});dados.push({p:quem,rotulo,t:x});return x}
  const existentes=new Set(s.elos.map(x=>x.id)),desfazer=[],registrar=fn=>desfazer.unshift(fn)
- if(['usar','passar'].includes(q.op)){
+ try{
+ if(q.op==='cancelarCura'){
+  exigir(c.phase==='selection'&&!p.selectedManeuver,'Decida antes de selecionar sua carta.')
+  s.tratamentos=(s.tratamentos??[]).filter(x=>x.dono!==p.id)
+  log.push('Tratamento encerrado.')
+ }else if(q.op==='concentrar'){
+  const tr=s.tratamentos?.find(x=>x.dono===p.id&&x.alvo===q.alvo&&x.turno===q.inicio)
+  exigir(tr&&vivo(p),'Tratamento encerrado.')
+  const z=await rola(p,'Manter a concentração • Vontade',p.actor.system.resources.willpower.max,8)
+  if(!z.sucessos)s.tratamentos=s.tratamentos.filter(x=>x!==tr)
+  log.push(z.sucessos?'Concentração mantida.':'O progresso foi perdido. Invoque a técnica de novo.')
+ }else if(q.op==='suprimir'){
+  exigir(e?.tipo==='diamante'&&e.mantido===r&&e.suprimiu!==r&&c.phase==='execution'&&p.maneuverRevealed&&c.currentActingCombatantId===p.id,'Supressão indisponível.')
+  const b=sujeito(c,e.alvo),a=perfil(p),v=perfil(b)
+  exigir(v.jinchuuriki>0,'Confira o antecedente Jinchuuriki do alvo.')
+  const x=await rola(p,'Suprimir • Raciocínio + Focus',a.wits+a.focus),y=await rola(b,'Resistir • Vontade + Jinchuuriki',b.actor.system.resources.willpower.max+v.jinchuuriki)
+  e.suprimiu=r
+  log.push(disputa(x,y).vence?'Encerre a transformação e aplique as consequências da forma.':'A transformação continua.')
+ }else if(['usar','passar'].includes(q.op)){
   await resolver(c,s,p,q,roll,log,dados,registrar)
  }else{
   exigir(e,'Este alvo já está livre.')
   const b=sujeito(c,e.alvo)
   if(q.op==='soltar'){
-   retirar(s,e);log.push('<b>'+esc(p.name)+'</b> soltou <b>'+esc(b?.name??'o alvo')+'</b>.')
+   if(e.tipo==='diamante')s.elos=s.elos.filter(x=>x.tipo!==e.tipo||x.dono!==e.dono);else retirar(s,e);log.push('<b>'+esc(p.name)+'</b> soltou <b>'+esc(b?.name??'o alvo')+'</b>.')
   }else if(fugir){
    exigir(s.fim===r&&vivo(p)&&vivo(b),'A tentativa de escapar é no fim do turno.')
    exigir(e.fugiuEm!==r,'A tentativa deste turno já foi feita.')
    const mais=q.op==='escape'
-   exigir(!mais||possui(b,escapeId),'Este ninja não conhece o Nawanuke.')
-   if(mais)await pagarChakra(b,1,registrar)
+   exigir(!mais||e.tipo!=='lamina'&&possui(b,escapeId),'Este ninja não conhece o Nawanuke.')
+   if(mais)temChakra(b,1)
    const [x,y]=fuga(e.tipo,perfil(p),perfil(b),mais)
-   const a=await roll(x);dados.push({p:b,rotulo:'Escapar • '+(e.tipo==='insetos'?'Destreza':'Força')+(mais?' + Nawanuke':''),t:a})
-   const d=await roll(y);dados.push({p,rotulo:'Segurar • '+(e.tipo==='sombra'?'Inteligência':'Focus'),t:d})
+   const a=await rola(b,'Escapar • '+(e.tipo==='insetos'?'Destreza':'Força')+(mais?' + Nawanuke':''),x)
+   const d=await rola(p,'Segurar • '+(agarra(e.tipo)?'Força':['lamina','sombra'].includes(e.tipo)?'Inteligência':'Focus'),y)
+   if(mais)await pagarChakra(b,1,registrar)
    e.fugiuEm=r
    if(disputa(a,d).vence){retirar(s,e);log.push('<b>'+esc(b.name)+'</b> escapou!')}
    else if(r>=e.ate){retirar(s,e);log.push('<b>'+esc(b.name)+'</b> não escapou, mas '+nomes[e.tipo]+' chegou ao limite de turnos e terminou.')}
@@ -279,35 +399,95 @@ export async function executar(c,q,u,roll=rolar){
    exigir(vivo(p)&&vivo(b),'Um dos ninjas está fora de combate.')
    exigir(livre(e)||!impedido(p),p.name+' está sem ação e não pode continuar prendendo.')
    await pagarChakra(p,sustento[e.tipo],registrar)
-   e.mantido=r;log.push('<b>'+esc(p.name)+'</b> continua prendendo <b>'+esc(b.name)+'</b>.'+(sustento[e.tipo]?' Gastou '+sustento[e.tipo]+' Chakra.':''))
+   if(e.tipo==='diamante')for(const x of s.elos)if(x.dono===p.id&&x.tipo===e.tipo)x.mantido=r
+   e.mantido=r;log.push('<b>'+esc(p.name)+'</b> continua prendendo <b>'+esc(b.name)+'</b>.'+(sustento[e.tipo]?' Gastou '+sustento[e.tipo]+' Chakra.'+sobra(p):''))
   }
  }
- try{exigir(c.round===r,'O turno mudou.');await gravar(c,s)}
+ exigir(c.round===r,'O turno mudou.');await gravar(c,s)}
  catch(err){for(const fn of desfazer)await fn();throw err}
+ for(const k of s.quedas??[])if(k.perde&&k.turno===r){const b=sujeito(c,k.id);if(b&&b.actionStatus!=='skipped')await b.setFlag(ns,'actionStatus','skipped')}
  for(const x of s.elos)if(!existentes.has(x.id)){
   const alvo=sujeito(c,x.alvo)
   if(['pending','interrupted'].includes(alvo.actionStatus))await alvo.setFlag(ns,'actionStatus','skipped')
  }
  await mostrarDados(dados)
+ if(q.op==='usar'){
+  for(const tr of s.tratamentos??[])if(tr.dono===p.id&&tr.turno===r)await chat(c,'<p>Se <b>'+nome(c,p.id)+'</b> sofrer dano neste turno, teste a concentração.</p>'+botao('concentrar','Sofri dano: testar Força de Vontade'),{p:p.id,alvo:tr.alvo,inicio:r})
+ }
  if(log.length)await chat(c,log.map(x=>'<p>'+x+'</p>').join(''))
  if(q.op==='manter'){
-  await semAcao(c,sujeito(c,e.alvo))
+  for(const x of estado(c).elos)if(x.id===e.id||e.tipo==='diamante'&&x.tipo===e.tipo&&x.dono===e.dono)await semAcao(c,sujeito(c,x.alvo))
   if(!livre(e))await p.selectManeuver(e.carta)
   await derrubar(c,structuredClone(estado(c)))
  }
  if(q.op==='soltar'&&c.phase==='selection'){
-  await devolver(c,sujeito(c,e.alvo))
-  if(p.selectedManeuver?.sustenta)await p.clearManeuverSelection()
+  if(e.tipo!=='lamina')for(const id of liberados)await devolver(c,sujeito(c,id))
+  if(!livre(e)&&p.selectedManeuver?.sustenta)await p.clearManeuverSelection()
  }
  for(const x of s.elos)if(!existentes.has(x.id))await painelPreso(c,x)
 }
 export async function abandonar(p){
  const c=p.parent,s=structuredClone(estado(c)),e=obrigatoria(s,p.id,c?.round)
- if(e&&!s.usos.includes(p.id)){retirar(s,e);await gravar(c,s)}
+ if(e&&!s.usos.includes(p.id)){s.elos=s.elos.filter(x=>x.dono!==p.id||x.tipo!==e.tipo);await gravar(c,s)}
+}
+// Rolagem por botão. Cada dado pedido vira um botão no chat, para o dono do ninja.
+// Nada é gravado enquanto falta um dado: quando ele chega, a ação é refeita com os dados já rolados.
+class Pedido extends Error{constructor(p,rotulo,n,d){super('Aguardando dados');Object.assign(this,{p,rotulo,n,d})}}
+const modoRolagem=()=>{const m=game.settings?.get?.(ns,'rolagens');return ['clicar','jogadores'].includes(m)?m:'auto'}
+const rolaSozinho=p=>modoRolagem()==='auto'||modoRolagem()==='jogadores'&&!Array.from(game.users).some(u=>u.active&&!u.isGM&&p.actor?.testUserPermission?.(u,'OWNER'))
+const chaveDe=q=>(['fugir','escape'].includes(q.op)?'fuga':['usar','passar'].includes(q.op)?'carta':q.op)+'|'+(['usar','passar'].includes(q.op)?q.p:q.id??q.p)
+const pedidoAberto=(c,chave)=>Array.from(game.messages??[]).map(m=>m.flags?.[ns]?.rolar52&&m).find(m=>{const x=m&&m.flags[ns].rolar52;return x&&!x.feito&&x.c===c.id&&x.r===c.round&&x.chave===chave})
+export async function processar(c,q,u,feitos=[]){
+ if(!feitos.length){
+  const aberto=c&&pedidoAberto(c,chaveDe(q))
+  exigir(!aberto,'Falta rolar os dados desta ação. Use o botão de rolar no chat.')
+  if(modoRolagem()==='auto')return executar(c,q,u)
+ }
+ let i=0
+ const roll=async(n,d=6,quem)=>{
+  if(!n)return teste([],d)
+  const f=feitos[i++]
+  if(f){exigir(f.length===n,'A situação mudou antes da rolagem. Clique de novo na ação.');return {...teste(f,d),mostrado:true}}
+  if(!rolaSozinho(quem.p))throw new Pedido(quem.p,quem.rotulo,n,d)
+  const t=await rolar(n,d)
+  await mostrarDados([{...quem,t}]);feitos.push(t.dados)
+  return {...t,mostrado:true}
+ }
+ try{return await executar(c,q,u,roll)}
+ catch(err){
+  if(!(err instanceof Pedido))throw err
+  await ChatMessage.create({
+   speaker:ChatMessage.getSpeaker({actor:err.p.actor,token:err.p.token}),
+   content:'<section class="nrpg-vinculo"><p><b>'+esc(err.p.name)+'</b>, role os dados.</p><p>'+esc(err.rotulo)+' • dificuldade '+err.d+'</p><button type="button" data-rolar52>Rolar '+err.n+(err.n===1?' dado':' dados')+'</button></section>',
+   flags:{[ns]:{rolar52:{c:c.id,r:c.round,p:err.p.id,n:err.n,d:err.d,rotulo:err.rotulo,chave:chaveDe(q),q,feitos,feito:false}}}})
+ }
+}
+// No computador de quem clicou: rola com os próprios dados e avisa o Narrador
+export async function rolarPedido(msg){
+ const x=msg.flags?.[ns]?.rolar52,c=x&&game.combats.get(x.c),p=c&&sujeito(c,x.p)
+ exigir(p&&c.round===x.r&&!x.feito,'Esta rolagem já passou.')
+ exigir(controla(game.user,p),'Só quem controla este ninja pode rolar.')
+ exigir(lider(),'É preciso um Narrador conectado.')
+ await postarDados(p,x.rotulo,await rolar(x.n,x.d),{resposta52:msg.id})
+}
+// No Narrador: confere a resposta e continua a ação
+export async function receberRolagem(msg,uid){
+ const pedido=game.messages.get(msg.flags[ns].resposta52),x=pedido?.flags?.[ns]?.rolar52
+ const c=x&&game.combats.get(x.c),u=game.users.get(uid)
+ if(!c||x.feito||!controla(u,sujeito(c,x.p)))return
+ const dados=msg.rolls?.[0]?.dice?.[0]?.results?.map(r=>r.result)
+ exigir(dados?.length===x.n&&dados.every(k=>Number.isInteger(k)&&k>=1&&k<=10),'Rolagem inválida.')
+ await esperar3D(msg.id)
+ return fila(c,async()=>{
+  const agora=pedido.flags[ns].rolar52
+  if(agora.feito)return
+  await pedido.update({['flags.'+ns+'.rolar52.feito']:true})
+  await processar(c,agora.q,game.user,[...agora.feitos,dados])
+ })
 }
 async function enviar(c,q){
  const gm=lider();exigir(gm,'É preciso um Narrador conectado.')
- if(game.user.id===gm.id)await fila(c,()=>executar(c,q,game.user))
+ if(game.user.id===gm.id)await fila(c,()=>processar(c,q,game.user))
  else await ChatMessage.create({whisper:[gm.id],content:'Pedido enviado ao Narrador.',flags:{[ns]:{pedido51:q}}})
 }
 // Ao abrir a escolha de cartas: primeiro decide sobre quem está preso. Devolve true se ainda pode escolher uma carta.
@@ -325,19 +505,36 @@ export async function decidir(p){
 async function escolher(c,p){
  const t=tipoCarta(p),rep=obrigatoria(estado(c),p.id,c.round),campos=[]
  const extra={k:'extra',rotulo:'Absorção extra do alvo',ajuda:'O sistema já conta Vigor, efeitos e a carta de Bloqueio. Some aqui só armadura ou defesa que não esteja na ficha.',numero:0,min:0}
+ const f=perfis[idItem(obter(p))]
+ if(t==='lamina'){
+  const alvo=mira(p)
+  exigir(alvo,'Confira a mira da lâmina.')
+  // O mapa já diz se o alvo saiu do lugar. A opção sugerida vem primeiro.
+  const b=sujeito(c,alvo.alvo),saiu=!!alvo.pos&&!!b?.token&&(b.token.x!==alvo.pos.x||b.token.y!==alvo.pos.y),noAr=!!postura(b).ar
+  const op=[['livre','Caminho livre: crava na sombra'],['interceptada','Algo cortou o caminho'],['cancelada','A sombra saiu do lugar: cancelar']]
+  if(saiu||noAr)op.unshift(op.pop())
+  return tela.perguntar('Lançar a lâmina',[{k:'trajeto',rotulo:'O que acontece?',opcoes:op},{k:'distancia',rotulo:'Distância até a sombra (hex)',numero:(saiu?null:distancia(p,b))??alvo.dist,min:0}],{movel:true,texto:'Alvo: '+b?.name+'. '+(noAr?'Ele está no ar: a carta é cancelada. ':saiu?'Ele saiu do lugar onde você mirou. Confirme com o Narrador se a sombra ainda está lá. ':'')+'Lançar custa 2 Chakra; cancelar não custa nada.',confirmar:'Confirmar'})
+ }
+ if(t==='kai')return {}
+ if(t==='salto'){
+  const v=await tela.perguntar('Salto',[{k:'modo',rotulo:'O que vai fazer?',opcoes:[['mover','Saltar no mapa'],['evitar','Evitar o projétil que interrompi']]}],{movel:true})
+  return v?{projetil:v.modo==='evitar'}:null
+ }
+ if(rep&&agarra(t))return {}
  if(rep){const v=await tela.perguntar(nomes[t],[extra],{movel:true});return v?{extra:v.extra}:null}
- const op=Array.from(c.combatants).filter(b=>vivo(b)&&b.id!==p.id&&(!b.hidden||game.user.isGM))
+ const tr=tratamento(p,obter(p))
+ const op=Array.from(c.combatants).filter(b=>(!tr||b.id===tr.alvo)&&vivo(b)&&(b.id!==p.id||t==='cura')&&(!b.hidden||game.user.isGM))
  exigir(op.length,'Nenhum alvo disponível.')
- const a=perfil(p),max=t==='sombra'?a.intelligence:1,alc=alcance(t,a)
+ const a=perfil(p),max=t==='sombra'?a.intelligence:t==='diamante'?a.focus:1,alc=f?alcance52(f,a):alcance(t,a)
  for(const b of op){
   const d=distancia(p,b)
   campos.push({k:b.id,rotulo:b.name,marca:true,valor:!!b.token?.object&&!!game.user.targets?.has(b.token.object),lado:{k:'d_'+b.id,rotulo:'hex',numero:d??0,min:0}})
  }
- if(t==='sombra')campos.push({k:'estender',marca:true,rotulo:'Esticar a sombra por um objeto',ajuda:'Use a sombra de uma árvore, muro ou pessoa que a sua já toca. Rola Raciocínio + Prontidão, dificuldade 7. Cada sucesso soma 1 hexágono.'})
- if(t==='insetos')campos.push(extra)
- const texto='Alcance: '+alc+' hexágonos. '+(max>1?'Escolha até '+max+' alvos.':'Escolha 1 alvo.')+' A distância vem do mapa; corrija se precisar. '+(t==='sombra'?'A sua sombra precisa tocar a sombra do alvo.':'É preciso ver o alvo, sem obstáculo no caminho.')
+ if(ehSombra(t))campos.push({k:'estender',marca:true,rotulo:'Esticar a sombra por um objeto',ajuda:'Use a sombra de uma árvore, muro ou pessoa que a sua já toca. Rola Raciocínio + Prontidão, dificuldade 7. Cada sucesso soma 1 hexágono.'})
+ if(t==='insetos'||f?.base&&!f.ignora)campos.push(extra)
+ const texto=t==='diamante'?'Escolha até '+max+' alvos a até '+alc+' hex. Cada alvo extra custa 1 Chakra. Exclua Bijuu livres.':f&&!f.sombra?(alc===0?'Entre no hexágono do alvo.':'Escolha um alvo a até '+alc+' hex.'):'Alcance: '+alc+' hexágonos. '+(max>1?'Escolha até '+max+' alvos.':'Escolha 1 alvo.')+' A distância vem do mapa; corrija se precisar. '+(ehSombra(t)?'A sua sombra precisa tocar a sombra do alvo.':'É preciso ver o alvo, sem obstáculo no caminho.')
  for(;;){
-  const v=await tela.perguntar(nomes[t],campos,{movel:true,texto,confirmar:usar[t]})
+  const v=await tela.perguntar(f?.nome??nomes[t],campos,{movel:true,texto,confirmar:usar[t]??rotulo(t)})
   if(!v)return null
   const ids=op.filter(b=>v[b.id]).map(b=>b.id),longe=op.find(b=>v[b.id]&&v['d_'+b.id]>alc)
   if(!ids.length||ids.length>max)avisar(max>1?'Escolha de 1 a '+max+' alvos.':'Escolha 1 alvo.')
@@ -348,17 +545,31 @@ async function escolher(c,p){
 }
 export function instalarVinculos(){
  Hooks.on('createChatMessage',(msg,opt,uid)=>{
+  if(msg.flags?.[ns]?.resposta52&&lider()?.id===game.user.id){
+   receberRolagem(msg,uid).catch(err=>ChatMessage.create({whisper:[uid,game.user.id],content:esc(err.message)}))
+   return
+  }
   const q=msg.flags?.[ns]?.pedido51
   if(!q||lider()?.id!==game.user.id)return
   const c=game.combats.get(q.c),u=game.users.get(uid)
   if(!c||!u)return
-  fila(c,()=>executar(c,q,u)).catch(err=>ChatMessage.create({whisper:[uid,game.user.id],content:esc(err.message)}))
+  fila(c,()=>processar(c,q,u)).catch(err=>ChatMessage.create({whisper:[uid,game.user.id],content:esc(err.message)}))
  })
  // Combate apagado: ninguém fica com o ícone de preso
  Hooks.on('deleteCombat',c=>{
   if(lider()?.id===game.user.id)marcar(c,estado(c),inicial())
  })
  Hooks.on('renderChatMessageHTML',(msg,html)=>{
+  const pr=msg.flags?.[ns]?.rolar52,br=pr&&html.querySelector('[data-rolar52]')
+  if(br){
+   const cb=game.combats.get(pr.c),dono=cb&&controla(game.user,sujeito(cb,pr.p))
+   if(pr.feito){br.disabled=true;br.textContent='Já rolado'}
+   else if(!dono||cb.round!==pr.r)br.style.setProperty('display','none','important')
+   else br.onclick=async ev=>{
+    ev.preventDefault();br.disabled=true
+    try{await rolarPedido(msg)}catch(err){avisar(err.message);br.disabled=false}
+   }
+  }
   const base=msg.flags?.[ns]?.painel51
   if(!base)return
   const c=game.combats.get(base.c)
@@ -370,9 +581,137 @@ export function instalarVinculos(){
     ev.preventDefault();btn.disabled=true
     try{
      const v=op==='usar'?await escolher(c,sujeito(c,id)):{}
-     if(v)await enviar(c,{...base,op,...v})
+     if(v)await enviar(c,{...base,op,...v,id:btn.dataset.elo??base.id})
     }catch(err){avisar(err.message)}finally{btn.disabled=false}
    }
   }
  })
+}
+
+const rotulo=t=>({lamina:'Conferir a mira',cura:'Absorver veneno',salto:"Resolver salto",kai:"Perceber a ilusão",diamante:"Lançar correntes",rastreio:"Marcar alvo",mao:"Prender com a mão",agarre:"Agarrar",nui:"Rolar três golpes"}[t]??"Resolver ataque")
+async function ataque52(ctx){
+ const {c,s,p,q,m,a,alvos,rep,teste_,log,registrar}=ctx
+ const r=c.round,f=perfis[idItem(m)],t=f.tipo,b=alvos[0],v=perfil(b)
+ const dist=q.dist?.[b.id],def=postura(b,f.soAr)
+ if(!rep){
+  exigir(Number.isSafeInteger(dist)&&dist>=0&&q.confirmado===true,'Confirme a distância.')
+  const motivo=contato(f,def)
+  if(motivo){log.push(motivo);return}
+  let mais=0
+  if(f.sombra&&q.estender===true)mais=(await teste_(p,'Esticar a sombra',a.wits+a.alertness,7)).sucessos
+  if(dist>alcance52(f,a,mais)){log.push('O alvo ficou fora de alcance.');return}
+ }
+ if(t==='cura'){
+  const anterior=tratamento(p,m)
+  if(anterior)exigir(anterior.alvo===b.id,'Termine o tratamento anterior para trocar de alvo.')
+  else exigir(!p.selectedManeuver.sustenta,'A concentração foi perdida. Selecione de novo a técnica.')
+  const imune=Array.from(b.actor.items).some(i=>i.type==='clan'&&i.system.sourceId==='aburame_cla')||b===p
+  const z=await teste_(p,'Absorver veneno • Focus + Empatia Animal',a.focus+a.animal_empathy)
+  const total=(anterior?.total??0)+z.sucessos
+  s.tratamentos=(s.tratamentos??[]).filter(x=>x.dono!==p.id)
+  if(total<10)s.tratamentos.push({dono:p.id,alvo:b.id,total,turno:r})
+  if(!anterior&&!imune){
+   const k='system.resources.health.value'
+   await b.actor.update({[k]:v.health-1})
+   registrar(()=>b.actor.update({[k]:v.health}))
+   log.push('Entrada dos insetos • −1 Saúde.')
+   if(v.health===1){s.elos=s.elos.filter(x=>x.dono!==b.id&&x.alvo!==b.id);s.tratamentos=s.tratamentos.filter(x=>x.alvo!==b.id)}
+  }
+  log.push(total>=10?'Dez sucessos. Encerre o veneno tratado.':total+' de 10 sucessos. '+nome(c,b.id)+' soma '+a.focus+' ao Vigor contra o veneno. Para continuar, use a mesma carta no próximo turno, sem custo.')
+  return
+ }
+ if(t==='rastreio'){
+  s.marcas=[...(s.marcas??[]).filter(x=>x.dono!==p.id||x.alvo!==b.id),{dono:p.id,alvo:b.id}]
+  log.push(nome(c,b.id)+' recebeu a Kikkai. O Narrador indica a direção do alvo.');return
+ }
+ const o=m.system.origemDano??f.base,mais=q.extra??0
+ exigir(Number.isInteger(mais)&&mais>=0&&mais<=100,'Absorção adicional inválida.')
+ exigir(o?.tipo==='soma'&&Number.isFinite(a[o.atributo]+a[o.tecnica]+o.mod),'Revise a origem de dano desta carta.')
+ const bruto=getEffectiveManeuverStat(p.actor,m,'damage',a[o.atributo]+a[o.tecnica]+o.mod).value
+ const abs=absorcao(b,f.ignora)+mais
+ const golpes=[]
+ for(let i=0;i<(f.golpes??1);i++){
+  const z=await teste_(p,f.nome+(f.golpes?' • golpe '+(i+1):'')+' • '+bruto+' − '+abs,Math.max(1,bruto-abs))
+  golpes.push(z.sucessos)
+ }
+ // Breakfall (p. 53): rola sozinho em projeções e tira 1 de dano por sucesso
+ if(['projecao','projetarAr'].includes(t)&&golpes[0]&&possui(b,'breakfall')){
+  const z=await teste_(b,'Amortecer a queda (Breakfall) • Destreza + Esportes',v.dexterity+v.athletics)
+  golpes[0]=Math.max(0,golpes[0]-z.sucessos)
+  if(z.sucessos)log.push(nome(c,b.id)+' amortece a queda: −'+z.sucessos+' de dano.')
+ }
+ const d=impactos(golpes,v.health,v.stamina)
+ log.push(nome(c,b.id)+' perde '+d.total+' de Saúde.')
+ if(!d.total)return
+ if(d.ko){
+  s.elos=s.elos.filter(x=>x.dono!==b.id&&x.alvo!==b.id)
+  log.push(nome(c,b.id)+' ficou sem Saúde. Quem ele prendia fica livre.')
+ }else{
+  if(d.atordoa&&!s.atordoados.some(x=>x.id===b.id&&x.turno>=r)){
+   s.atordoados.push({id:b.id,turno:r+1});s.elos=s.elos.filter(x=>x.dono!==b.id)
+   log.push(nome(c,b.id)+' fica atordoado no próximo turno.')
+  }
+  const bloqueou=b.maneuverRevealed&&idItem(obter(b))==='block'
+  const modo=queda(f,def,d.total,bloqueou,b.actionStatus==='completed'||s.usos.includes(b.id))
+  if(modo){
+   const perde=modo==='acao'
+   s.quedas=[...(s.quedas??[]).filter(x=>x.id!==b.id),{id:b.id,turno:r,perde}]
+   log.push(perde?'Derrubado antes de agir. Perde a ação deste turno.':'Derrubado. A próxima carta dele perde '+penaQueda(b)+' de Velocidade.'+(penaQueda(b)===1?' (Kippup)':''))
+   if(t==='projecao'||f.soAr)log.push('Ajuste as posições no mapa conforme a carta.')
+  }
+  if(f.sustenta&&!rep)criar(s,{id:r+'.'+p.id+'.'+b.id,tipo:t,dono:p.id,alvo:b.id,item:m.id,livre:false,carta:cartaSustentada(s,p,r)},r,a.grab)
+ }
+ if(t==='dragao'&&!def.ar&&!d.ko)log.push('Empurre '+nome(c,b.id)+' 1 hexágono para trás.')
+ const chave='system.resources.health.value',atual=v.health-d.total
+ exigir(b.actor.system.resources.health.value===v.health,'A Saúde mudou. Confira o alvo.')
+ await b.actor.update({[chave]:atual})
+ registrar(async()=>{
+  exigir(b.actor.system.resources.health.value===atual,'A Saúde mudou. Confira a ficha.')
+  await b.actor.update({[chave]:v.health})
+ })
+}
+function postura(p,logoApos=false){
+ // Só conta a postura em execução, inclusive durante uma interrupção.
+ // Air Throw também vale logo após a manobra aérea do alvo (p. 47).
+ if(!p?.maneuverRevealed||!['acting','revealed','interrupted',...(logoApos?['completed']:[])].includes(p.actionStatus))return {}
+ return perfis[idItem(obter(p))]??{}
+}
+
+export function ajustarQueda(p,d){
+ if(!quedaDe(estado(p.parent),p,p.parent?.round)||!Number.isFinite(d.speed))return d
+ const n=penaQueda(p)
+ return {...d,speed:d.speed-n,speedTiebreaker:(d.speedTiebreaker??d.speed)-n}
+}
+const avisos52={
+ shadow_possession_shuriken_kagemane_shuriken_no_jutsu:'Os 2 Chakra só são gastos se a lâmina for lançada.',
+ basic_sealing_technique_fuinjutsu_kihon:'Escolha o que guardar no selo: um objeto de até 30 kg ou 1 Chakra. Para liberar, use Kai. Você pode ter até Focus selos ativos.',
+ bug_clone_technique_mushi_bunshin_no_jutsu:'Funciona como o Kawarimi. Se o ataque não foi projétil, você pode gastar +1 Chakra (botão + abaixo) para deixar uma Kikkai fêmea no oponente.',
+ rinkaichuu_inseto_parasita_venenoso_aburame:'Ative no começo do turno, sem gastar a ação. Pague 2 Chakra uma vez. Conte Focus turnos e siga as regras de contato da técnica.',
+ adamantine_prison_wall_adamantine_nyoi_mugen_sajin_daitouryou:'Escolha entre captura e barreira. Na captura, conte os alvos extras. Resolva a forma com o Narrador.',
+ throw_nageru:'Escolha a posição de queda em até Força hexágonos. Resolva colisões separadamente.',
+}
+
+export function tratamento(p,item){
+ if(!p?.parent||tipoItem(item)!=='cura')return null
+ return estado(p.parent).tratamentos?.find(x=>x.dono===p.id&&x.turno===p.parent.round-1)
+}
+
+const mira=p=>p.getFlag(ns,'miraLamina52')
+export async function declararLamina(p){
+ const c=p.parent,a=perfil(p)
+ const alvos=Array.from(c.combatants).filter(b=>vivo(b)&&b.actor!==p.actor&&(!b.hidden||game.user.isGM)&&!estado(c).elos.some(e=>e.tipo==='lamina'&&e.alvo===b.id))
+ if(!alvos.length)return avisar('Nenhum alvo livre para a lâmina.')
+ const max=a.strength+a.arremesso,medida=b=>distancia(p,b),semMapa=alvos.some(b=>medida(b)===null)
+ const v=await tela.perguntar('Mirar uma sombra',[
+  {k:'alvo',rotulo:'Alvo',opcoes:alvos.map(b=>[b.id,b.name+(medida(b)===null?'':' • '+medida(b)+' hex')])},
+  ...(semMapa?[{k:'dist',rotulo:'Distância até a sombra (hex)',numero:0,min:0}]:[]),
+  {k:'ok',rotulo:'A lâmina de Thorium está na minha mão e vejo a sombra do alvo',marca:true}
+ ],{movel:true,texto:'Você mira a sombra do alvo no lugar em que ela está agora. Alcance: '+max+' hexágonos.',confirmar:'Mirar'})
+ if(!v)return false
+ if(!v.ok)return avisar('Para usar esta carta, a lâmina precisa estar na mão e a sombra, à vista.')
+ const b=sujeito(c,v.alvo),dist=medida(b)??v.dist
+ if(!Number.isSafeInteger(dist)||dist<0)return avisar('Informe a distância até a sombra.')
+ if(dist>max)return avisar(b.name+' está a '+dist+' hexágonos. Seu alcance é '+max+'.')
+ await p.setFlag(ns,'miraLamina52',{r:c.round,item:p.selectedManeuver.itemId,alvo:v.alvo,pos:b.token?{x:b.token.x,y:b.token.y}:null,dist})
+ return true
 }
