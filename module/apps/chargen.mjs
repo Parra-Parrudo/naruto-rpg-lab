@@ -1,3 +1,4 @@
+import {montarLoja,prepararCompra,entregarCompra} from './loja.mjs'
 import {regra50,visivel50,compra50} from "../motor/compra50.mjs";
 import {ficha,validarCriador,baixar} from "../motor/nrpg2.mjs";
 import {afinidades,faltam,rotulo,registro,NOMES} from "../motor/afinidade.mjs";
@@ -29,7 +30,7 @@ const ABIL_CATS = ["talents", "skills", "knowledge"];
 const BASICS_BY_TECH = { jab: "punch", strong: "punch", fierce: "punch", short: "kick", forward: "kick",
   roundhouse: "kick", block: "block", jab_slash: "armas_brancas", strong_slash: "armas_brancas",
   fierce_slash: "armas_brancas", arremesso_basico: "arremesso" };
-const LAST_STEP = 6;
+const LAST_STEP = 7;
 const ORDENS = {
   disponiveis: (a, b) => b.ok - a.ok,
   nome: () => 0,
@@ -47,7 +48,7 @@ export class NarutoRpgChargen extends HandlebarsApplicationMixin(ApplicationV2) 
   constructor(options = {}) {
     super(options);
     this.cg = {
-      step: 0,
+      step: 0, carrinho:{},
       profile: { name: "", concept: "", vila: "", time: "", cla: "", nindo: "" },
       styleId: null,
       prio: { attrs: { physical: "primary", social: "secondary", mental: "tertiary" },
@@ -394,8 +395,8 @@ export class NarutoRpgChargen extends HandlebarsApplicationMixin(ApplicationV2) 
     return {
       ready: this.ready,
       state: s, calc: c,
-      steps: [0,1,2,3,4,5,6].map((i) => ({ i, label: (i === 6 ? L("step6") : L(`step${i}`)), active: i === s.step, done: i < s.step })),
-      isStep: Object.fromEntries([0,1,2,3,4,5,6].map((i) => [i, s.step === i])),
+      steps: [0,1,2,3,4,5,6,7].map((i) => ({ i, label: i===7?"Loja":(i === 6 ? L("step6") : L(`step${i}`)), active: i === s.step, done: i < s.step })),
+      isStep: Object.fromEntries([0,1,2,3,4,5,6,7].map((i) => [i, s.step === i])),
       styles: this.styles.map((st) => ({ id: st.system.sourceId, name: st.name, chi: st.system.initialChi, wp: st.system.initialWillpower, selected: st.system.sourceId === s.styleId })),
       clanBase, clanExp, selectedClan,
       styleDesc: style?.system?.description ?? "",
@@ -440,6 +441,7 @@ export class NarutoRpgChargen extends HandlebarsApplicationMixin(ApplicationV2) 
   /* ------------------------- listeners ------------------------- */
   _onRender(context, options) {
     super._onRender?.(context, options);
+    if(this.cg.step===7){const root=this.element.querySelector(".mercado54");if(root)montarLoja(root,this.cg)}
     if(this.cg.step>=4){
       const tab=this.element.querySelector('.nrpg-cg-jutsus');
       if(tab){
@@ -620,6 +622,7 @@ export class NarutoRpgChargen extends HandlebarsApplicationMixin(ApplicationV2) 
 
   _documento(){
     if(this.cg.profile.cla&&!Object.hasOwn(CLAN_BY_NAME,this.cg.profile.cla))throw Error("Clã desconhecido")
+    prepararCompra(this.cg);
     const d=ficha(this.cg,this.nrpgId??=crypto.randomUUID())
     validarCriador(this)
     return d
@@ -628,7 +631,7 @@ export class NarutoRpgChargen extends HandlebarsApplicationMixin(ApplicationV2) 
     try {const d=this._documento();baixar('NRPG2-'+d.id+'.json',d)}
     catch(e){ui.notifications.warn(e.message)}
   }
-  prepararAtor(d){
+  prepararAtor(d,atualizando=false){
     const s=this.cg
     validarCriador(this)
     const style = this._bySource(this.styles, s.styleId);
@@ -664,10 +667,12 @@ export class NarutoRpgChargen extends HandlebarsApplicationMixin(ApplicationV2) 
       i.flags??={};i.flags['naruto-rpg-lab']={...(i.flags['naruto-rpg-lab']??{}),nrpg2Id:d.id}
       if(i.system.value!==undefined)i.flags['naruto-rpg-lab'].nrpg2Base=i.system.value
     }
+    if(!atualizando)items.push(...entregarCompra(d,s));
     return {
         name: s.profile.name, type: "fighter", flags:{"naruto-rpg-lab":{nrpg2a:registro(s.lab2A),nrpg2Max:{health:hp,chi,willpower:wp}}},
         ownership: { [game.user.id]: CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER },
         system: {
+          ryo:d.inicio.ryo,
           importData:{isImported:true,characterId:d.id,sourceVersion:"NRPG2",importedAt:new Date().toISOString()},
           profile: { characterName: s.profile.name, chronicleName: "", schoolName: s.profile.vila,
             fightingTeam: s.profile.time, stable: s.profile.cla, concept: s.profile.concept, signature: s.profile.nindo },

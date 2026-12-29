@@ -41,13 +41,13 @@ function construir(txt,aval,alvo){
  app.cg=estado(d,aval);app._loadWorldData()
  indice(game.items.filter(i=>i.system.sourceId))
  const c=validarCriador(app)
- const data=app.prepararAtor(d)
+ const data=app.prepararAtor(d,!!a)
  for(const [k,nota] of Object.entries(d.inicio.notas)){
   const bg=data.items.find(i=>i.type==='background'&&i.system.sourceId===k)
   exigir(bg,'Antecedente não adquirido: '+k)
   if(!a)bg.system.notes=nota
  }
- for(const [k,q] of Object.entries(d.inicio.inventario)){
+ if(!d.inicio.loja)for(const [k,q] of Object.entries(d.inicio.inventario)){
   const matches=game.items.filter(i=>['weapon','equipment'].includes(i.type)&&i.system.sourceId===k)
   exigir(matches.length===1,'Equipamento ausente ou ambíguo: '+k)
   if(!a){
@@ -222,7 +222,7 @@ export function legivel(r){
  lista('Afinidades',Object.entries(r.afinidades).filter(([,n])=>n).map(([k,n])=>k+' '+n))
  if(r.ator)L.push(...(mudancas(r).length?mudancas(r):['','Nenhum valor vai mudar: a ficha já está igual ao arquivo.']))
  else lista('Itens da ficha',r.incluir.map(nomeDe))
- if(typeof r.inicio==='string')L.push('',r.inicio);else L.push('','Dinheiro inicial: '+r.inicio.ryo+' ryō')
+ if(typeof r.inicio==='string')L.push('',r.inicio);else L.push('',r.inicio.loja?'Loja conferida':'Ficha anterior à loja. Confira manualmente dinheiro e itens.','Dinheiro inicial: '+r.inicio.ryo+' ryō')
  lista('Confirmações do Narrador',Object.entries(r.avais).filter(([k,x])=>x===true).map(([k])=>k))
  lista('Confira o requisito no livro',r.conferirNoLivro.map(k=>nomeDe('specialManeuver/'+k)))
  L.push('','Identidade da ficha: '+r.id)
@@ -257,7 +257,7 @@ function mostrar(r){
   alerta:r.homonimos?(r.ator?'Atenção: existe outro personagem com este nome. Só este será atualizado.'
    :'Já existe personagem com este nome. Isto vai criar OUTRO, que aparecerá na lista como “'+r.nome+'”. O que já existe não muda.'):'',
   secoes:secoesDe(r),
-  texto:[av.length?'Confirmado pelo Narrador: '+av.join('; ')+'.':'',r.conferirNoLivro.length?'Confira no livro os requisitos narrativos destes jutsus: '+r.conferirNoLivro.map(k=>nomeDe('specialManeuver/'+k)).join(', ')+'.':'',r.ator?'Inventário, notas, renome e dinheiro da mesa ficam como estão. Ao confirmar, o navegador baixa um backup da ficha atual.':''].filter(Boolean).join('\n\n'),
+  texto:[!r.ator&&!r.inicio.loja?'Ficha sem validação da loja. Confira dinheiro e itens antes de criar.':'',av.length?'Confirmado pelo Narrador: '+av.join('; ')+'.':'',r.conferirNoLivro.length?'Confira no livro os requisitos narrativos destes jutsus: '+r.conferirNoLivro.map(k=>nomeDe('specialManeuver/'+k)).join(', ')+'.':'',r.ator?'Inventário, notas, renome e dinheiro da mesa ficam como estão. Ao confirmar, o navegador baixa um backup da ficha atual.':''].filter(Boolean).join('\n\n'),
   botoes:[['sim',r.ator?'Atualizar este personagem':r.homonimos?'Criar outro personagem':'Criar personagem',true],[null,'Cancelar']]
  }).then(x=>x==='sim')
 }

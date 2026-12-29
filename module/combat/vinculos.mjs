@@ -1,6 +1,9 @@
+import {resolverVeneno,instalarMesa,ativos,atualizar,impede,pedirResistencia} from './mesa54.mjs'
+import {definicoes} from '../motor/venenos54.mjs'
+import {lamina,requisito} from './requisitos54.mjs'
 import {perfis,agarra,repeteDano,ehSombra,alcance52,contato,queda,impactos} from '../motor/combate52.mjs'
 import {tecnicas,nomes,escapeId,sustento,exigir,teste,disputa,alcance,fuga,banquete,inicial,bloqueio,obrigatoria,indecisos,livre,criar,retirar,cair,proxima} from '../motor/vinculos.mjs'
-import {getEffectiveTraitValue,getEffectiveManeuverStat} from '../helpers/effect-helpers.mjs'
+import {getEffectiveTraitValue,getEffectiveManeuverStat,collectRollModifiers} from '../helpers/effect-helpers.mjs'
 import {tela} from '../motor/janela.mjs'
 import {faltaSaldo} from './custos.mjs'
 const ns='naruto-rpg-lab',flag='vinculos51'
@@ -13,7 +16,7 @@ const obter=(p,it=p?.selectedManeuver?.itemId)=>p?.actor?.items?.get?.(it)
 const idItem=m=>m?.getFlag?.(ns,'origemManual')?null:m?.system?.sourceId
 const tipoItem=m=>Object.hasOwn(tecnicas,idItem(m))?tecnicas[idItem(m)]:null
 export const tipoCarta=p=>tipoItem(obter(p))
-export const impedido=p=>bloqueio(estado(p?.parent),p?.id,p?.parent?.round)
+export const impedido=p=>bloqueio(estado(p?.parent),p?.id,p?.parent?.round)||(p?.actor?impede(p.actor):null)
 // O que este ninja prende e ainda não decidiu; e quem o prende e ainda não decidiu
 export const aDecidir=p=>indecisos(estado(p?.parent),p?.parent?.round).filter(e=>e.dono===p.id)
 const aguarda=p=>indecisos(estado(p?.parent),p?.parent?.round).find(e=>e.alvo===p.id)
@@ -26,6 +29,8 @@ export function pendente(p){
 }
 const avisar=m=>{ui.notifications.warn(m);return false}
 export function podeEscolher(p,d){
+ const ausente=requisito(p.actor,obter(p,d.itemId))
+ if(ausente)return avisar(ausente)
  if(d.sustenta)return true
  const s=estado(p.parent),r=p.parent?.round,preso=impedido(p)
  if(preso)return avisar(p.name+' está sem ação neste turno: '+preso+'.')
@@ -84,27 +89,34 @@ export async function rolar(n,d=6){
  return {...teste(roll.dice[0].results.map(r=>r.result),d),roll}
 }
 // Cada ninja rola no chat com o próprio nome. É daqui que o Dice So Nice tira os dados.
-const cartaoDados=(rotulo,t)=>{
+const cartaoDados=(rotulo,t,ctx)=>{
   const faces=t.dados.map(x=>'<span class="nrpg-d'+(x>=t.dificuldade?' ok':x===1?' um':'')+'">'+x+'</span>').join('')||'<em>sem dados</em>'
-  return '<div class="nrpg-rolagem"><strong>'+esc(rotulo)+'</strong><small>Dificuldade '+t.dificuldade+'</small><div>'+faces+'</div><b>'+(t.critica?'Falha crítica':t.sucessos+(t.sucessos===1?' sucesso':' sucessos'))+'</b></div>'
+  return '<div class="nrpg-rolagem">'+(ctx?'<em class="nrpg-ctx">'+esc(ctx)+'</em>':'')+'<strong>'+esc(rotulo)+'</strong><small>Dificuldade '+t.dificuldade+'</small><div>'+faces+'</div><b>'+(t.critica?'Falha crítica':t.sucessos+(t.sucessos===1?' sucesso':' sucessos'))+'</b></div>'
 }
 const esperar3D=async id=>{
  const espera=globalThis.game?.dice3d?.waitFor3DAnimationByMessageID?.(id)
  if(espera)await Promise.race([espera,new Promise(ok=>setTimeout(ok,6000))]).catch(()=>{})
 }
-const postarDados=(p,rotulo,t,flags)=>ChatMessage.create({
-   speaker:ChatMessage.getSpeaker({actor:p.actor,token:p.token}),content:cartaoDados(rotulo,t),...(flags?{flags:{[ns]:flags}}:{}),
-   ...(t.roll?{rolls:[t.roll],sound:CONFIG.sounds?.dice}:{})})
+// Respeita o modo escolhido no chat: pública, só para o Narrador ou às cegas
+const comModo=(d,modo)=>{modo??=game.settings?.get?.('core','rollMode');if(modo)ChatMessage.applyRollMode?.(d,modo);return d}
+const postarDados=(p,rotulo,t,flags,ctx)=>ChatMessage.create(comModo({
+   speaker:ChatMessage.getSpeaker({actor:p.actor,token:p.token}),content:cartaoDados(rotulo,t,ctx),flags:{[ns]:{...flags,dado54:{c:p.parent?.id,r:p.parent?.round,p:p.id,n:t.dados.length,d:t.dificuldade,rotulo,ctx}}},
+   ...(t.roll?{rolls:[t.roll],sound:CONFIG.sounds?.dice}:{})}))
 async function mostrarDados(lista){
- for(const {p,rotulo,t} of lista){
+ for(const {p,rotulo,t,ctx} of lista){
   if(t.mostrado)continue
-  const msg=await postarDados(p,rotulo,t)
+  const msg=await postarDados(p,rotulo,t,null,ctx)
   await esperar3D(msg?.id)
  }
 }
 const botao=(op,n)=>'<button type="button" data-v51="'+op+'">'+n+'</button>'
 const chat=(c,msg,data={})=>ChatMessage.create({content:'<section class="nrpg-vinculo"><small>Turno '+c.round+'</small>'+msg+'</section>',flags:{[ns]:{painel51:{c:c.id,r:c.round,...data}}}})
-const ato=e=>({id:e.id,p:e.dono})
+const ato=(e,k)=>({id:e.id,p:e.dono,k})
+const curto=n=>String(n??'').split(' (')[0]
+const tecnica=(c,e)=>curto(obter(sujeito(c,e.dono),e.item)?.name??nomes[e.tipo])
+const cena=(c,titulo,de,para)=>titulo+' • '+de+(para?' → '+para:'')
+// Penalidades gerais de efeitos, como a de um veneno, entram nas rolagens das técnicas
+const parada=(p,n,min=0)=>Math.max(min,n+(p.actor?.effects?collectRollModifiers(p.actor,'-').filter(x=>x.isGlobal).reduce((a,x)=>a+x.value,0):0))
 const usar={sombra:'Prender com a sombra',corrente:'Lançar as correntes',insetos:'Atacar com os insetos'}
 export function anexar(p,msg){
  const t=tipoCarta(p)
@@ -131,16 +143,16 @@ const preso={lamina:'está com a sombra fixada por',diamante:'está nas corrente
 async function painelPreso(c,e){
  const b=sujeito(c,e.alvo),d=e.tipo==='insetos'?Math.max(0,perfil(b).athletics-3):0
  if(e.tipo==='diamante'&&perfil(b).jinchuuriki>0)await chat(c,'<p><b>'+nome(c,e.alvo)+'</b> está com uma forma da Bijuu ativa? As correntes podem suprimir.</p>'+botao('suprimir','Disputar supressão'),ato(e))
- await chat(c,'<p><b>'+nome(c,e.alvo)+'</b> '+preso[e.tipo]+' <b>'+nome(c,e.dono)+'</b> e fica sem ação.'+(d?' Só pode se debater: move até '+d+' hex.':'')+(e.tipo==='sombra'?' Ele imita os movimentos do ninja.':'')+'</p>'+botao('soltar','Soltar o alvo'),ato(e))
+ await chat(c,'<p><b>'+nome(c,e.alvo)+'</b> '+preso[e.tipo]+' <b>'+nome(c,e.dono)+'</b> e fica sem ação <small>('+esc(tecnica(c,e))+')</small>.'+(d?' Só pode se debater: move até '+d+' hex.':'')+(e.tipo==='sombra'?' Ele imita os movimentos do ninja.':'')+'</p>'+botao('soltar','Soltar o alvo'),ato(e,'preso'))
 }
 async function painelFuga(c,e){
  const b=sujeito(c,e.alvo)
- await chat(c,'<p><b>'+nome(c,e.alvo)+'</b>, tente escapar!</p><p>'+(e.tipo==='insetos'?'Sua Destreza':'Sua Força')+' contra '+(agarra(e.tipo)?'a Força':['lamina','sombra'].includes(e.tipo)?'a Inteligência':'o Focus')+' de '+nome(c,e.dono)+'. Empate não solta.</p>'+botao('fugir','Tentar escapar')+(e.tipo!=='lamina'&&possui(b,escapeId)?botao('escape','Escapar com Nawanuke: +1 dado, 1 Chakra'):'')+botao('soltar','Soltar o alvo'),ato(e))
+ await chat(c,'<p><b>'+nome(c,e.alvo)+'</b>, tente escapar de <b>'+esc(tecnica(c,e))+'</b>!</p><p>'+(e.tipo==='insetos'?'Sua Destreza':'Sua Força')+' contra '+(agarra(e.tipo)?'a Força':['lamina','sombra'].includes(e.tipo)?'a Inteligência':'o Focus')+' de '+nome(c,e.dono)+'. Empate não solta.</p>'+botao('fugir','Tentar escapar')+(e.tipo!=='lamina'&&possui(b,escapeId)?botao('escape','Escapar com Nawanuke: +1 dado, 1 Chakra'):'')+botao('soltar','Soltar o alvo'),ato(e,'fuga'))
 }
 const continuar=e=>(e.tipo==='diamante'?'Manter todas as correntes':'Continuar prendendo')+(sustento[e.tipo]?' ('+sustento[e.tipo]+' Chakra)':'')
 const dica=e=>e.tipo==='diamante'?'Uma decisão para todas as correntes. Manter custa 1 Chakra pelo conjunto e ocupa a ação.':livre(e)?'Você pode continuar prendendo e ainda escolher uma carta.':'Continuar prendendo é a sua ação do turno. Para usar outra carta, solte o alvo.'
 async function painelDecisao(c,e){
- await chat(c,'<p><b>'+nome(c,e.dono)+'</b>, você ainda prende <b>'+nome(c,e.alvo)+'</b>. O que vai fazer?</p><p>'+dica(e)+'</p>'+botao('manter',continuar(e))+botao('soltar','Soltar o alvo'),ato(e))
+ await chat(c,'<p><b>'+nome(c,e.dono)+'</b>, você ainda prende <b>'+nome(c,e.alvo)+'</b> com '+esc(tecnica(c,e))+'. O que vai fazer?</p><p>'+dica(e)+'</p>'+botao('manter',continuar(e))+botao('soltar','Soltar o alvo'),ato(e,'decisao'))
 }
 const filas=new Map()
 export function fila(c,fn){
@@ -184,10 +196,19 @@ export async function fim(c){
   await gravar(c,s)
   const faltam=s.elos.filter(e=>e.fugiuEm!==c.round)
   if(faltam.length){
-   for(const e of faltam)await painelFuga(c,e)
+   for(const e of faltam)if(!painelAberto(c,'fuga',e.id))await painelFuga(c,e)
    ui.notifications.info('Quem está preso tenta escapar pelo chat. Depois, clique de novo em Próximo Turno.')
    return false
   }
+ }
+ // Veneno: lembra a verificação de fim de turno uma vez. No segundo clique, segue (latência).
+ const tox=Array.from(c.combatants).filter(vivo).flatMap(p=>ativos(p.actor).filter(x=>x.ultima!==c.id+'/'+c.round).map(x=>({p,x})))
+ if(tox.length&&s.toxAviso!==c.round){
+  s.toxAviso=c.round;await salvar(c,s)
+  const para=Array.from(game.users??[]).filter(u=>u.isGM).map(u=>u.id)
+  for(const {p,x} of tox)await ChatMessage.create({whisper:para,content:'<section class="nrpg-vinculo"><small>Turno '+c.round+'</small><p>Fim do turno: <b>'+esc(p.name)+'</b> está com <b>'+esc(definicoes[x.id].nome)+'</b>.</p>'+botao('resistir54','Rolar a resistência')+'</section>',flags:{[ns]:{painel51:{c:c.id,r:c.round,k:'toxico',id:p.id+'|'+x.id,p:p.id,veneno:x.id}}}})
+  ui.notifications.info('Há veneno para verificar no chat. Se ainda não começou a agir, clique de novo em Próximo Turno.')
+  return false
  }
  if(s.tratamentos?.length){
   s.tratamentos=s.tratamentos.filter(x=>x.turno===c.round&&vivo(sujeito(c,x.alvo))&&vivo(sujeito(c,x.dono)))
@@ -221,6 +242,7 @@ async function derrubar(c,s){
 }
 export async function inicio(c){
  const s=structuredClone(estado(c))
+ await arrumar(c)
  await derrubar(c,s)
  for(const tr of s.tratamentos??[])await chat(c,'<p><b>'+nome(c,tr.dono)+'</b>, use de novo a Absorção de Venenos para continuar tratando <b>'+nome(c,tr.alvo)+'</b>, sem custo. Se usar outra carta, o progresso se perde.</p>'+botao('cancelarCura','Encerrar tratamento'),{p:tr.dono})
  for(const p of c.combatants)if(impedido(p))await semAcao(c,p)
@@ -244,7 +266,8 @@ async function resolver(c,s,p,q,roll,log,dados,registrar){
  exigir(vivo(p)&&!impedido(p)&&(regra||a.focus>0),'Este ninja não pode agir.')
  exigir(!rep||rep.item===m.id,'Para continuar prendendo, a carta precisa ser a mesma.')
  if(agarra(t))exigir(a.grab>0,'É preciso ter Apresamento.')
- const teste_=async(quem,rotulo,n,d=6)=>{const x=await roll(n,d,{p:quem,rotulo});dados.push({p:quem,rotulo,t:x});return x}
+ let foco=''
+ const teste_=async(quem,rotulo,n,d=6,min=0)=>{const ctx=cena(c,curto(m.name??regra?.nome),p.name,foco);n=parada(quem,n,min);const x=await roll(n,d,{p:quem,rotulo,ctx});dados.push({p:quem,rotulo,ctx,t:x});return x}
  if(t==='lamina'){
   const alvo=mira(p)
   exigir(alvo&&alvo.r===r&&alvo.item===m.id,'Mira indisponível.')
@@ -255,23 +278,28 @@ async function resolver(c,s,p,q,roll,log,dados,registrar){
   }else{
    exigir(!s.elos.some(x=>x.tipo==='lamina'&&x.alvo===b.id),'O alvo já está fixado.')
    exigir(s.elos.filter(x=>x.tipo==='lamina'&&x.dono===p.id).length<2,'Duas lâminas já usadas.')
+   const arma=lamina(p.actor),falta=requisito(p.actor,m)
+   exigir(arma&&!falta,falta||'A lâmina não está mais disponível.')
+   const quantidade=arma.system.quantity
    await pagarChakra(p,2,registrar)
+   await arma.update({'system.quantity':quantidade-1})
+   registrar(()=>arma.update({'system.quantity':quantidade}))
    if(q.trajeto==='interceptada')log.push('Lâmina interceptada: ninguém fica preso. Gastou 2 Chakra.'+sobra(p)+' Se ela acertou alguém, role Força + Arremesso de dano.')
    else{
     criar(s,{id:r+'.'+p.id+'.'+b.id,tipo:t,dono:p.id,alvo:b.id,item:m.id,livre:true,ponto:alvo.pos},r,a.focus)
-    log.push('Lâmina cravada na sombra. Gastou 2 Chakra.'+sobra(p)+' O vínculo acaba se o ninja se afastar mais de '+(a.strength+a.arremesso)+' hex da lâmina ou se alguém a retirar.')
+    log.push('Lâmina cravada na sombra. Gastou 2 Chakra.'+sobra(p)+' O vínculo acaba se o ninja se afastar mais de '+(a.strength+a.arremesso)+' hex da lâmina ou se alguém a retirar. Quando recuperar a lâmina, some 1 à quantidade na ficha.')
    }
   }
   s.usos.push(p.id);return
  }
  if(t==='kai'||t==='salto'){
   if(t==='kai'){
-   const z=await teste_(p,'Perceber Genjutsu',a.perception+a.focus)
+   const z=await teste_(p,'Perceber Genjutsu • Percepção + Focus',a.perception+a.focus)
    log.push(z.sucessos?'O Genjutsu se rompe. Remova a ilusão afetada.':'Não percebeu a ilusão.')
   }else if(q.projetil){
    const at=sujeito(c,c.interruptionStack.at(-1))
    exigir(vivo(at)&&p.selectedManeuverSpeed>at.selectedManeuverSpeed,'Interrompa um projétil mais lento dirigido a você.')
-   const x=perfil(at),ataque=await teste_(at,'Projétil',x.wits+x.focus),salto=await teste_(p,'Esquiva',a.dexterity+a.athletics)
+   const x=perfil(at),ataque=await teste_(at,'Projétil • Raciocínio + Focus',x.wits+x.focus),salto=await teste_(p,'Esquiva • Destreza + Esportes',a.dexterity+a.athletics)
    log.push(disputa(ataque,salto).vence?'Projétil acertou. Encerre o salto e resolva o dano na carta do atacante.':'Esquivou do projétil. Não aplique dano.')
   }else log.push('Faça o movimento do salto no mapa.')
   s.usos.push(p.id);return
@@ -280,6 +308,7 @@ async function resolver(c,s,p,q,roll,log,dados,registrar){
  exigir(Array.isArray(ids)&&ids.length&&new Set(ids).size===ids.length&&ids.length<=max,'Escolha de 1 a '+max+' alvo(s).')
  const alvos=ids.map(id=>sujeito(c,id))
  exigir(alvos.every(b=>b&&vivo(b)&&(b.id!==p.id&&b.actor!==p.actor||t==='cura'&&b.id===p.id)),'Alvo inválido ou fora de combate.')
+ foco=alvos.map(b=>b.name).join(', ')
  if(!rep){
   exigir(!s.elos.some(e=>e.dono===p.id&&e.tipo===t),'Solte o alvo atual antes de usar de novo.')
   exigir(ids.every(id=>!s.elos.some(e=>e.dono===id&&e.alvo===p.id)),'Os dois ninjas se prenderiam ao mesmo tempo. O Narrador decide.')
@@ -298,6 +327,7 @@ async function resolver(c,s,p,q,roll,log,dados,registrar){
  const limite=alcance(t==='diamante'?'corrente':t,a,extra)
  for(const b of alvos){
   const v=perfil(b),dist=q.dist?.[b.id]
+  foco=b.name
   let sucesso=true
   if(!rep){
    exigir(Number.isSafeInteger(dist)&&dist>=0&&q.confirmado===true,'Informe a distância até o alvo.')
@@ -311,7 +341,7 @@ async function resolver(c,s,p,q,roll,log,dados,registrar){
    const mais=q.extra??0
    exigir(Number.isInteger(mais)&&mais>=0&&mais<=100,'Absorção inválida.')
    const bruto=getEffectiveManeuverStat(p.actor,m,'damage',a.intelligence+a.focus+3).value,abs=absorcao(b)+mais
-   const z=await teste_(p,'Dano dos insetos',Math.max(1,bruto-abs)),d=banquete(z.sucessos,v)
+   const z=await teste_(p,'Dano • '+bruto+' − '+abs+' de Absorção',Math.max(1,bruto-abs),6,1),d=banquete(z.sucessos,v)
    log.push('<b>'+esc(b.name)+'</b> perde '+d.saude+' de Saúde e '+d.chakra+' de Chakra.')
    sucesso=rep||d.saude>0
    if(d.saude||d.chakra){
@@ -348,12 +378,14 @@ async function pagarChakra(p,n,registrar){
 const sobra=p=>' Resta'+(p.actor.system.resources.chi.value===1?' ':'m ')+p.actor.system.resources.chi.value+' de Chakra.'
 export async function executar(c,q,u,roll=rolar){
  exigir(c&&q.c===c.id&&q.r===c.round&&u?.active,'Este botão é de um turno que já passou.')
+ if(q.op==='resistir54')return resolverVeneno(c,q,u,roll,mostrarDados)
  const s=structuredClone(estado(c)),log=[],dados=[],r=c.round
  const p=sujeito(c,q.p),e=s.elos.find(x=>x.id===q.id&&x.dono===q.p)
  const fugir=['fugir','escape'].includes(q.op)
  exigir(p&&controla(u,fugir&&e?sujeito(c,e.alvo):p),'Sem permissão para esta ação.')
  const liberados=s.elos.filter(x=>x.id===e?.id||e?.tipo==='diamante'&&x.tipo===e.tipo&&x.dono===e.dono).map(x=>x.alvo)
- const rola=async(quem,rotulo,n,d)=>{const x=await roll(n,d,{p:quem,rotulo});dados.push({p:quem,rotulo,t:x});return x}
+ const ctx=e?cena(c,tecnica(c,e),p?.name,sujeito(c,e.alvo)?.name):cena(c,'Absorção de Venenos',p?.name,sujeito(c,q.alvo)?.name)
+ const rola=async(quem,rotulo,n,d)=>{n=parada(quem,n);const x=await roll(n,d,{p:quem,rotulo,ctx});dados.push({p:quem,rotulo,ctx,t:x});return x}
  const existentes=new Set(s.elos.map(x=>x.id)),desfazer=[],registrar=fn=>desfazer.unshift(fn)
  try{
  if(q.op==='cancelarCura'){
@@ -432,7 +464,7 @@ export async function abandonar(p){
 }
 // Rolagem por botão. Cada dado pedido vira um botão no chat, para o dono do ninja.
 // Nada é gravado enquanto falta um dado: quando ele chega, a ação é refeita com os dados já rolados.
-class Pedido extends Error{constructor(p,rotulo,n,d){super('Aguardando dados');Object.assign(this,{p,rotulo,n,d})}}
+class Pedido extends Error{constructor(quem,n,d){super('Aguardando dados');Object.assign(this,{...quem,n,d})}}
 const modoRolagem=()=>{const m=game.settings?.get?.(ns,'rolagens');return ['clicar','jogadores'].includes(m)?m:'auto'}
 const rolaSozinho=p=>modoRolagem()==='auto'||modoRolagem()==='jogadores'&&!Array.from(game.users).some(u=>u.active&&!u.isGM&&p.actor?.testUserPermission?.(u,'OWNER'))
 const chaveDe=q=>(['fugir','escape'].includes(q.op)?'fuga':['usar','passar'].includes(q.op)?'carta':q.op)+'|'+(['usar','passar'].includes(q.op)?q.p:q.id??q.p)
@@ -441,25 +473,94 @@ export async function processar(c,q,u,feitos=[]){
  if(!feitos.length){
   const aberto=c&&pedidoAberto(c,chaveDe(q))
   exigir(!aberto,'Falta rolar os dados desta ação. Use o botão de rolar no chat.')
-  if(modoRolagem()==='auto')return executar(c,q,u)
  }
  let i=0
  const roll=async(n,d=6,quem)=>{
   if(!n)return teste([],d)
   const f=feitos[i++]
-  if(f){exigir(f.length===n,'A situação mudou antes da rolagem. Clique de novo na ação.');return {...teste(f,d),mostrado:true}}
-  if(!rolaSozinho(quem.p))throw new Pedido(quem.p,quem.rotulo,n,d)
+  if(f){exigir(f.dados.length===n,'A situação mudou antes da rolagem. Clique de novo na ação.');return {...teste(f.dados,d),mostrado:true}}
+  if(!rolaSozinho(quem.p))throw new Pedido(quem,n,d)
   const t=await rolar(n,d)
-  await mostrarDados([{...quem,t}]);feitos.push(t.dados)
+  const msg=await postarDados(quem.p,quem.rotulo,t,null,quem.ctx);await esperar3D(msg?.id)
+  feitos.push({dados:t.dados,msg:msg?.id})
   return {...t,mostrado:true}
  }
- try{return await executar(c,q,u,roll)}
+ const antes=foto(c)
+ try{await executar(c,q,u,roll)}
  catch(err){
-  if(!(err instanceof Pedido))throw err
+  if(!(err instanceof Pedido)){await arrumar(c,q,false);throw err}
   await ChatMessage.create({
    speaker:ChatMessage.getSpeaker({actor:err.p.actor,token:err.p.token}),
-   content:'<section class="nrpg-vinculo"><p><b>'+esc(err.p.name)+'</b>, role os dados.</p><p>'+esc(err.rotulo)+' • dificuldade '+err.d+'</p><button type="button" data-rolar52>Rolar '+err.n+(err.n===1?' dado':' dados')+'</button></section>',
-   flags:{[ns]:{rolar52:{c:c.id,r:c.round,p:err.p.id,n:err.n,d:err.d,rotulo:err.rotulo,chave:chaveDe(q),q,feitos,feito:false}}}})
+   content:'<section class="nrpg-vinculo"><p><b>'+esc(err.p.name)+'</b>, role os dados.</p>'+(err.ctx?'<p class="nrpg-ctx">'+esc(err.ctx)+'</p>':'')+'<p><b>'+esc(err.rotulo)+'</b> • dificuldade '+err.d+'</p><button type="button" data-rolar52>Rolar '+err.n+(err.n===1?' dado':' dados')+'</button></section>',
+   flags:{[ns]:{rolar52:{c:c.id,r:c.round,p:err.p.id,n:err.n,d:err.d,rotulo:err.rotulo,ctx:err.ctx,chave:chaveDe(q),q,feitos,feito:false}}}})
+  await arrumar(c,q,true)
+  return
+ }
+ ultimas.set(c.id,{q,feitos,antes,depois:foto(c)})
+ await arrumar(c,q,false)
+}
+// Fotografia do combate, para o Narrador poder rolar de novo o último resultado
+const ultimas=new Map()
+const campos54=['selectedManeuver','selectionStatus','actionStatus','maneuverRevealed']
+const foto=c=>JSON.stringify({s:estado(c),cs:Array.from(c.combatants).filter(p=>p.actor).map(p=>({id:p.id,
+ r:Object.fromEntries(['health','chi','willpower'].map(k=>[k,p.actor.system.resources?.[k]?.value??null])),
+ f:Object.fromEntries(campos54.map(k=>[k,p.getFlag(ns,k)??null])),
+ v:ativos(p.actor),
+ q:Array.from(p.actor.items).filter(i=>['weapon','equipment'].includes(i.type)).map(i=>[i.id,i.system.quantity??null])}))})
+async function voltar(c,texto){
+ const f=JSON.parse(texto),agora=JSON.parse(foto(c)),dif=(a,b)=>JSON.stringify(a)!==JSON.stringify(b)
+ for(const x of f.cs){
+  const p=sujeito(c,x.id),y=agora.cs.find(k=>k.id===x.id)
+  if(!p?.actor||!y)continue
+  const up=Object.fromEntries(Object.entries(x.r).filter(([k,v])=>v!==y.r[k]).map(([k,v])=>['system.resources.'+k+'.value',v]))
+  if(Object.keys(up).length)await p.actor.update(up)
+  for(const [id,n] of x.q)if(y.q.find(k=>k[0]===id)?.[1]!==n)await p.actor.items.get(id)?.update({'system.quantity':n})
+  if(dif(x.v,y.v))await atualizar(p.actor,x.v)
+  for(const k of campos54)if(dif(x.f[k],y.f[k]))await p.setFlag(ns,k,x.f[k])
+ }
+ await gravar(c,f.s)
+}
+// Só o Narrador. Se nada aconteceu depois, desfaz a ação e refaz com o dado novo. Senão, só mostra o dado.
+export async function rerolar(msg){
+ exigir(game.user.isGM,'Só o Narrador pode rolar de novo.')
+ const x=msg.flags?.[ns]?.dado54,c=x&&game.combats.get(x.c),p=c&&sujeito(c,x.p)
+ exigir(p&&!x.anulado,'Esta rolagem não pode ser refeita.')
+ return fila(c,async()=>{
+  const u=ultimas.get(c.id),i=u?.feitos.findIndex(f=>f.msg===msg.id)??-1
+  const refaz=i>=0&&c.round===x.r&&foto(c)===u.depois
+  // Dado de uma ação que ainda espera outras rolagens: troca no pedido aberto
+  const aberto=refaz?null:Array.from(game.messages??[]).find(m=>{const k=m.flags?.[ns]?.rolar52;return k&&!k.feito&&k.c===c.id&&k.r===c.round&&k.feitos.some(f=>f.msg===msg.id)})
+  if(refaz)await voltar(c,u.antes)
+  const t=await rolar(x.n,x.d),nova=await postarDados(p,x.rotulo,t,null,'Nova rolagem do Narrador • '+(x.ctx??''))
+  await esperar3D(nova?.id)
+  await msg.update({['flags.'+ns+'.dado54.anulado']:true})
+  const trocar=l=>l.map(f=>f.msg===msg.id?{dados:t.dados,msg:nova?.id}:f)
+  if(aberto)return aberto.update({['flags.'+ns+'.rolar52.feitos']:trocar(aberto.flags[ns].rolar52.feitos)})
+  if(!refaz){await chat(c,'<p>Nova rolagem de <b>'+esc(p.name)+'</b>. O combate já seguiu: ajuste o resultado à mão.</p>');return}
+  await processar(c,u.q,game.user,trocar(u.feitos))
+ })
+}
+// Marca no chat o que já foi feito, para ninguém clicar de novo
+const paineis=c=>Array.from(game.messages??[]).filter(m=>m.flags?.[ns]?.painel51?.c===c.id)
+const painelAberto=(c,k,id)=>paineis(c).some(m=>{const x=m.flags[ns].painel51;return x.k===k&&x.id===id&&x.r===c.round&&!x.fim})
+function motivoFim(c,x){
+ if(x.r!==c.round)return 'Turno encerrado'
+ const s=estado(c)
+ if(x.item)return s.usos.includes(x.p)?'Feito':''
+ if(x.k==='toxico'){const v=ativos(sujeito(c,x.p)?.actor).find(v=>v.id===x.veneno);return !v||v.ultima===c.id+'/'+c.round?'Feito':''}
+ if(!x.k)return ''
+ const e=s.elos.find(e=>e.id===x.id)
+ if(!e)return x.k==='fuga'?'Feito':'Encerrado'
+ return x.k==='fuga'&&e.fugiuEm===c.round||x.k==='decisao'&&e.mantido===c.round?'Feito':''
+}
+async function arrumar(c,q,espera){
+ for(const m of paineis(c)){
+  const x=m.flags[ns].painel51,up={}
+  if(x.r!==c.round&&x.fim)continue
+  const fim=motivoFim(c,x),k='flags.'+ns+'.painel51.'
+  if(fim!==(x.fim??''))up[k+'fim']=fim
+  if(q?.msg===m.id&&!!x.espera!==!!espera)up[k+'espera']=!!espera
+  if(Object.keys(up).length)await m.update(up)
  }
 }
 // No computador de quem clicou: rola com os próprios dados e avisa o Narrador
@@ -468,7 +569,7 @@ export async function rolarPedido(msg){
  exigir(p&&c.round===x.r&&!x.feito,'Esta rolagem já passou.')
  exigir(controla(game.user,p),'Só quem controla este ninja pode rolar.')
  exigir(lider(),'É preciso um Narrador conectado.')
- await postarDados(p,x.rotulo,await rolar(x.n,x.d),{resposta52:msg.id})
+ await postarDados(p,x.rotulo,await rolar(x.n,x.d),{resposta52:msg.id},x.ctx)
 }
 // No Narrador: confere a resposta e continua a ação
 export async function receberRolagem(msg,uid){
@@ -482,7 +583,7 @@ export async function receberRolagem(msg,uid){
   const agora=pedido.flags[ns].rolar52
   if(agora.feito)return
   await pedido.update({['flags.'+ns+'.rolar52.feito']:true})
-  await processar(c,agora.q,game.user,[...agora.feitos,dados])
+  await processar(c,agora.q,game.user,[...agora.feitos,{dados,msg:msg.id}])
  })
 }
 async function enviar(c,q){
@@ -509,15 +610,14 @@ async function escolher(c,p){
  if(t==='lamina'){
   const alvo=mira(p)
   exigir(alvo,'Confira a mira da lâmina.')
-  // O mapa já diz se o alvo saiu do lugar. A opção sugerida vem primeiro.
+  // O mapa já diz se o alvo saiu do lugar. A opção adequada vem marcada e em destaque.
   const b=sujeito(c,alvo.alvo),saiu=!!alvo.pos&&!!b?.token&&(b.token.x!==alvo.pos.x||b.token.y!==alvo.pos.y),noAr=!!postura(b).ar
   const op=[['livre','Caminho livre: crava na sombra'],['interceptada','Algo cortou o caminho'],['cancelada','A sombra saiu do lugar: cancelar']]
-  if(saiu||noAr)op.unshift(op.pop())
-  return tela.perguntar('Lançar a lâmina',[{k:'trajeto',rotulo:'O que acontece?',opcoes:op},{k:'distancia',rotulo:'Distância até a sombra (hex)',numero:(saiu?null:distancia(p,b))??alvo.dist,min:0}],{movel:true,texto:'Alvo: '+b?.name+'. '+(noAr?'Ele está no ar: a carta é cancelada. ':saiu?'Ele saiu do lugar onde você mirou. Confirme com o Narrador se a sombra ainda está lá. ':'')+'Lançar custa 2 Chakra; cancelar não custa nada.',confirmar:'Confirmar'})
+  return tela.perguntar('Lançar a lâmina',[{k:'trajeto',rotulo:'O que acontece?',opcoes:op,sugerida:saiu||noAr?'cancelada':'livre'},{k:'distancia',rotulo:'Distância até a sombra (hex)',numero:(saiu?null:distancia(p,b))??alvo.dist,min:0}],{movel:true,texto:'Alvo: '+b?.name+'. '+(noAr?'Ele está no ar: a carta é cancelada. ':saiu?'Ele saiu do lugar onde você mirou. Confirme com o Narrador se a sombra ainda está lá. ':'')+'Lançar custa 2 Chakra; cancelar não custa nada.',confirmar:'Confirmar'})
  }
  if(t==='kai')return {}
  if(t==='salto'){
-  const v=await tela.perguntar('Salto',[{k:'modo',rotulo:'O que vai fazer?',opcoes:[['mover','Saltar no mapa'],['evitar','Evitar o projétil que interrompi']]}],{movel:true})
+  const v=await tela.perguntar('Salto',[{k:'modo',rotulo:'O que vai fazer?',opcoes:[['mover','Saltar no mapa'],['evitar','Evitar o projétil que interrompi']],sugerida:c.interruptionStack?.length?'evitar':'mover'}],{movel:true})
   return v?{projetil:v.modo==='evitar'}:null
  }
  if(rep&&agarra(t))return {}
@@ -532,18 +632,31 @@ async function escolher(c,p){
  }
  if(ehSombra(t))campos.push({k:'estender',marca:true,rotulo:'Esticar a sombra por um objeto',ajuda:'Use a sombra de uma árvore, muro ou pessoa que a sua já toca. Rola Raciocínio + Prontidão, dificuldade 7. Cada sucesso soma 1 hexágono.'})
  if(t==='insetos'||f?.base&&!f.ignora)campos.push(extra)
- const texto=t==='diamante'?'Escolha até '+max+' alvos a até '+alc+' hex. Cada alvo extra custa 1 Chakra. Exclua Bijuu livres.':f&&!f.sombra?(alc===0?'Entre no hexágono do alvo.':'Escolha um alvo a até '+alc+' hex.'):'Alcance: '+alc+' hexágonos. '+(max>1?'Escolha até '+max+' alvos.':'Escolha 1 alvo.')+' A distância vem do mapa; corrija se precisar. '+(ehSombra(t)?'A sua sombra precisa tocar a sombra do alvo.':'É preciso ver o alvo, sem obstáculo no caminho.')
+ const texto=t==='diamante'?'Escolha até '+max+' alvos a até '+alc+' hex. Cada alvo extra custa 1 Chakra. Exclua Bijuu livres.':f&&!f.sombra?(f.hex===0?'O alvo precisa estar em um hexágono vizinho ou no seu. O golpe leva você até ele.':'Escolha um alvo a até '+alc+' hex.'):'Alcance: '+alc+' hexágonos. '+(max>1?'Escolha até '+max+' alvos.':'Escolha 1 alvo.')+' A distância vem do mapa; corrija se precisar. '+(ehSombra(t)?'A sua sombra precisa tocar a sombra do alvo.':'É preciso ver o alvo, sem obstáculo no caminho.')
  for(;;){
   const v=await tela.perguntar(f?.nome??nomes[t],campos,{movel:true,texto,confirmar:usar[t]??rotulo(t)})
   if(!v)return null
   const ids=op.filter(b=>v[b.id]).map(b=>b.id),longe=op.find(b=>v[b.id]&&v['d_'+b.id]>alc)
   if(!ids.length||ids.length>max)avisar(max>1?'Escolha de 1 a '+max+' alvos.':'Escolha 1 alvo.')
   else if(longe&&!v.estender)avisar(longe.name+' está a '+v['d_'+longe.id]+' hexágonos. Seu alcance é '+alc+'.')
-  else return {alvos:ids,dist:Object.fromEntries(ids.map(id=>[id,v['d_'+id]])),extra:v.extra??0,estender:v.estender,confirmado:true}
+  else {
+   let veneno=tr?.veneno
+   if(t==='cura'&&!veneno){
+    const lista=ativos(op.find(x=>x.id===ids[0]).actor)
+    if(lista.length===1)veneno=lista[0].id
+    if(lista.length>1){
+     const escolha=await tela.perguntar('Qual veneno tratar?',[{k:'id',opcoes:lista.map(x=>[x.id,x.id.replace(/^ven_/,'').replaceAll('_',' ')])}],{movel:true})
+     if(!escolha)return null
+     veneno=escolha.id
+    }
+   }
+   return {veneno,alvos:ids,dist:Object.fromEntries(ids.map(id=>[id,v['d_'+id]])),extra:v.extra??0,estender:v.estender,confirmado:true}
+  }
   for(const f of campos){if(f.marca)f.valor=v[f.k];else f.numero=v[f.k];if(f.lado)f.lado.numero=v[f.lado.k]}
  }
 }
 export function instalarVinculos(){
+ instalarMesa(fila,processar)
  Hooks.on('createChatMessage',(msg,opt,uid)=>{
   if(msg.flags?.[ns]?.resposta52&&lider()?.id===game.user.id){
    receberRolagem(msg,uid).catch(err=>ChatMessage.create({whisper:[uid,game.user.id],content:esc(err.message)}))
@@ -563,12 +676,24 @@ export function instalarVinculos(){
   const pr=msg.flags?.[ns]?.rolar52,br=pr&&html.querySelector('[data-rolar52]')
   if(br){
    const cb=game.combats.get(pr.c),dono=cb&&controla(game.user,sujeito(cb,pr.p))
-   if(pr.feito){br.disabled=true;br.textContent='Já rolado'}
+   if(pr.feito){br.disabled=true;br.textContent='✓ Já rolado'}
    else if(!dono||cb.round!==pr.r)br.style.setProperty('display','none','important')
    else br.onclick=async ev=>{
     ev.preventDefault();br.disabled=true
     try{await rolarPedido(msg)}catch(err){avisar(err.message);br.disabled=false}
    }
+  }
+  const dado=msg.flags?.[ns]?.dado54,cartao=dado&&html.querySelector('.nrpg-rolagem')
+  if(cartao&&dado.anulado)cartao.classList.add('anulada')
+  else if(cartao&&game.user.isGM&&game.combats.get(dado.c)){
+   const b=document.createElement('button');b.type='button';b.className='nrpg-rerolar';b.title='Rolar de novo (só o Narrador vê)';b.setAttribute('aria-label',b.title)
+   const i=document.createElement('i');i.className='fas fa-rotate-right';b.append(i)
+   b.onclick=async ev=>{
+    ev.preventDefault();b.disabled=true
+    try{if(await tela.janela({titulo:'Rolar de novo?',texto:dado.rotulo+(dado.ctx?'\n'+dado.ctx:'')+'\n\nSe nada aconteceu depois desta rolagem, o resultado é desfeito e refeito com os dados novos.',botoes:[['sim','Rolar de novo',true],[null,'Cancelar']]})==='sim')await rerolar(msg)}
+    catch(err){avisar(err.message)}finally{b.disabled=false}
+   }
+   cartao.append(b)
   }
   const base=msg.flags?.[ns]?.painel51
   if(!base)return
@@ -577,13 +702,18 @@ export function instalarVinculos(){
    const op=btn.dataset.v51,e=estado(c).elos.find(x=>x.id===base.id)
    const id=['fugir','escape'].includes(op)?e?.alvo:base.p
    if(!c||c.round!==base.r||!controla(game.user,sujeito(c,id))){btn.hidden=true;btn.style?.setProperty?.('display','none','important');continue}
+   if(base.fim||base.espera){btn.disabled=true;continue}
    btn.onclick=async ev=>{
     ev.preventDefault();btn.disabled=true
     try{
-     const v=op==='usar'?await escolher(c,sujeito(c,id)):{}
-     if(v)await enviar(c,{...base,op,...v,id:btn.dataset.elo??base.id})
+     const v=op==='usar'?await escolher(c,sujeito(c,id)):op==='resistir54'?await pedirResistencia(sujeito(c,base.p),base.veneno):{}
+     if(v)await enviar(c,{...base,op,...v,msg:msg.id,id:btn.dataset.elo??base.id})
     }catch(err){avisar(err.message)}finally{btn.disabled=false}
    }
+  }
+  if(base.fim||base.espera){
+   const n=document.createElement('small');n.className='nrpg-feito';n.textContent=base.fim?'✓ '+base.fim:'Aguardando os dados no chat'
+   html.querySelector('[data-v51]')?.after?.(n)
   }
  })
 }
@@ -598,18 +728,24 @@ async function ataque52(ctx){
   const motivo=contato(f,def)
   if(motivo){log.push(motivo);return}
   let mais=0
-  if(f.sombra&&q.estender===true)mais=(await teste_(p,'Esticar a sombra',a.wits+a.alertness,7)).sucessos
+  if(f.sombra&&q.estender===true)mais=(await teste_(p,'Esticar a sombra • Raciocínio + Prontidão',a.wits+a.alertness,7)).sucessos
   if(dist>alcance52(f,a,mais)){log.push('O alvo ficou fora de alcance.');return}
  }
  if(t==='cura'){
   const anterior=tratamento(p,m)
   if(anterior)exigir(anterior.alvo===b.id,'Termine o tratamento anterior para trocar de alvo.')
   else exigir(!p.selectedManeuver.sustenta,'A concentração foi perdida. Selecione de novo a técnica.')
+  const lista=ativos(b.actor),veneno=anterior?.veneno??q.veneno
+  exigir(veneno?lista.some(x=>x.id===veneno):!lista.length,'Confira o veneno do alvo.')
   const imune=Array.from(b.actor.items).some(i=>i.type==='clan'&&i.system.sourceId==='aburame_cla')||b===p
   const z=await teste_(p,'Absorver veneno • Focus + Empatia Animal',a.focus+a.animal_empathy)
   const total=(anterior?.total??0)+z.sucessos
   s.tratamentos=(s.tratamentos??[]).filter(x=>x.dono!==p.id)
-  if(total<10)s.tratamentos.push({dono:p.id,alvo:b.id,total,turno:r})
+  if(total<10)s.tratamentos.push({dono:p.id,alvo:b.id,total,turno:r,veneno})
+  else if(veneno){
+   await atualizar(b.actor,lista.filter(x=>x.id!==veneno))
+   registrar(()=>atualizar(b.actor,lista))
+  }
   if(!anterior&&!imune){
    const k='system.resources.health.value'
    await b.actor.update({[k]:v.health-1})
@@ -617,7 +753,7 @@ async function ataque52(ctx){
    log.push('Entrada dos insetos • −1 Saúde.')
    if(v.health===1){s.elos=s.elos.filter(x=>x.dono!==b.id&&x.alvo!==b.id);s.tratamentos=s.tratamentos.filter(x=>x.alvo!==b.id)}
   }
-  log.push(total>=10?'Dez sucessos. Encerre o veneno tratado.':total+' de 10 sucessos. '+nome(c,b.id)+' soma '+a.focus+' ao Vigor contra o veneno. Para continuar, use a mesma carta no próximo turno, sem custo.')
+  log.push(total>=10?(veneno?'Dez sucessos. Veneno tratado removido.':'Dez sucessos. Encerre o veneno tratado.'):total+' de 10 sucessos. '+nome(c,b.id)+' soma '+a.focus+' ao Vigor contra o veneno. Para continuar, use a mesma carta no próximo turno, sem custo.')
   return
  }
  if(t==='rastreio'){
@@ -631,7 +767,7 @@ async function ataque52(ctx){
  const abs=absorcao(b,f.ignora)+mais
  const golpes=[]
  for(let i=0;i<(f.golpes??1);i++){
-  const z=await teste_(p,f.nome+(f.golpes?' • golpe '+(i+1):'')+' • '+bruto+' − '+abs,Math.max(1,bruto-abs))
+  const z=await teste_(p,'Dano'+(f.golpes?' do golpe '+(i+1):'')+' • '+bruto+' − '+abs+' de Absorção',Math.max(1,bruto-abs),6,1)
   golpes.push(z.sucessos)
  }
  // Breakfall (p. 53): rola sozinho em projeções e tira 1 de dano por sucesso
@@ -698,6 +834,7 @@ export function tratamento(p,item){
 
 const mira=p=>p.getFlag(ns,'miraLamina52')
 export async function declararLamina(p){
+ if(!lamina(p.actor))return avisar('Equipe a lâmina de Thorium de Asuma.')
  const c=p.parent,a=perfil(p)
  const alvos=Array.from(c.combatants).filter(b=>vivo(b)&&b.actor!==p.actor&&(!b.hidden||game.user.isGM)&&!estado(c).elos.some(e=>e.tipo==='lamina'&&e.alvo===b.id))
  if(!alvos.length)return avisar('Nenhum alvo livre para a lâmina.')
@@ -705,10 +842,10 @@ export async function declararLamina(p){
  const v=await tela.perguntar('Mirar uma sombra',[
   {k:'alvo',rotulo:'Alvo',opcoes:alvos.map(b=>[b.id,b.name+(medida(b)===null?'':' • '+medida(b)+' hex')])},
   ...(semMapa?[{k:'dist',rotulo:'Distância até a sombra (hex)',numero:0,min:0}]:[]),
-  {k:'ok',rotulo:'A lâmina de Thorium está na minha mão e vejo a sombra do alvo',marca:true}
+  {k:'ok',rotulo:'Vejo a sombra do alvo e confirmo o ponto de mira',marca:true}
  ],{movel:true,texto:'Você mira a sombra do alvo no lugar em que ela está agora. Alcance: '+max+' hexágonos.',confirmar:'Mirar'})
  if(!v)return false
- if(!v.ok)return avisar('Para usar esta carta, a lâmina precisa estar na mão e a sombra, à vista.')
+ if(!v.ok)return avisar('Confirme a sombra e o ponto de mira.')
  const b=sujeito(c,v.alvo),dist=medida(b)??v.dist
  if(!Number.isSafeInteger(dist)||dist<0)return avisar('Informe a distância até a sombra.')
  if(dist>max)return avisar(b.name+' está a '+dist+' hexágonos. Seu alcance é '+max+'.')

@@ -2,7 +2,7 @@
 
 Versão **experimental** do sistema Naruto RPG para **Foundry VTT 13**, usada para testar as novas regras antes de elas chegarem ao sistema principal.
 
-**Versão atual: 0.9.18.3 (dados por botão, quedas, apresamentos e jutsus de clã).** Use só em um mundo novo, com personagens fictícios. Ela tem ID próprio (`naruto-rpg-lab`) e não substitui o sistema `naruto-rpg`. Não há migração entre os dois.
+**Versão atual: 0.9.18.4 (loja, venenos e rolagens identificadas).** Use só em um mundo novo, com personagens fictícios. Ela tem ID próprio (`naruto-rpg-lab`) e não substitui o sistema `naruto-rpg`. Não há migração entre os dois.
 
 ## Instalar no Forge
 
@@ -47,6 +47,16 @@ Também funciona pela tela de Setup do Foundry: **Game Systems → Install Syste
 - Ficha no formato NRPG2, com prévia em português, backup e proteção do que evoluiu na mesa.
 - Dinheiro e quantidade de itens editáveis na ficha.
 - Pular Turno e pedidos de jogadores executados pelo Narrador.
+
+### Novidades da 0.9.18.4
+
+- Loja no Criador, com dinheiro inicial por Recursos, 118 opções e acesso por rank.
+- 15 venenos com doses, resistência, penalidades e antídoto. O Narrador recebe um aviso no fim do turno.
+- Cartas bloqueadas quando falta o equipamento ou quando um requisito se perde.
+- Cada rolagem mostra a técnica, quem age, o alvo e as Características usadas. Botões já usados ficam marcados.
+- O Narrador pode refazer uma rolagem pelo ícone no resultado.
+- Rolagens da ficha para todos, só com o Narrador ou às cegas.
+- Apresamentos alcançam o hexágono vizinho.
 
 ### Novidades da 0.9.18.3
 

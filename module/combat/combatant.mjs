@@ -1,3 +1,4 @@
+import {requisito} from './requisitos54.mjs'
 import {anexar,impedido,podeEscolher,ajustarQueda,tratamento,tipoCarta,declararLamina} from './vinculos.mjs'
 import {anexarCusto,custoDaCarta,faltaSaldo,gastar} from './custos.mjs'
 import {declararGian} from "../motor/foundry.mjs";
@@ -212,6 +213,9 @@ export class NarutoRpgCombatant extends Combatant {
     if(this.selectedManeuver.sustenta&&this.actor?.items?.get?.(this.selectedManeuver.itemId)?.system.sourceId==='kikkai_poisons_absorption_technique_kikkai_dokukeshi_no_jutsu'&&!tratamento(this,this.actor.items.get(this.selectedManeuver.itemId))){
       ui.notifications.warn('Concentração perdida. Pule a ação e recomece no próximo turno.');return false
     }
+    const m=this.actor?.items?.get?.(this.selectedManeuver.itemId)
+    const falta=requisito(this.actor,m)
+    if(falta||(!m&&this.actor?.type==='fighter')){ui.notifications.warn(falta||'A manobra saiu da ficha. Pule o turno.');return false}
     const motor=this.selectedManeuver.motor;
     if(motor?.declarados && !motor.confirmado){
       try{

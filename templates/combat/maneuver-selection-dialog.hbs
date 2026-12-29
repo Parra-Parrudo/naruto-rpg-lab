@@ -82,7 +82,7 @@
 
       {{#unless maneuver.canAfford}}
       <div class="nrpg-cannot-afford-overlay">
-        <span>{{localize "NARUTO_RPG.Combat.CannotAfford"}}</span>
+        <span>{{#if maneuver.falta54}}{{maneuver.falta54}}{{else}}{{localize "NARUTO_RPG.Combat.CannotAfford"}}{{/if}}</span>
       </div>
       {{/unless}}
     </div>

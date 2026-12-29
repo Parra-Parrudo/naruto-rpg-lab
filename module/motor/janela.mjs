@@ -51,11 +51,11 @@ export const tela={
   for(const [v,t,f] of botoes){const b=botao(t,f);b.onclick=()=>{r=v;d.close()};d.pe.append(b)}
   return abrir(d,()=>r)
  },
- // campos: {k,rotulo,opcoes:[[valor,rótulo]]} | {k,rotulo,numero,min,max} | {k,rotulo,marca:true,lado:{k,rotulo,numero}}; todos aceitam ajuda
+ // campos: {k,rotulo,opcoes:[[valor,rótulo]],sugerida?} | {k,rotulo,numero,min,max} | {k,rotulo,marca:true,lado:{k,rotulo,numero}}; todos aceitam ajuda
  async perguntar(titulo,campos,{movel=false,texto,confirmar='Confirmar'}={}){
   const d=caixa(titulo);let r=null
   if(texto)d.corpo.append(el('p',texto,'margin:0 0 10px;line-height:1.45'))
-  if(campos.length===1&&campos[0].opcoes){
+  if(campos.length===1&&campos[0].opcoes&&!campos[0].sugerida){
    const c=campos[0];if(c.rotulo)d.corpo.append(el('p',c.rotulo))
    for(const [v,t] of c.opcoes){const b=botao(t,true);b.onclick=()=>{r={[c.k]:v};d.close()};d.corpo.append(b)}
    const x=botao('Cancelar');x.onclick=()=>d.close();d.pe.append(x)
@@ -64,6 +64,19 @@ export const tela={
   const lidos={}
   for(const c of campos){
    const bloco=el('div',undefined,'margin:0 0 10px'),linha=el('div',undefined,'display:flex;gap:10px;align-items:center')
+   if(c.sugerida){
+    // Opções abertas, com a mais adequada marcada e destacada
+    const nomeR='nrpg-'+c.k,g=el('div',undefined,'display:flex;flex-direction:column;gap:6px');g.setAttribute('role','radiogroup')
+    if(c.rotulo)bloco.append(el('p',c.rotulo,'margin:0 0 6px;font-weight:600'))
+    for(const [v,t] of c.opcoes){
+     const s=v===c.sugerida,o=el('label',undefined,'display:flex;gap:10px;align-items:center;margin:0;padding:9px 12px;border-radius:8px;cursor:pointer;line-height:1.3;border:'+(s?'2px solid #a83c00;background:#fde9d9;font-weight:700':'1px solid #b9b3a5;background:#fff'))
+     const i=el('input',undefined,'appearance:auto;accent-color:#a83c00;width:18px;height:18px;min-height:0;margin:0;flex:none');i.type='radio';i.name=nomeR;i.value=v;i.checked=s
+     o.append(i,el('span',t,'flex:1'));if(s)o.append(el('small','Sugerido','flex:none;background:#a83c00;color:#fff;border-radius:10px;padding:2px 9px;font-size:12px'))
+     g.append(o)
+    }
+    lidos[c.k]=()=>g.querySelector('input:checked')?.value??c.sugerida
+    bloco.append(g);d.corpo.append(bloco);continue
+   }
    const l=el('label',undefined,'display:flex;flex:1;gap:10px;align-items:center;min-width:0;margin:0;font-weight:600;line-height:1.3;'+(c.marca?'cursor:pointer':'justify-content:space-between'))
    const e=el(c.opcoes?'select':'input',undefined,c.marca?'appearance:auto;accent-color:#a83c00;width:20px;height:20px;min-height:0;margin:0;flex:none':'background:#fff;border:1px solid '+TINTA+';height:36px;margin:0;flex:none;width:'+(c.opcoes?'auto':'72px'))
    if(c.opcoes)for(const [v,t] of c.opcoes)e.add(new Option(t,v))

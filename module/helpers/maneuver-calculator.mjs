@@ -367,7 +367,7 @@ export function prepareManeuverRollData(actor, maneuver) {
  */
 export function serveNaTecnica(weapon, key) {
   const w = weapon.system;
-  if (key === "arremesso" && (w.quantity ?? 1) <= 0) return false;
+  if ((w.quantity ?? 1) <= 0) return false;
   return (w.techniqueId || "").toLowerCase() === key ||
     (key === "arremesso" && /usada com a Técnica Arremesso/i.test(w.description || ""));
 }
@@ -377,7 +377,13 @@ export async function gastarArremesso(actor, options, rollData) {
   if (!options?.arremesso) return;
   for (const id of rollData?.weaponIds ?? []) {
     const arma = actor.items.get(id);
-    if (!arma || arma.system.sourceId === "w_arco_e_flecha") continue;
+    if (!arma) continue;
+    if (arma.system.sourceId === "w_arco_e_flecha") {
+      const flecha=Array.from(actor.items).find(i=>i.type==='equipment'&&i.system.sourceId==='eq_flechas_especiais'&&i.system.quantity>0)
+      if(flecha)await flecha.update({'system.quantity':flecha.system.quantity-1})
+      else ui.notifications.warn('Se usou flecha especial, desconte a unidade na ficha.')
+      continue
+    }
     const resta = Math.max(0, (arma.system.quantity ?? 1) - 1);
     await arma.update({ "system.quantity": resta });
     ui.notifications.info(`${arma.name}: usou 1, restam ${resta}.`);

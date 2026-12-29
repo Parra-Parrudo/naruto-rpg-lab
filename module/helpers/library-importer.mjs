@@ -1,3 +1,4 @@
+import {catalogo,itemLoja} from '../motor/loja.mjs'
 import {origem} from "../motor/motor.mjs";
 /**
  * Library Importer for Naruto RPG
@@ -204,7 +205,7 @@ async function createEquipmentItem(data, folder) {
  * (characteristics, styles, ranks, weapons, equipment and rules journal)
  */
 /** Mude este valor sempre que data/conteudo-oficial.json mudar: o mundo oferece a atualização ao Narrador. */
-export const EDICAO_CONTEUDO = "5.0.1";
+export const EDICAO_CONTEUDO = "5.4.1";
 
 export async function importOfficialContent({ silent = false } = {}) {
   const response = await fetch("systems/naruto-rpg-lab/data/conteudo-oficial.json");
@@ -213,7 +214,14 @@ export async function importOfficialContent({ silent = false } = {}) {
     return { success: false };
   }
   const data = await response.json();
-  const result = await importLibraryData(data.library, "Naruto RPG", true);
+  const lib=data.library;
+  for(const x of Object.values(catalogo)){
+    const lista=x.arma?lib.weapons:lib.equipment
+    if(!lista||lista.some(i=>i.id===x.id))continue
+    const i=itemLoja(x)
+    lista.push({id:x.id,name:i.name,...i.system,quantity:1})
+  }
+  const result = await importLibraryData(lib, "Naruto RPG", true);
 
   // Rules journal (creates it, or adds any missing pages to an existing one)
   if (data.journal) {

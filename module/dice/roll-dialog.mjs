@@ -188,7 +188,10 @@ export class NarutoRpgRollDialog extends DialogV2 {
       });
     }
 
+    const modoAtual = game.settings.get("core", "rollMode");
     return {
+      modos: [["publicroll", "Todos"], ["gmroll", "Eu e o Narrador"], ["blindroll", "Só o Narrador (às cegas)"], ["selfroll", "Só eu"]]
+        .map(([id, nome]) => ({ id, nome, atual: id === modoAtual })),
       actor,
       attributes,
       abilities,
@@ -368,6 +371,7 @@ export class NarutoRpgRollDialog extends DialogV2 {
       targetActorId,
       targetName,
       isDamageRoll,
+      rollMode: formData.get("rollMode") || undefined,
       weaponIds: [...(dialogElement?.querySelectorAll('.fixed-modifier-item input[data-weapon-id]:checked') ?? [])].map((cb) => cb.dataset.weaponId),
     };
   }
@@ -623,10 +627,12 @@ export async function executeRoll(rollData) {
   );
 
   // Create chat message
-  await ChatMessage.create({
+  const mensagem = {
     speaker: ChatMessage.getSpeaker({ actor }),
     content,
     rolls: [roll],
     sound: CONFIG.sounds.dice,
-  });
+  };
+  ChatMessage.applyRollMode?.(mensagem, rollData.rollMode ?? game.settings.get("core", "rollMode"));
+  await ChatMessage.create(mensagem);
 }

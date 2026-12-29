@@ -394,7 +394,8 @@ export const perfis={
 export const agarra=t=>t==='agarre'||t==='mao'
 export const repeteDano=t=>agarra(t)||t==='insetos'
 export const ehSombra=t=>['sombra','mao','nui'].includes(t)
-export const alcance52=(regra,a,extra=0)=>regra.sombra?a.focus+extra:regra.tipo==='diamante'?a.intelligence+a.focus:regra.hex
+// Quem precisa entrar no hexágono do alvo parte de um vizinho: o Movimento da própria carta leva até ele (p. 86)
+export const alcance52=(regra,a,extra=0)=>regra.sombra?a.focus+extra:regra.tipo==='diamante'?a.intelligence+a.focus:Math.max(1,regra.hex)
 export function contato(atq,def){
  if(atq.soAr&&!def.ar)return 'É preciso interromper um adversário no ar.'
  if((atq.baixo||atq.rente)&&def.ar)return 'O golpe é rasteiro e passa por baixo: o alvo está no ar.'

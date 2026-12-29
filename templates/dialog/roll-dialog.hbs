@@ -64,6 +64,14 @@
     <input type="number" name="modifier" value="0" />
   </div>
 
+  {{!-- Quem vê a rolagem --}}
+  <div class="roll-modifier roll-visao">
+    <label>Quem vê o resultado</label>
+    <select name="rollMode">
+      {{#each modos}}<option value="{{this.id}}" {{#if this.atual}}selected{{/if}}>{{this.nome}}</option>{{/each}}
+    </select>
+  </div>
+
   {{!-- Fixed Modifiers (from maneuvers, etc.) --}}
   {{#if fixedModifiers.length}}
   <div class="roll-fixed-modifiers">

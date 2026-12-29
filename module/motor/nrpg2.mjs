@@ -18,7 +18,7 @@ export function ler(txt){
  exigir(d.perfil.name.trim().length>0&&typeof d.estilo==='string','Nome ou estilo inválido')
  campos(d.afinidades,elementos,'afinidades')
  Object.values(d.afinidades).forEach(n=>validarFaixa(n,5))
- campos(d.inicio,['ryo','inventario','notas'],'dados iniciais')
+ campos(d.inicio,['ryo','inventario','notas',...(d.inicio?.loja===1?['loja']:[])],'dados iniciais')
  validarFaixa(d.inicio.ryo,Number.MAX_SAFE_INTEGER)
  for(const [tipo,lista] of Object.entries({notas:d.inicio.notas,inventario:d.inicio.inventario})){
   exigir(lista&&Object.getPrototypeOf(lista)===Object.prototype,'Formato de '+tipo)
