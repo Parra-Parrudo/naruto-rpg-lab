@@ -1,4 +1,7 @@
 export default {
+ "shadow_possession_shuriken_kagemane_shuriken_no_jutsu": {
+   "ruleSummary": "7e0d179f7e655bd78e1de94d8ac00c3b13f7c8c9be3e82695bf0545792b1d2d6"
+ },
  "chakra_scalpel_chakra_no_mesu": {
   "notes": "92f044c6a67c2677fc2244d23d4fb9ded5e60cabdd5d83ba9694c1482e755286",
   "description": "fe1aae8d58bc629d2c8b20015d788e136ad3b406ba07e37bbd3702e8ee8b34ce",

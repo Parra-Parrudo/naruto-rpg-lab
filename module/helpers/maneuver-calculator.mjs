@@ -326,7 +326,7 @@ export function prepareManeuverRollData(actor, maneuver) {
         const damageMod = parseInt(damageStr.replace(/^\+/, "")) || 0;
         equippedWeapons.push({
           id: item.id,
-          name: item.name,
+          name: item.name + (item.flags?.["naruto-rpg-lab"]?.veneno55?.cargas > 0 && item.flags["naruto-rpg-lab"].veneno55.c === game.combat?.id ? ` (veneno: ${item.flags["naruto-rpg-lab"].veneno55.cargas})` : ""),
           damageMod,
           selected: false,
         });
@@ -374,20 +374,23 @@ export function serveNaTecnica(weapon, key) {
 
 /** Arma arremessada sai do inventário: 1 unidade de cada arma marcada na rolagem. O arco fica. */
 export async function gastarArremesso(actor, options, rollData) {
-  if (!options?.arremesso) return;
+  const gastos = [];
+  if (!options?.arremesso) return gastos;
   for (const id of rollData?.weaponIds ?? []) {
     const arma = actor.items.get(id);
     if (!arma) continue;
     if (arma.system.sourceId === "w_arco_e_flecha") {
       const flecha=Array.from(actor.items).find(i=>i.type==='equipment'&&i.system.sourceId==='eq_flechas_especiais'&&i.system.quantity>0)
-      if(flecha)await flecha.update({'system.quantity':flecha.system.quantity-1})
+      if(flecha){gastos.push([flecha.id,flecha.system.quantity,flecha.system.quantity-1]);await flecha.update({'system.quantity':flecha.system.quantity-1})}
       else ui.notifications.warn('Se usou flecha especial, desconte a unidade na ficha.')
       continue
     }
     const resta = Math.max(0, (arma.system.quantity ?? 1) - 1);
+    gastos.push([id, arma.system.quantity ?? 1, resta]);
     await arma.update({ "system.quantity": resta });
     ui.notifications.info(`${arma.name}: usou 1, restam ${resta}.`);
   }
+  return gastos;
 }
 
 /**

@@ -7,9 +7,9 @@ import {clanRequiredFor} from '../config/clans.mjs'
 import {ns} from '../motor/loja.mjs'
 export const shuriken='shadow_possession_shuriken_kagemane_shuriken_no_jutsu'
 export const aian='w_aian_nakkuru_thorium'
+// Decisão do Leandro (30/12/2026): basta uma arma de arremesso de Thorium equipada. A Aian Nakkuru, do texto original, também serve.
 export function lamina(a){
- const grant=game.settings.get(ns,'asuma54')
- return Array.from(a.items).find(i=>i.type==='weapon'&&i.system.sourceId===aian&&grant===a.id+'/'+i.id&&i.system.isEquipped&&[1,2].includes(i.system.quantity))
+ return Array.from(a.items).find(i=>i.type==='weapon'&&i.system.isEquipped&&i.system.quantity>0&&/_thorium$/.test(i.system.sourceId??'')&&(i.system.sourceId===aian||serveNaTecnica(i,'arremesso')))
 }
 export function requisito(a,m){
  if(!m||m.type!=='specialManeuver')return ''
@@ -22,7 +22,7 @@ export function requisito(a,m){
  // A carta Arremesso também lança itens de missão e bombas (Expansão p. 78)
  const jogavel=itens.some(i=>i.type==='equipment'&&i.system.quantity>0&&/^(missao_(sonora|marcacao|rede|gancho)|eq_bomba_de_fumaca|eq_veneno_tsetse_inalacao)/.test(i.system.sourceId??''))
  const equipada=k=>itens.some(i=>i.type==='weapon'&&i.system.isEquipped&&i.system.quantity>0&&!pesada(i)&&(i.system.sourceId!=='w_arco_e_flecha'||flechas)&&serveNaTecnica(i,k))
- if(id===shuriken&&!lamina(a))return 'Equipe uma Aian Nakkuru de Thorium reconhecida pelo Narrador como herança de Asuma.'
+ if(id===shuriken&&!lamina(a))return 'Equipe uma arma de arremesso de Thorium.'
  if(['jab_slash','strong_slash','fierce_slash'].includes(id)&&!equipada('armas_brancas'))return itens.some(i=>i.system.isEquipped&&pesada(i))?'A arma equipada exige Força 5.':'Equipe uma arma branca.'
  if(/^(rise_staff_blow_|typhon_staff_leg_)/.test(id)&&!possui('w_bastao_longo',true))return 'Equipe um Bastão Longo.'
  if(id.startsWith('senbon_acupuncture_throw_')&&!possui('w_senbons',true))return 'Equipe senbons com estoque.'

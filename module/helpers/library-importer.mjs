@@ -205,7 +205,7 @@ async function createEquipmentItem(data, folder) {
  * (characteristics, styles, ranks, weapons, equipment and rules journal)
  */
 /** Mude este valor sempre que data/conteudo-oficial.json mudar: o mundo oferece a atualização ao Narrador. */
-export const EDICAO_CONTEUDO = "5.4.1";
+export const EDICAO_CONTEUDO = "5.4.2";
 
 export async function importOfficialContent({ silent = false } = {}) {
   const response = await fetch("systems/naruto-rpg-lab/data/conteudo-oficial.json");

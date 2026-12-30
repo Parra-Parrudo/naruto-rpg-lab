@@ -171,7 +171,7 @@ const MOTOR_VAZIO = Object.freeze({ id: null, velocidade: null, movimento: null,
  * @param {string} params.notes - Maneuver notes
  * @returns {SelectedManeuver}
  */
-export function createSelectedManeuver({ motor, itemId, name, speed, speedTiebreaker, damage, movement, category, chiCost, willpowerCost, notes, sustenta }) {
+export function createSelectedManeuver({ motor, itemId, name, speed, speedTiebreaker, damage, movement, category, chiCost, willpowerCost, notes, sustenta, uso }) {
   return Object.freeze({
     itemId,
     name,
@@ -184,7 +184,8 @@ export function createSelectedManeuver({ motor, itemId, name, speed, speedTiebre
     chiCost: chiCost || 0,
     willpowerCost: willpowerCost || 0,
     notes: notes || "",
-    ...(sustenta ? { sustenta: true } : {})
+    ...(sustenta ? { sustenta: true } : {}),
+    ...(uso ? { uso } : {})
   });
 }
 

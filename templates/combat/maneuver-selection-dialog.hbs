@@ -87,6 +87,23 @@
       {{/unless}}
     </div>
     {{/each}}
+    {{#if consumiveis.length}}
+    <h3 class="nrpg-consumiveis-titulo"><i class="fas fa-flask"></i> Consumíveis</h3>
+    {{#each consumiveis as |x|}}
+    <div class="nrpg-maneuver-card nrpg-consumivel {{#if (eq x.id @root.currentSelectionId)}}nrpg-selected{{/if}}">
+      <div class="nrpg-maneuver-row" data-action="usarConsumivel" data-item-id="{{x.id}}">
+        <span class="nrpg-maneuver-name">{{x.nome}} × {{x.quantidade}}</span>
+        <span class="nrpg-maneuver-category">{{x.jeito}}</span>
+        <div class="nrpg-maneuver-stats-inline"><span class="nrpg-stat-inline" title="{{localize 'NARUTO_RPG.Combat.Speed'}}"><i class="fas fa-bolt"></i> {{x.velocidade}}</span></div>
+        <span class="nrpg-maneuver-expand" data-action="toggleNotes"><i class="fas fa-chevron-down"></i></span>
+      </div>
+      <div class="nrpg-maneuver-notes collapsed"><div class="nrpg-notes-content">
+        {{#if x.efeito}}<p>{{x.efeito}}</p>{{/if}}
+        {{#each x.usos as |u|}}<p><strong>{{u.rotulo}}:</strong> {{u.texto}}</p>{{/each}}
+      </div></div>
+    </div>
+    {{/each}}
+    {{/if}}
   </div>
   {{else}}
   <div class="nrpg-no-maneuvers">

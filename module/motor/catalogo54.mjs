@@ -1873,5 +1873,17 @@ export const catalogo={
   "pacote": 1,
   "unidade": "dose",
   "uso": "Beber é uma ação. +2 dados na resistência por 1 hora. Não encerra o veneno nem funciona contra os lendários."
+ },
+ "eq_antidoto_especifico": {
+  "id": "eq_antidoto_especifico",
+  "nome": "Antídoto específico",
+  "grupo": "Venenos",
+  "preco": null,
+  "fonte": "E 90–91",
+  "rank": 0,
+  "pacote": 1,
+  "unidade": "dose",
+  "motivo": "Feito a partir de uma amostra. O Narrador entrega.",
+  "uso": "Encerra o veneno para o qual foi feito e dá imunidade a ele por 10 turnos."
  }
 }

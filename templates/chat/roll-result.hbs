@@ -22,12 +22,13 @@
      >
   <div class="card-header">
     <h3>{{rollTitle}}</h3>
-    <button type="button" class="reroll-button" data-tooltip="{{localize 'NARUTO_RPG.Roll.reroll'}}">
-      <i class="fas fa-redo"></i>
+    <button type="button" class="reroll-button" title="Desfazer (só o Narrador vê)" aria-label="Desfazer">
+      <i class="fas fa-rotate-left"></i>
     </button>
   </div>
 
   <div class="card-content">
+    {{#if targetName}}<p class="nrpg-ctx">{{actor.name}} → {{targetName}}</p>{{/if}}
     {{!-- Roll Info --}}
     <div class="roll-info">
       {{#if attribute}}

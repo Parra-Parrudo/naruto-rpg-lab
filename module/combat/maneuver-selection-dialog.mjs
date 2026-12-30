@@ -1,5 +1,8 @@
 import {requisito} from './requisitos54.mjs'
 import {tratamento} from './vinculos.mjs'
+import {usosDe} from '../motor/consumiveis.mjs'
+import {catalogo} from '../motor/catalogo54.mjs'
+import {tela} from '../motor/janela.mjs'
 import {escolher,visivel} from "../motor/foundry.mjs";
 import {decidir} from "./vinculos.mjs";
 /**
@@ -15,6 +18,11 @@ import {
   canAffordManeuver,
 } from "../helpers/maneuver-calculator.mjs";
 import { getEffectiveTraitValue } from "../helpers/effect-helpers.mjs";
+
+const destreza = (actor) => {
+  const i = actor.items.find(x => x.system.sourceId === "dexterity");
+  return i ? getEffectiveTraitValue(actor, "dexterity", i.system.value || 0).value : 0;
+};
 
 /**
  * Dialog for selecting a maneuver during combat selection phase
@@ -53,6 +61,7 @@ export class ManeuverSelectionDialog extends foundry.applications.api.Handlebars
     },
     actions: {
       selectManeuver: ManeuverSelectionDialog._onSelectManeuver,
+      usarConsumivel: ManeuverSelectionDialog._onUsarConsumivel,
       toggleNotes: ManeuverSelectionDialog._onToggleNotes
     }
   };
@@ -92,6 +101,7 @@ export class ManeuverSelectionDialog extends foundry.applications.api.Handlebars
       actor: actor,
       maneuvers: maneuvers,
       hasManeuvers: maneuvers.length > 0,
+      consumiveis: this._prepararConsumiveis(actor),
       currentSelection: currentSelection,
       currentSelectionId: currentSelection?.itemId ?? null,
       sortOptions,
@@ -134,6 +144,34 @@ export class ManeuverSelectionDialog extends foundry.applications.api.Handlebars
       movement: (a, b) => num(b.calculatedMovement) - num(a.calculatedMovement) || a.name.localeCompare(b.name),
     };
     return prepared.sort(sorters[this.sortMode] ?? sorters.speed);
+  }
+
+  /** Itens que podem ser a carta do turno: Usar Item e Arremessar Item, Velocidade = Destreza (Expansão p. 78) */
+  _prepararConsumiveis(actor) {
+    return Array.from(actor.items)
+      .filter(i => i.type === "equipment" && i.system.quantity > 0)
+      .map(i => ({ i, usos: usosDe(i.system.sourceId).filter(u => !u.narrador || game.user.isGM) }))
+      .filter(x => x.usos.length)
+      .map(({ i, usos }) => ({ id: i.id, nome: i.name, quantidade: i.system.quantity, usos, velocidade: destreza(actor), jeito: [...new Set(usos.map(u => u.jeito))].join(" ou "), efeito: catalogo[i.system.sourceId]?.veneno?.efeito ?? "" }))
+      .sort((a, b) => a.nome.localeCompare(b.nome));
+  }
+
+  static async _onUsarConsumivel(event, target) {
+    event.preventDefault();
+    const actor = this.combatant.actor, item = actor?.items.get(target.dataset.itemId);
+    if (!item) return;
+    const usos = usosDe(item.system.sourceId).filter(u => !u.narrador || game.user.isGM);
+    const v = await tela.perguntar(item.name, [{ k: "uso", rotulo: "Como você vai usar?", opcoes: usos.map(u => [u.k, `${u.rotulo} (${u.jeito})`]), sugerida: usos[0].k }],
+      { movel: true, texto: usos.length === 1 ? usos[0].texto + " Será a sua ação do turno." : "Será a sua ação do turno.", confirmar: "Escolher" });
+    if (!v) return;
+    const u = usos.find(x => x.k === v.uso), speed = destreza(actor);
+    const valor = (k) => { const i = actor.items.find(x => x.system.sourceId === k); return i ? getEffectiveTraitValue(actor, k, i.system.value || 0).value : 0; };
+    if (await this.combatant.selectManeuver({
+      itemId: item.id, name: `${item.name} • ${u.rotulo}`, speed, speedTiebreaker: calculateSpeedTiebreaker(speed, valor("wits"), valor("perception")),
+      damage: 0, movement: 0, category: "", chiCost: 0, willpowerCost: 0, notes: u.texto, uso: u.k,
+    }) === false) return;
+    ui.combat?.render();
+    await this.close();
   }
 
   /** @override */

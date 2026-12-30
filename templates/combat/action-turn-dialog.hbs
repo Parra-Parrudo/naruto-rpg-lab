@@ -15,7 +15,7 @@
     <div class="nrpg-maneuver-card nrpg-maneuver-preview">
       <div class="nrpg-maneuver-row">
         <span class="nrpg-maneuver-name">{{maneuver.name}}</span>
-        <span class="nrpg-maneuver-category">{{maneuver.category}}</span>
+        <span class="nrpg-maneuver-category">{{categoria}}</span>
 
         <div class="nrpg-maneuver-stats-inline">
           <span class="nrpg-stat-inline" title="{{localize 'NARUTO_RPG.Combat.Speed'}}">
@@ -81,9 +81,9 @@
       <i class="fas fa-check-circle"></i>
       <span>{{localize "NARUTO_RPG.Combat.ManeuverRevealed"}}</span>
     </div>
-    <button type="button" class="nrpg-action-btn nrpg-roll-btn" data-action="rollManeuver">
-      <i class="fas fa-dice"></i>
-      {{localize "NARUTO_RPG.Combat.RollManeuver"}}
+    <button type="button" class="nrpg-action-btn nrpg-roll-btn" data-action="rollManeuver" {{#if rolou}}disabled{{/if}}>
+      <i class="fas {{#if rolou}}fa-check{{else}}fa-dice{{/if}}"></i>
+      {{#if rolou}}Já rolado{{else}}{{rotuloRolar}}{{/if}}
     </button>
     {{/if}}
 

@@ -2,11 +2,11 @@
 import {catalogo} from './loja.mjs'
 export const definicoes=Object.fromEntries(Object.values(catalogo).filter(x=>x.veneno).map(x=>[x.veneno.id,{...x.veneno,nome:x.nome.split(' · ')[0]}]))
 export const grave=(d,s)=>d.basico?s.preso:s.veneno>=d.limiar
-export function expor(lista,id){
+export function expor(lista,id,{apos,via}={}){
  const d=definicoes[id]
  if(!Object.hasOwn(definicoes,id))throw Error('Veneno desconhecido.')
  const out=structuredClone(lista),e=out.find(x=>x.id===id)
- if(!e)out.push({id,vitima:0,veneno:0,vitorias:0,preso:false,ultima:''})
+ if(!e)out.push({id,vitima:0,veneno:0,vitorias:0,preso:false,ultima:'',...(apos?{apos}:{}),...(via?{via}:{})})
  else if(!d.basico)e.veneno++
  return out
 }

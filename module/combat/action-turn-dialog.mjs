@@ -1,4 +1,5 @@
-import {tipoCarta} from './vinculos.mjs'
+import {tipoCarta,jaRolou,usarCarta,registrarGolpe,alvoNoCombate,absorcao,distancia} from './vinculos.mjs';
+import {tela} from '../motor/janela.mjs';
 import {pedirRolagem} from "../motor/foundry.mjs";
 /**
  * Naruto RPG Action Turn Dialog
@@ -92,6 +93,9 @@ export class ActionTurnDialog extends foundry.applications.api.HandlebarsApplica
       maneuver: maneuver,
       hasManeuver: !!maneuver,
       isRevealed: isRevealed,
+      rolou: jaRolou(this.combatant),
+      rotuloRolar: tipoCarta(this.combatant) || maneuver?.uso ? "Usar a carta" : game.i18n.localize("NARUTO_RPG.Combat.RollManeuver"),
+      categoria: maneuver?.uso ? "Consumível" : maneuver?.category ? game.i18n.localize(CONFIG.NARUTO_RPG.maneuverCategories?.[maneuver.category] ?? "NARUTO_RPG.Maneuver.Categories.other") : "",
       actionStatus: actionStatus,
       canReveal: actionStatus === ACTION_STATUS.ACTING && !isRevealed,
       canSkip: actionStatus === ACTION_STATUS.ACTING || actionStatus === ACTION_STATUS.REVEALED,
@@ -199,8 +203,13 @@ export class ActionTurnDialog extends foundry.applications.api.HandlebarsApplica
    * @this {ActionTurnDialog}
    */
   static async _onRollManeuver(event, target) {
-    if(tipoCarta(this.combatant))return ui.notifications.info("Revele a carta e use o botão da técnica no chat.");
     event.preventDefault();
+    const p = this.combatant;
+    if (jaRolou(p)) return ui.notifications.info("Esta carta já foi rolada. O Narrador pode desfazer pelo ícone no resultado.");
+    if (tipoCarta(p) || p.selectedManeuver?.uso) {
+      try { await usarCarta(p); } catch (err) { ui.notifications.warn(err.message); }
+      return;
+    }
 
     const selectedManeuver = this.combatant.selectedManeuver;
     if (!selectedManeuver) {
@@ -223,11 +232,30 @@ export class ActionTurnDialog extends foundry.applications.api.HandlebarsApplica
       ui.notifications.info(game.i18n.localize("NARUTO_RPG.NoDamageRoll"));
       return;
     }
+    // Alvo: quem está marcado no mapa ou, sem ninguém marcado, quem o jogador escolher
+    let alvo = alvoNoCombate(this.combat, game.user.targets.first()?.document);
+    if (rollOptions.isDamageRoll !== false && !game.user.targets.first()) {
+      const vivos = Array.from(this.combat.combatants).filter(b => b.id !== p.id && !b.isDefeated && b.token?.object && (!b.hidden || game.user.isGM));
+      if (vivos.length) {
+        const v = await tela.perguntar("Quem você ataca?", [{ k: "id", opcoes: [...vivos.map(b => [b.id, b.name + (distancia(p, b) === null ? "" : " • " + distancia(p, b) + " hex")]), ["", "Rolar sem alvo"]] }], { movel: true });
+        if (!v) return;
+        alvo = this.combat.combatants.get(v.id);
+        if (alvo) { alvo.token.object.setTarget(true, { releaseOthers: true }); rollOptions.targetName = alvo.name; rollOptions.targetSoak = 0; }
+      }
+    }
+    // Absorção com a carta de Bloqueio já revelada (Básico p. 86)
+    if (alvo && rollOptions.targetSoak != null) rollOptions.targetSoak = absorcao(alvo);
     const rollData = await NarutoRpgRollDialog.create(actor, rollOptions);
 
     if (rollData) {
-      await executeRoll(rollData);
-      await gastarArremesso(actor, rollOptions, rollData);
+      if (jaRolou(p)) return;
+      const msg = await executeRoll(rollData);
+      const gastos = await gastarArremesso(actor, rollOptions, rollData);
+      if (msg) await registrarGolpe(p, msg, {
+        alvo: alvo?.id ?? null, dano: msg.nrpgResultado.dano, dif: rollData.difficulty,
+        critica: rollData.isDamageRoll && msg.nrpgResultado.critica, armas: rollData.weaponIds ?? [], gastos: gastos ?? [],
+      });
+      this.render();
     }
   }
 

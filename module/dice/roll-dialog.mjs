@@ -634,5 +634,6 @@ export async function executeRoll(rollData) {
     sound: CONFIG.sounds.dice,
   };
   ChatMessage.applyRollMode?.(mensagem, rollData.rollMode ?? game.settings.get("core", "rollMode"));
-  await ChatMessage.create(mensagem);
+  const msg = await ChatMessage.create(mensagem);
+  return msg && Object.assign(msg, { nrpgResultado: { dano: finalSuccesses, critica: isCriticalFailure } });
 }

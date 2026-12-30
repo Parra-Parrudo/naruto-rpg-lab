@@ -1,6 +1,6 @@
 # Roteiro de testes no Forge
 
-Versão testada: **0.9.18.3**. Oitava rodada, com dados por botão, quedas, apresamentos e jutsus de clã. Use só os personagens fictícios da pasta `fichas-de-teste`.
+Versão testada: **0.9.18.5**. Décima rodada, com cartões novos, desfazer, consumíveis e venenos refeitos. Use só os personagens fictícios da pasta `fichas-de-teste`.
 
 Em caso de erro, tire uma foto da tela. Se conseguir, aperte F12, abra a aba **Console** e fotografe as linhas vermelhas.
 
@@ -8,90 +8,88 @@ Em caso de erro, tire uma foto da tela. Se conseguir, aperte F12, abra a aba **C
 
 ### Atualizar o sistema (u1)
 
-1. Publique a versão 0.9.18.3 no GitHub, seguindo o arquivo **1_COMO_PUBLICAR.txt**.
-2. No Bazaar do Forge, atualize só o **naruto-rpg-lab** e abra o mundo LAB Naruto.
+1. Publique a versão 0.9.18.5 no GitHub, seguindo o arquivo **1_COMO_PUBLICAR.txt**.
+2. No Bazaar do Forge, atualize só o **naruto-rpg-lab**, abra o mundo LAB Naruto e aceite a atualização do conteúdo oficial.
 
-**Deve acontecer:** O mundo abre sem mensagem vermelha.
-
-- [ ] Certo
-
-## Dados por botão
-
-### Clicar para rolar (r1)
-
-1. Use as correntes do Uzumaki no Gorou.
-2. Clique em **Rolar** no chat, primeiro pelo Uzumaki e depois pelo Gorou.
-
-**Deve acontecer:** Cada clique rola os dados de um ninja. O resultado da técnica só aparece depois do último.
+**Deve acontecer:** O mundo abre sem mensagem vermelha. O botão **Itens e venenos** sumiu da aba Atores.
 
 - [ ] Certo
 
-### Rolagem automática (r2)
+## Cartões e rolagens
 
-1. Em Configurar Definições, abra **Naruto RPG LAB** e mude **Rolagens dos jutsus** para **Tudo automático**.
-2. Repita as correntes. Depois volte para **Cada um clica para rolar**.
+### Golpe comum (g1)
 
-**Deve acontecer:** No automático, os dados rolam sozinhos, sem botão.
+1. Use uma manobra básica no Gorou pela janela **Sua Vez** e clique em **Rolar Manobra**.
+2. Clique em **Aplicar Dano** no chat.
 
-- [ ] Certo
-
-## Queda e apresamento
-
-### Rasteira (q1)
-
-1. Dê o Foot Sweep a um ninja e ponha o Gorou no hexágono ao lado.
-2. Escolha para o Gorou uma carta mais lenta que a rasteira. Use a rasteira e cause dano.
-3. Repita com o Gorou agindo **antes** da rasteira.
-
-**Deve acontecer:** Na primeira vez, o Gorou perde a ação do turno. Na segunda, a próxima carta dele fica com 2 a menos de Velocidade, só uma vez.
+**Deve acontecer:** Janela e cartão têm as cores novas. Depois de rolar, o botão da janela fica apagado, e o de dano mostra **✓ Dano aplicado**.
 
 - [ ] Certo
 
-### Bear Hug (a1)
+### Desfazer (g2)
 
-1. Ponha o ninja no mesmo hexágono do Gorou. Use o Bear Hug e cause dano.
-2. Passe o turno, faça o Gorou tentar escapar e escolha **Continuar prendendo**.
+1. No golpe do teste anterior, clique na setinha no canto do cartão.
+2. Repita com uma técnica, como o Shadow Hand.
 
-**Deve acontecer:** O Gorou fica preso. No turno novo, o Bear Hug rola dano outra vez, até o limite de turnos do Apresamento.
-
-- [ ] Certo
-
-## Jutsus dos clãs
-
-### Nara: mão de sombra (n1)
-
-1. Prenda o Gorou com o Kage Mane e passe o turno. Escolha **Continuar prendendo**.
-2. Use o **Shadow Hand** no mesmo alvo.
-
-**Deve acontecer:** O Kage Mane continua e a mão de sombra causa dano. No fim do turno, o Gorou tenta escapar de cada um.
+**Deve acontecer:** A Saúde volta, o cartão fica riscado e o botão de rolar volta a funcionar. Nenhum dado rola sozinho. O jogador não vê a setinha.
 
 - [ ] Certo
 
-### Nara: lâmina na sombra (n2)
+### Dados escondidos (g3)
 
-1. Use o **Kagemane Shuriken**. Escolha o Gorou e marque que a lâmina está na mão.
-2. Clique em **Conferir a mira** e confirme.
-3. No turno seguinte, solte o Gorou e repita. Desta vez, mova o Gorou antes de conferir a mira.
+1. Nas configurações do **Dice So Nice**, procure a opção de dados fantasmas para rolagens ocultas (**Show Ghost dice for hidden rolls**) e escolha mostrar a **todos os jogadores**.
+2. Com o jogador, role Furtividade com **Só o Narrador (às cegas)**.
 
-**Deve acontecer:** Na primeira vez, gasta 2 Chakra e prende. Na segunda, o sistema avisa que ele saiu do lugar e sugere cancelar, sem gastar.
-
-- [ ] Certo
-
-### Uzumaki: Correntes Adamantinas (z1)
-
-1. Ponha dois adversários no combate e lance as correntes nos dois.
-2. Passe o turno e continue prendendo.
-
-**Deve acontecer:** Gasta 3 Chakra e mais 1 pelo segundo alvo. Para continuar, gasta só 1 pelos dois.
+**Deve acontecer:** O jogador vê os dados rolarem com **?** nas faces, sem o resultado.
 
 - [ ] Certo
 
-### Aburame: absorver veneno (b1)
+## Loja e lâmina
 
-1. Use a **Absorção de Venenos** em outro ninja.
-2. No turno seguinte, use a mesma carta de novo.
+### Loja (l1)
 
-**Deve acontecer:** O alvo perde 1 de Saúde só na primeira vez. No segundo turno, os sucessos se somam e não gasta Chakra.
+1. No Criador, abra a **Descrição** de um item pela setinha e feche.
+2. Compre um item e aumente a quantidade pelo **+** na mochila.
+
+**Deve acontecer:** A descrição abre e fecha. O saldo acompanha cada clique.
+
+- [ ] Certo
+
+### Kagemane Shuriken (l2)
+
+1. Equipe uma **Kunai · Thorium** na Nara e escolha o Kagemane Shuriken.
+2. Desequipe e tente de novo em outro turno.
+
+**Deve acontecer:** Com a arma equipada, a carta funciona, sem identificar herança. Sem ela, aparece bloqueada.
+
+- [ ] Certo
+
+## Consumíveis e venenos
+
+### Bomba de Fumaça (c1)
+
+1. Dê uma **Bomba de Fumaça** a um ninja. Na escolha de manobras, desça até **Consumíveis** e escolha a bomba.
+2. Na vez dele, revele, use e marque o Gorou.
+
+**Deve acontecer:** O Gorou recebe o ícone de cego. Ele some sozinho depois de 2 turnos. A quantidade na ficha diminui.
+
+- [ ] Certo
+
+### Veneno na arma (v1)
+
+1. Dê a um ninja um **Veneno Tsé-Tsé · Ferimento** e equipe uma arma branca. Use o veneno e escolha **Aplicar em uma arma**.
+2. No turno seguinte, ataque o Gorou com essa arma, cause dano e passe o turno.
+
+**Deve acontecer:** O dano envenena o Gorou. No fim do turno, o chat pede a resistência dele. Se falhar, ele fica sem ação no turno seguinte.
+
+- [ ] Certo
+
+### Aburame trata (v2)
+
+1. Com o Gorou envenenado, use a **Absorção de Venenos**.
+2. No turno seguinte, clique em **Continuar o tratamento**.
+
+**Deve acontecer:** A janela mostra só quem está envenenado. O chat mostra uma barra até 10 sucessos. Continuar não gasta Chakra.
 
 - [ ] Certo
 
@@ -99,14 +97,13 @@ Em caso de erro, tire uma foto da tela. Se conseguir, aperte F12, abra a aba **C
 
 ### Dois computadores (j1)
 
-1. Abra um jogador em janela anônima, com o Uzumaki.
-2. Use as correntes no Gorou.
+1. Com um jogador em janela anônima, faça um golpe comum e use um consumível no Gorou.
 
-**Deve acontecer:** O jogador vê só o botão de rolar do Uzumaki. O do Gorou aparece para o Narrador.
+**Deve acontecer:** O jogador consegue rolar, aplicar o dano e usar o item sem ajuda do Narrador.
 
 - [ ] Certo
 
 ## Impressões de uso
 
-- Rolar por botão ficou bom ou deixou o combate lento?
+- Os consumíveis nas manobras ficaram como você imaginou?
 - Como foi a partida com o amigo? Que jutsus vocês usaram?

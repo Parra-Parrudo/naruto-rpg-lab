@@ -233,7 +233,7 @@ Hooks.on("renderChatMessageHTML", (message, html, data) => {
 
   // Hide interactive buttons for non-owners/non-GMs
   if (!canInteract) {
-    html.querySelectorAll(".reroll-button, .apply-damage-button, .card-buttons button").forEach(btn => {
+    html.querySelectorAll(".apply-damage-button, .card-buttons button").forEach(btn => {
       btn.style.display = "none";
     });
   }
@@ -241,8 +241,21 @@ Hooks.on("renderChatMessageHTML", (message, html, data) => {
   // Apply Damage button handler
   const applyDamageButton = html.querySelector(".apply-damage-button");
   if (applyDamageButton) {
+    const marcas = message.flags?.["naruto-rpg-lab"] ?? {};
+    if (marcas.anulado55 || marcas.golpe55?.aplicado || marcas.dano55) {
+      applyDamageButton.disabled = true;
+      applyDamageButton.classList.add("applied");
+      if (!marcas.anulado55) applyDamageButton.textContent = "✓ Dano aplicado";
+    }
     applyDamageButton.addEventListener("click", async (event) => {
       event.preventDefault();
+      if (applyDamageButton.disabled) return;
+      applyDamageButton.disabled = true;
+      // Em combate, o Narrador grava: Saúde, atordoamento e veneno da arma
+      if (marcas.golpe55?.alvo) {
+        try { await aplicarGolpe(message); } catch (err) { ui.notifications.warn(err.message); applyDamageButton.disabled = false; }
+        return;
+      }
       const card = html.querySelector(".roll-result");
       if (!card) return;
 
@@ -275,7 +288,10 @@ Hooks.on("renderChatMessageHTML", (message, html, data) => {
         return;
       }
 
-      await targetActor.applyDamage(damage);
+      const antes = targetActor.system.resources.health.value;
+      try { await targetActor.applyDamage(damage); }
+      catch { ui.notifications.warn("Peça ao Narrador para aplicar este dano."); applyDamageButton.disabled = false; return; }
+      await message.update({ "flags.naruto-rpg-lab.dano55": { ator: targetActor.uuid, antes, depois: targetActor.system.resources.health.value } });
       
       ui.notifications.info(
         game.i18n.format("NARUTO_RPG.Roll.damageApplied", { 
@@ -283,78 +299,12 @@ Hooks.on("renderChatMessageHTML", (message, html, data) => {
           name: targetActor.name 
         })
       );
-
-      // Disable button after use
-      applyDamageButton.disabled = true;
-      applyDamageButton.classList.add("applied");
     });
   }
-
-  const rerollButton = html.querySelector(".reroll-button");
-  if (!rerollButton) return;
-
-  rerollButton.addEventListener("click", async (event) => {
-    event.preventDefault();
-    const card = html.querySelector(".roll-result");
-    if (!card) return;
-
-    const actorId = card.dataset.actorId;
-    const attributeId = card.dataset.attributeId;
-    const secondTraitId = card.dataset.secondTraitId;
-    const difficulty = parseInt(card.dataset.difficulty) || DIFFICULTY.default;
-    const modifier = parseInt(card.dataset.modifier) || 0;
-    const dicePool = parseInt(card.dataset.dicePool) || 0;
-    const rollTitle = card.dataset.rollTitle || null;
-    const targetTokenId = card.dataset.targetTokenId || null;
-    const targetActorId = card.dataset.targetActorId || null;
-    const targetName = card.dataset.targetName || null;
-    const attributeValue = parseInt(card.dataset.attributeValue) || 0;
-    const attributeName = card.dataset.attributeName || null;
-    const secondTraitValue = parseInt(card.dataset.secondTraitValue) || 0;
-    const secondTraitName = card.dataset.secondTraitName || null;
-    const secondTraitType = card.dataset.secondTraitType || null;
-    const isDamageRoll = card.dataset.isDamageRoll === "true";
-
-    // Parse modifiers from JSON
-    let fixedModifiers = [];
-    let effectModifiers = [];
-    try {
-      const fixedModifiersStr = card.dataset.fixedModifiers;
-      const effectModifiersStr = card.dataset.effectModifiers;
-      if (fixedModifiersStr) fixedModifiers = JSON.parse(fixedModifiersStr);
-      if (effectModifiersStr) effectModifiers = JSON.parse(effectModifiersStr);
-    } catch (e) {
-      console.warn("Naruto RPG | Failed to parse modifiers for reroll", e);
-    }
-
-    const actor = game.actors.get(actorId);
-    if (!actor) {
-      ui.notifications.warn(game.i18n.localize("NARUTO_RPG.Errors.actorNotFound"));
-      return;
-    }
-
-    const rollData = {
-      actor,
-      attribute: attributeId ? { id: attributeId, name: attributeName, value: attributeValue } : null,
-      secondTrait: secondTraitId ? { id: secondTraitId, name: secondTraitName, value: secondTraitValue, type: secondTraitType } : null,
-      difficulty,
-      modifier,
-      fixedModifiers,
-      effectModifiers,
-      dicePool: Math.max(0, dicePool),
-      rollTitle,
-      targetTokenId,
-      targetActorId,
-      targetName,
-      isDamageRoll,
-    };
-
-    await executeRoll(rollData);
-  });
 });
 
 import {instalarCopias} from './helpers/copias.mjs'
-import {instalarVinculos} from './combat/vinculos.mjs'
+import {instalarVinculos,aplicarGolpe} from './combat/vinculos.mjs'
 import {instalarCustos} from './combat/custos.mjs'
 instalarCopias()
 instalarVinculos()

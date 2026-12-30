@@ -285,17 +285,79 @@
 .nrpg-custo-linha.chi i { color: #2f86d1; }
 .nrpg-custo-linha.fv i { color: #b57a00; }
 .nrpg-custo-linha button { flex: none; width: 30px; min-height: 0; height: 26px; margin: 0; padding: 0; font-size: 17px; line-height: 1; }
-.nrpg-rolagem { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; align-items: baseline; }
-.nrpg-rolagem > div, .nrpg-rolagem > b { grid-column: 1 / -1; }
-.nrpg-d { display: inline-block; min-width: 26px; margin: 0 4px 4px 0; padding: 2px 4px; text-align: center; border: 1px solid #7a7a7a; border-radius: 4px; background: #fff; color: #222; }
-.nrpg-d.ok { background: #1f7a3d; border-color: #1f7a3d; color: #fff; font-weight: 700; }
-.nrpg-d.um { background: #b01919; border-color: #b01919; color: #fff; }
-
-/* Rolagens identificadas, nova rolagem do Narrador e botões já usados */
-.nrpg-ctx { display: block; grid-column: 1 / -1; margin: 0; font-style: normal; font-size: 12px; line-height: 1.3; color: #8a3300; font-weight: 600; }
-.nrpg-rolagem { position: relative; }
-.nrpg-rolagem.anulada { opacity: .5; text-decoration: line-through; }
-.nrpg-rerolar { position: absolute; right: 0; bottom: 0; width: 24px; min-height: 0; height: 24px; margin: 0; padding: 0; font-size: 12px; line-height: 1; opacity: .65; }
-.nrpg-rerolar:hover, .nrpg-rerolar:focus-visible { opacity: 1; }
 .nrpg-vinculo button:disabled, [data-v51]:disabled, [data-rolar52]:disabled { opacity: .7; cursor: default; }
 .nrpg-feito { display: block; order: 9; margin: 2px 0 0; font-weight: 700; color: #1f6b38; }
+
+/* ---------- Cartões e janelas de combate com a cara de Naruto (0.9.18.5) ----------
+   Laranja do uniforme, preto quente, pergaminho e o vermelho do selo. */
+.naruto-rpg-lab.chat-card, .nrpg-maneuver-reveal-card, .nrpg-vinculo,
+.naruto-rpg-lab.action-turn-dialog, .naruto-rpg-lab.maneuver-selection-dialog, .naruto-rpg-lab.roll-dialog-window {
+  --nrpg-primary: #e8620c; --nrpg-primary-dark: #a83c00; --nrpg-primary-light: #ff8a3d;
+  --nrpg-secondary: #ffb347; --nrpg-secondary-dark: #a83c00; --nrpg-secondary-light: #ffc98a;
+  --nrpg-background: #1b1512; --nrpg-surface: #281e18; --nrpg-surface-light: #3a2a20;
+  --nrpg-text: #f7ecdc; --nrpg-text-muted: #c9b49c; --nrpg-border: #59402f;
+  --nrpg-success: #f0a020; --nrpg-chi: #6fc3ff; --nrpg-info: #a83c00;
+}
+.naruto-rpg-lab.action-turn-dialog .window-content, .naruto-rpg-lab.maneuver-selection-dialog .window-content { background: #1b1512; }
+.nrpg-stat-inline:nth-child(1) i { color: #ffb347; }
+.nrpg-stat-inline:nth-child(2) i { color: #ff6b4a; }
+.nrpg-stat-inline:nth-child(3) i { color: #e9d8a6; }
+.nrpg-turn-hint { background: #3a2a20; color: #ffc98a; }
+.nrpg-roll-btn, .nrpg-reveal-btn { background: linear-gradient(180deg, #f07a22, #c94f04); color: #fff; }
+.nrpg-roll-btn:hover, .nrpg-reveal-btn:hover { background: #ff8a3d; box-shadow: 0 2px 8px rgba(232, 98, 12, .45); }
+.nrpg-roll-btn:disabled { background: #4a3a30; color: #bda892; box-shadow: none; transform: none; cursor: default; }
+.nrpg-status-revealed { background: #a83c00; }
+.nrpg-revealed-notice { padding: 8px 12px; background: #3a2a20; border-color: #e8620c; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.nrpg-revealed-notice i { font-size: 18px; margin: 0; color: #f0a020; }
+.nrpg-revealed-notice span { color: #ffc98a; }
+.nrpg-consumiveis-titulo { margin: 16px 0 8px; padding: 8px 0 0; border: 0; border-top: 2px solid #e8620c; font-size: 15px; color: #ffc98a; }
+
+.naruto-rpg-lab.chat-card.roll-result, .nrpg-maneuver-reveal-card { background: #fbf4e6; border: 1px solid #1b1512; border-radius: 8px; overflow: hidden; color: #2a1d14; }
+.roll-result .card-header, .nrpg-reveal-header { background: #e8620c; color: #1b1512; border-bottom: 4px solid #1b1512; }
+.roll-result .card-header h3, .nrpg-reveal-title { color: #1b1512; font-weight: 700; font-size: 15px; }
+.roll-result .card-content { padding: 10px 12px 12px; }
+.nrpg-ctx { margin: 0 0 2px; font-size: 13px; line-height: 1.3; color: #8a3300; font-weight: 700; }
+.nrpg-acao { margin: 0 0 8px; font-size: 14px; font-weight: 700; }
+.roll-result .roll-info { margin: 8px 0; }
+.roll-result .roll-trait { background: #1b1512; border-bottom: 3px solid #e8620c; min-width: 72px; }
+.roll-result .roll-trait.modifier { background: #3a2a20; }
+.roll-result .trait-label { color: #f7ecdc; font-size: 12px; }
+.roll-result .trait-value { color: #ffb347; }
+.roll-result .roll-plus { color: #8a6a50; }
+.roll-result .modifiers-section { background: #f1e4cc; font-size: 13px; }
+.roll-result .modifiers-list { color: #4b382a; }
+.roll-result .modifiers-list strong { color: #a83c00; }
+.roll-result .roll-summary { color: #5d4736; font-size: 13px; margin-bottom: 8px; }
+.roll-result .dice-results { background: #f1e4cc; }
+.roll-result .die { background: #fffaf0; border-color: #b9a58c; color: #2a1d14; }
+.roll-result .die.success { background: #e8620c; border-color: #a83c00; color: #fff; }
+.roll-result .die.failure { background: #6e1010; border-color: #6e1010; color: #fff; }
+.roll-result .roll-result-summary, .roll-result.failure .roll-result-summary { background: #ece1cf; padding: 10px; }
+.roll-result.success .roll-result-summary { background: #fde0c4; }
+.roll-result.success .final-result { color: #8a3300; }
+.roll-result.failure .final-result { color: #5d4736; }
+.roll-result.criticalFailure .roll-result-summary { background: #f3d3cd; }
+.roll-result.criticalFailure .final-result, .roll-result .ones-removed { color: #8a1010; }
+.roll-result .ones-removed { font-size: 13px; }
+.roll-result .roll-actions { border-top-color: #dccbb0; }
+.roll-result .apply-damage-button { background: #b3200e; color: #fff; }
+.roll-result .apply-damage-button:hover { background: #d1331f; }
+.roll-result .apply-damage-button:disabled, .roll-result .apply-damage-button.applied { background: #cbbba3; color: #4b382a; }
+.roll-result .reroll-button { border-color: #1b1512; color: #1b1512; min-height: 0; margin: 0; flex: none; }
+.roll-result .reroll-button:hover { background: #1b1512; color: #ffb347; }
+.nrpg-rolar, .nrpg-vinculo button { width: 100%; min-height: 34px; margin: 4px 0 0; padding: 6px 10px; white-space: normal; line-height: 1.25; background: #e8620c; color: #1b1512; border: 1px solid #1b1512; border-radius: 6px; font-weight: 700; }
+.nrpg-rolar:hover, .nrpg-vinculo button:hover { background: #ff8a3d; }
+.nrpg-vinculo button:nth-of-type(n+2) { background: #fbf4e6; }
+.nrpg-vinculo button:nth-of-type(n+2):hover { background: #fde0c4; }
+.nrpg-rolar:disabled, .nrpg-vinculo button:disabled { background: #d9ccb8; color: #5d4736; border-color: #b9a58c; opacity: 1; }
+section.nrpg-vinculo { padding: 10px 12px; background: #fbf4e6; color: #2a1d14; border: 1px solid #1b1512; border-left: 6px solid #e8620c; border-radius: 8px; }
+.nrpg-feito { color: #8a3300; }
+.nrpg-barra { display: block; height: 10px; border-radius: 5px; background: #dccbb0; overflow: hidden; }
+.nrpg-barra i { display: block; height: 100%; background: #e8620c; }
+.nrpg-barra.ruim i { background: #7a1f5c; }
+.anulada { opacity: .5; }
+.anulada, .anulada * { text-decoration: line-through; }
+.nrpg-maneuver-reveal-card .nrpg-maneuver-card-inline { background: #f1e4cc; }
+.nrpg-maneuver-reveal-card .nrpg-stat-inline, .nrpg-maneuver-reveal-card .nrpg-maneuver-name, .nrpg-maneuver-reveal-card .nrpg-combatant-name { color: #2a1d14; }
+.nrpg-maneuver-reveal-card .nrpg-stat-inline i { color: #a83c00; }
+.nrpg-maneuver-reveal-card .nrpg-reveal-uses { color: #5d4736; }

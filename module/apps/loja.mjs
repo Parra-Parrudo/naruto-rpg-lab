@@ -36,6 +36,8 @@ export function montarLoja(root,c){
  .mercado54 article div{flex:1;overflow-wrap:anywhere}
  .mercado54 small{display:block;font-size:12px;color:#455767}
  .mercado54 [role=alert]{color:#952306;font-weight:bold}
+ .mercado54 .seta54{border:0;background:none;padding:2px 0;height:auto;color:#993e09;font-weight:600;font-size:13px}
+ .mercado54 article small{white-space:pre-line}
  .mercado54 [data-add]{background:#ab4109;color:white}
  @media(max-width:650px){.mercado54 .grade54{grid-template-columns:1fr}}
  </style><div class="saldo54" aria-live="polite"></div><div role="alert"></div>
@@ -44,11 +46,24 @@ export function montarLoja(root,c){
  <div><b>Minha mochila</b><div class="rol54"></div><button type="button">Esvaziar</button></div></div>`
  const [busca,so]=root.querySelectorAll('input'),[grupo,ordem]=root.querySelectorAll('select'),[produtos,sacola]=root.querySelectorAll('.rol54'),alerta=root.querySelector('[role=alert]')
  for(const g of new Set(lista.map(x=>x.grupo)))grupo.add(new Option(g,g))
- function linha(pai,x,info,acoes){
+ const ficha=x=>x.arma?'Velocidade '+x.arma.speed+' • Dano '+x.arma.damage+' • Movimento '+x.arma.movement:x.veneno?.efeito
+ const abertas=new Set()
+ const oficial=id=>{const t=game.items?.find?.(i=>i.system?.sourceId===id)?.system.description??'';return t.replace(/<br\s*\/?>|<\/p>/gi,'\n').replace(/<[^>]+>/g,'').replace(/&nbsp;/g,' ').trim()}
+ function linha(pai,x,info,acoes,detalhes,onde){
   const row=document.createElement('article'),nome=document.createElement('div'),b=document.createElement('strong')
   b.textContent=x.nome;nome.append(b)
   row.title=x.id+' • '+x.fonte
   for(const txt of info.filter(Boolean)){const y=document.createElement('small');y.textContent=txt;nome.append(y)}
+  const textos=(detalhes??[]).filter(Boolean)
+  if(textos.length){
+   // Setinha: abre e fecha a descrição do item
+   const chave=onde+x.id,seta=document.createElement('button'),caixa=document.createElement('div');seta.type='button';seta.className='seta54'
+   const pinta=()=>{const a=abertas.has(chave);seta.textContent=(a?'▾':'▸')+' Descrição';seta.setAttribute('aria-expanded',String(a));caixa.hidden=!a}
+   seta.setAttribute('aria-label','Descrição de '+x.nome)
+   for(const txt of textos){const y=document.createElement('small');y.textContent=txt;caixa.append(y)}
+   seta.onclick=()=>{if(abertas.has(chave))abertas.delete(chave);else abertas.add(chave);pinta()}
+   pinta();nome.append(seta,caixa)
+  }
   row.append(nome)
   for(const [s,n,off] of acoes){
    const bt=document.createElement('button');bt.type='button';bt.textContent=s;bt.disabled=!!off
@@ -60,12 +75,14 @@ export function montarLoja(root,c){
   pai.append(row)
  }
  function render(){
-  let gasto=0
+  let gasto=0;const itens=[]
   produtos.replaceChildren();sacola.replaceChildren();alerta.textContent=''
   for(const [id,n] of Object.entries(cesta)){
    const x=catalogo[id],sub=n*preco(x,p);gasto+=sub
-   linha(sacola,x,[n+' × '+x.pacote+' '+x.unidade,moeda(sub),restricao(x,p)],[['−',-1],['×',-n]])
+   itens.push([x,n,sub])
   }
+  const livreSaldo=p.orcamento-gasto
+  for(const [x,n,sub] of itens)linha(sacola,x,[n+' × '+x.pacote+' '+x.unidade,moeda(sub),restricao(x,p)],[['−',-1],['+',1,restricao(x,p)||preco(x,p)>livreSaldo],['×',-n]],[ficha(x),x.uso,oficial(x.base??x.id)],'s')
   if(!sacola.children.length)sacola.textContent='Adicione itens pelo botão +.'
   try{prepararCompra(c)}catch(err){alerta.textContent=err.message}
   const saldo=p.orcamento-gasto
@@ -75,7 +92,7 @@ export function montarLoja(root,c){
    if(grupo.value&&grupo.value!==x.grupo||!norm(x.nome).includes(norm(busca.value)))continue
    const v=preco(x,p),motivo=restricao(x,p)|| (v>saldo?'Saldo insuficiente':'')
    if(so.checked&&motivo)continue
-   linha(produtos,x,[v===null?'Fora da loja':moeda(v)+' · '+x.pacote+' '+x.unidade+' · '+ranks[x.rank],x.arma?'Vel '+x.arma.speed+' / Dano '+x.arma.damage+' / Mov '+x.arma.movement:x.veneno?.efeito,x.uso,motivo],[['+',1,motivo]])
+   linha(produtos,x,[v===null?'Fora da loja':moeda(v)+' · '+x.pacote+' '+x.unidade+' · '+ranks[x.rank],cesta[x.id]?'Na mochila: '+cesta[x.id]*x.pacote:'',motivo],[['+',1,motivo]],[ficha(x),x.uso,oficial(x.base??x.id)],'p')
   }
   if(!produtos.children.length)produtos.textContent='Nenhum item com esse filtro.'
  }

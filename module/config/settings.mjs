@@ -5,7 +5,6 @@
 
 export function registerSettings() {
   for(const [k,n,t,d,h,o] of [
-   ['asuma54','Herança de Asuma',String,'','Concessão do Narrador vinculada ao personagem e à arma. Use o botão no diretório de personagens.'],
    ['orcamento54','Loja • orçamento inicial',Number,-1,'−1 usa um mês de Recursos e 250 Ryo sem Recursos. Zero ou mais define um valor fixo para novas fichas.'],
    ['rank54','Loja • rank inicial',String,'0','Rank da campanha para novas compras.',{'0':'Genin','1':'Chuunin','2':'Jounin'}],
    ['aval54','Loja • exceções de acesso',String,'','IDs separados por vírgula para autorizar compras abaixo do rank neste mundo. O ID aparece ao passar o mouse sobre o produto.'],
