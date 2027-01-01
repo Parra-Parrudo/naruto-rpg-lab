@@ -1,5 +1,6 @@
 // Livro Básico pp. 8–10, 56, 62, 85–88, 91, 96. Expansão, p. 22.
 import {perfis,agarra} from './combate52.mjs'
+import {contar} from './regra-um.mjs'
 export const tecnicas={
  ...Object.fromEntries(Object.entries(perfis).filter(([,x])=>x.tipo).map(([id,x])=>[id,x.tipo])),
  shadow_imitation_technique_kage_mane_no_jutsu:'sombra',
@@ -13,8 +14,8 @@ export const sustento={sombra:0,corrente:1,insetos:1,mao:0,agarre:0,diamante:1}
 export function exigir(ok,msg){if(!ok) throw Error(msg)}
 export function teste(dados,dificuldade=6){
  exigir(Array.isArray(dados)&&dados.every(x=>Number.isInteger(x)&&x>=1&&x<=10)&&Number.isInteger(dificuldade)&&dificuldade>=2&&dificuldade<=10,'Teste inválido')
- const saldo=dados.filter(x=>x>=dificuldade).length-dados.filter(x=>x===1).length
- return {dados,dificuldade,sucessos:Math.max(0,saldo),critica:saldo<0}
+ const {sucessos,critica}=contar(dados,dificuldade)
+ return {dados,dificuldade,sucessos,critica}
 }
 export function disputa(a,b){return {vence:a.sucessos>b.sucessos,empate:a.sucessos===b.sucessos}}
 export function alcance(tipo,a,extra=0){

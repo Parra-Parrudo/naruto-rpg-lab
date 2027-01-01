@@ -1,4 +1,5 @@
-import {tipoCarta,jaRolou,usarCarta,registrarGolpe,alvoNoCombate,absorcao,distancia} from './vinculos.mjs';
+import {pontos551} from './medicao551.mjs'
+import {validarMira551,tipoCarta,jaRolou,usarCarta,registrarGolpe,alvoNoCombate,absorcao,distancia} from './vinculos.mjs';
 import {tela} from '../motor/janela.mjs';
 import {pedirRolagem} from "../motor/foundry.mjs";
 /**
@@ -41,7 +42,8 @@ export class ActionTurnDialog extends foundry.applications.api.HandlebarsApplica
 
     this._onCombatUpdate = this._onCombatUpdate.bind(this);
     Hooks.on("updateCombat", this._onCombatUpdate);
-    Hooks.on("updateCombatant", this._onCombatUpdate);
+    this._onCombatantUpdate = this._onCombatantUpdate.bind(this);
+    Hooks.on("updateCombatant", this._onCombatantUpdate);
   }
 
   /** @override */
@@ -147,10 +149,20 @@ export class ActionTurnDialog extends foundry.applications.api.HandlebarsApplica
     this.render();
   }
 
+  /**
+   * O gancho updateCombatant entrega o combatente, não o combate. Rolar, desfazer e revelar só mudam ele.
+   * @param {Combatant} combatant
+   * @private
+   */
+  _onCombatantUpdate(combatant) {
+    if (combatant.id !== this.combatant.id || combatant.parent?.id !== this.combat.id) return;
+    if (this.rendered && this.combat.currentActingCombatantId === combatant.id) this.render();
+  }
+
   /** @override */
   async close(options = {}) {
     Hooks.off("updateCombat", this._onCombatUpdate);
-    Hooks.off("updateCombatant", this._onCombatUpdate);
+    Hooks.off("updateCombatant", this._onCombatantUpdate);
     return super.close(options);
   }
 
@@ -226,6 +238,19 @@ export class ActionTurnDialog extends foundry.applications.api.HandlebarsApplica
       return;
     }
 
+    const mira=selectedManeuver.mira551
+    let pontos
+    if(mira){
+      const error=validarMira551(p)
+      if(error)return ui.notifications.warn(error)
+      const b=this.combat.combatants.get(mira.alvo)
+      pontos=pontos551(p,b)
+      if(pontos!==mira.pontos){
+        const v=await tela.perguntar('Confira a trajetória',[{k:'livre',rotulo:'Ainda vejo o alvo sem obstáculos',marca:true}],{movel:true,confirmar:'Prosseguir'})
+        if(!v?.livre)return
+      }
+      b.token?.object?.setTarget(true,{releaseOthers:true})
+    }
     const rollOptions = selectedManeuver.motor ? await pedirRolagem(actor,selectedManeuver.motor,maneuver.name) : prepareManeuverRollData(actor, maneuver);
     if (rollOptions === undefined) return;
     if (!rollOptions) {
@@ -234,7 +259,11 @@ export class ActionTurnDialog extends foundry.applications.api.HandlebarsApplica
     }
     // Alvo: quem está marcado no mapa ou, sem ninguém marcado, quem o jogador escolher
     let alvo = alvoNoCombate(this.combat, game.user.targets.first()?.document);
-    if (rollOptions.isDamageRoll !== false && !game.user.targets.first()) {
+    if(mira){
+      alvo=this.combat.combatants.get(mira.alvo)
+      rollOptions.targetName=alvo.name
+      rollOptions.targetSoak=absorcao(alvo)
+    }else if (rollOptions.isDamageRoll !== false && !game.user.targets.first()) {
       const vivos = Array.from(this.combat.combatants).filter(b => b.id !== p.id && !b.isDefeated && b.token?.object && (!b.hidden || game.user.isGM));
       if (vivos.length) {
         const v = await tela.perguntar("Quem você ataca?", [{ k: "id", opcoes: [...vivos.map(b => [b.id, b.name + (distancia(p, b) === null ? "" : " • " + distancia(p, b) + " hex")]), ["", "Rolar sem alvo"]] }], { movel: true });
@@ -249,6 +278,12 @@ export class ActionTurnDialog extends foundry.applications.api.HandlebarsApplica
 
     if (rollData) {
       if (jaRolou(p)) return;
+      if(mira){
+        const erro=validarMira551(p)
+        if(erro)return ui.notifications.warn(erro)
+        if(this.combat.currentActingCombatantId!==p.id||!p.maneuverRevealed||pontos!==pontos551(p,alvo)||p.selectedManeuver?.mira551?.alvo!==mira.alvo||rollData.targetTokenId&&rollData.targetTokenId!==alvo.token?.id)return ui.notifications.warn('A vez ou o alvo mudou. Reabra a rolagem.')
+        Object.assign(rollData,{targetActorId:alvo.actor.id,targetName:alvo.name,targetTokenId:alvo.token?.id??null})
+      }
       const msg = await executeRoll(rollData);
       const gastos = await gastarArremesso(actor, rollOptions, rollData);
       if (msg) await registrarGolpe(p, msg, {

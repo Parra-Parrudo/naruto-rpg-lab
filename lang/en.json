@@ -432,16 +432,9 @@
         "Name": "Show Combat Animations",
         "Hint": "Display animations during combat actions."
       },
-      "OnesRemoveSuccesses": {
-        "Name": "Ones Remove Successes",
-        "Hint": "Each die showing 1 removes one success from the roll."
-      },
-      "CriticalFailureRule": {
-        "Name": "Critical Failure Rule",
-        "Hint": "Determines when a roll is considered a critical failure.",
-        "MoreOnesThanSuccesses": "More 1s than successes (and no net successes)",
-        "OnesWithNoSuccesses": "Any 1s with no successes",
-        "Disabled": "Disabled"
+      "FalhaCriticaRevisada": {
+        "Name": "Revised Critical Failure",
+        "Hint": "When on, a critical failure only happens when no die succeeds and at least one die shows a 1. If there were successes that the 1s cancelled, the result is a simple failure."
       },
       "HidePlayerManeuversFromGM": {
         "Name": "Hide Player Maneuvers from GM",

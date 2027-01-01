@@ -2,7 +2,7 @@
 
 Versão **experimental** do sistema Naruto RPG para **Foundry VTT 13**, usada para testar as novas regras antes de elas chegarem ao sistema principal.
 
-**Versão atual: 0.9.18.4 (loja, venenos e rolagens identificadas).** Use só em um mundo novo, com personagens fictícios. Ela tem ID próprio (`naruto-rpg-lab`) e não substitui o sistema `naruto-rpg`. Não há migração entre os dois.
+**Versão atual: 0.9.18.6 (projéteis com alvo e esquiva, Falha Crítica Revisada).** Use só em um mundo novo, com personagens fictícios. Ela tem ID próprio (`naruto-rpg-lab`) e não substitui o sistema `naruto-rpg`. Não há migração entre os dois.
 
 ## Instalar no Forge
 
@@ -47,6 +47,25 @@ Também funciona pela tela de Setup do Foundry: **Game Systems → Install Syste
 - Ficha no formato NRPG2, com prévia em português, backup e proteção do que evoluiu na mesa.
 - Dinheiro e quantidade de itens editáveis na ficha.
 - Pular Turno e pedidos de jogadores executados pelo Narrador.
+
+### Novidades da 0.9.18.6
+
+- Chakra Ball e Cutting Slash: o ninja declara o alvo ao revelar a carta. O sistema confere o alcance.
+- Salto mais rápido pode evitar o projétil. Cada jogador rola os próprios dados.
+- Kunais e outros projéteis: quem salta confirma que o ataque é contra ele e rola a esquiva.
+- Nova opção do mundo: Falha Crítica Revisada, desligada por padrão. Vale para todas as rolagens.
+- Falha crítica no dano tira 2 de Velocidade da próxima carta também nas técnicas.
+- Desfazer devolve o botão da janela Sua Vez, mesmo antes de aplicar o dano.
+
+### Novidades da 0.9.18.5
+
+- Consumíveis aparecem embaixo das manobras. O item vira a carta do turno e o efeito é aplicado pelo cartão do chat.
+- Venenos em arma, gás, toque e ingestão. A resistência é pedida sozinha no fim do turno.
+- O Narrador desfaz uma ação pelo ícone no cartão. O botão volta a funcionar.
+- Todas as rolagens usam o mesmo cartão, com cores de Naruto. Golpes comuns rolam uma vez por turno, atordoam e contam o Bloqueio.
+- Tratamento do Aburame com barra de progresso e um clique para continuar.
+- Kagemane Shuriken: basta uma arma de arremesso de Thorium equipada.
+- Loja com descrição que abre e fecha, e botão + na mochila.
 
 ### Novidades da 0.9.18.4
 

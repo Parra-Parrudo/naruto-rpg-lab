@@ -1,6 +1,6 @@
 # Roteiro de testes no Forge
 
-Versão testada: **0.9.18.5**. Décima rodada, com cartões novos, desfazer, consumíveis e venenos refeitos. Use só os personagens fictícios da pasta `fichas-de-teste`.
+Versão testada: **0.9.18.6**. Décima primeira rodada, com desfazer corrigido, Falha Crítica Revisada, projéteis e esquiva. Use só os personagens fictícios da pasta `fichas-de-teste`.
 
 Em caso de erro, tire uma foto da tela. Se conseguir, aperte F12, abra a aba **Console** e fotografe as linhas vermelhas.
 
@@ -8,88 +8,59 @@ Em caso de erro, tire uma foto da tela. Se conseguir, aperte F12, abra a aba **C
 
 ### Atualizar o sistema (u1)
 
-1. Publique a versão 0.9.18.5 no GitHub, seguindo o arquivo **1_COMO_PUBLICAR.txt**.
-2. No Bazaar do Forge, atualize só o **naruto-rpg-lab**, abra o mundo LAB Naruto e aceite a atualização do conteúdo oficial.
+1. Publique a versão 0.9.18.6 no GitHub, seguindo o arquivo **1_COMO_PUBLICAR.txt**.
+2. No Bazaar do Forge, atualize só o **naruto-rpg-lab** e abra o mundo LAB Naruto.
 
-**Deve acontecer:** O mundo abre sem mensagem vermelha. O botão **Itens e venenos** sumiu da aba Atores.
-
-- [ ] Certo
-
-## Cartões e rolagens
-
-### Golpe comum (g1)
-
-1. Use uma manobra básica no Gorou pela janela **Sua Vez** e clique em **Rolar Manobra**.
-2. Clique em **Aplicar Dano** no chat.
-
-**Deve acontecer:** Janela e cartão têm as cores novas. Depois de rolar, o botão da janela fica apagado, e o de dano mostra **✓ Dano aplicado**.
+**Deve acontecer:** O mundo abre sem mensagem vermelha.
 
 - [ ] Certo
 
-### Desfazer (g2)
+## Desfazer e falha crítica
 
-1. No golpe do teste anterior, clique na setinha no canto do cartão.
-2. Repita com uma técnica, como o Shadow Hand.
+### Desfazer antes do dano (g1)
 
-**Deve acontecer:** A Saúde volta, o cartão fica riscado e o botão de rolar volta a funcionar. Nenhum dado rola sozinho. O jogador não vê a setinha.
+1. Com um ninja lento e outro rápido, interrompa o lento, termine a ação do rápido e volte ao lento.
+2. Role o dano do lento e clique na setinha do cartão **antes** de aplicar o dano.
 
-- [ ] Certo
-
-### Dados escondidos (g3)
-
-1. Nas configurações do **Dice So Nice**, procure a opção de dados fantasmas para rolagens ocultas (**Show Ghost dice for hidden rolls**) e escolha mostrar a **todos os jogadores**.
-2. Com o jogador, role Furtividade com **Só o Narrador (às cegas)**.
-
-**Deve acontecer:** O jogador vê os dados rolarem com **?** nas faces, sem o resultado.
+**Deve acontecer:** O botão **Rolar Manobra** da janela Sua Vez volta a funcionar. Nenhum dado rola sozinho.
 
 - [ ] Certo
 
-## Loja e lâmina
+### Falha Crítica Revisada (g2)
 
-### Loja (l1)
+1. Nas configurações do sistema, ative **Falha Crítica Revisada**.
+2. Faça várias rolagens com poucos dados, na ficha e no combate.
 
-1. No Criador, abra a **Descrição** de um item pela setinha e feche.
-2. Compre um item e aumente a quantidade pelo **+** na mochila.
-
-**Deve acontecer:** A descrição abre e fecha. O saldo acompanha cada clique.
+**Deve acontecer:** Só aparece falha crítica quando nenhum dado teve sucesso e saiu pelo menos um 1.
 
 - [ ] Certo
 
-### Kagemane Shuriken (l2)
+## Projéteis
 
-1. Equipe uma **Kunai · Thorium** na Nara e escolha o Kagemane Shuriken.
-2. Desequipe e tente de novo em outro turno.
+### Declarar o alvo (p1)
 
-**Deve acontecer:** Com a arma equipada, a carta funciona, sem identificar herança. Sem ela, aparece bloqueada.
+1. Dê **Chakra Ball** a um ninja. Na vez dele, revele a carta longe demais do Gorou.
+2. Aproxime o ninja e revele de novo.
 
-- [ ] Certo
-
-## Consumíveis e venenos
-
-### Bomba de Fumaça (c1)
-
-1. Dê uma **Bomba de Fumaça** a um ninja. Na escolha de manobras, desça até **Consumíveis** e escolha a bomba.
-2. Na vez dele, revele, use e marque o Gorou.
-
-**Deve acontecer:** O Gorou recebe o ícone de cego. Ele some sozinho depois de 2 turnos. A quantidade na ficha diminui.
+**Deve acontecer:** Longe demais, o sistema avisa e não gasta Chakra. No alcance, o chat mostra o alvo e a distância.
 
 - [ ] Certo
 
-### Veneno na arma (v1)
+### Saltar o projétil (p2)
 
-1. Dê a um ninja um **Veneno Tsé-Tsé · Ferimento** e equipe uma arma branca. Use o veneno e escolha **Aplicar em uma arma**.
-2. No turno seguinte, ataque o Gorou com essa arma, cause dano e passe o turno.
+1. Faça o Gorou escolher **Jump**, mais rápido que a Chakra Ball contra ele.
+2. Depois que a Chakra Ball for revelada, interrompa, revele o Jump e escolha **Evitar o projétil**.
 
-**Deve acontecer:** O dano envenena o Gorou. No fim do turno, o chat pede a resistência dele. Se falhar, ele fica sem ação no turno seguinte.
+**Deve acontecer:** Cada um rola seus dados. Se o Gorou vencer ou empatar, não há dano. Se perder, o atacante rola o dano sem pagar de novo.
 
 - [ ] Certo
 
-### Aburame trata (v2)
+### Saltar uma kunai (p3)
 
-1. Com o Gorou envenenado, use a **Absorção de Venenos**.
-2. No turno seguinte, clique em **Continuar o tratamento**.
+1. Repita com um **Arremesso** de kunai contra o Gorou.
+2. No salto, escolha **Evitar: é um projétil contra mim**.
 
-**Deve acontecer:** A janela mostra só quem está envenenado. O chat mostra uma barra até 10 sucessos. Continuar não gasta Chakra.
+**Deve acontecer:** A esquiva é rolada do mesmo jeito. Aqui, se ele esquivar, só não aplique o dano.
 
 - [ ] Certo
 
@@ -97,13 +68,8 @@ Em caso de erro, tire uma foto da tela. Se conseguir, aperte F12, abra a aba **C
 
 ### Dois computadores (j1)
 
-1. Com um jogador em janela anônima, faça um golpe comum e use um consumível no Gorou.
+1. Com um jogador em janela anônima, repita o teste do salto: o Narrador ataca e o jogador salta.
 
-**Deve acontecer:** O jogador consegue rolar, aplicar o dano e usar o item sem ajuda do Narrador.
+**Deve acontecer:** O jogador interrompe, escolhe a esquiva e rola os próprios dados sem ajuda.
 
 - [ ] Certo
-
-## Impressões de uso
-
-- Os consumíveis nas manobras ficaram como você imaginou?
-- Como foi a partida com o amigo? Que jutsus vocês usaram?

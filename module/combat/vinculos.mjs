@@ -1,3 +1,5 @@
+import {contar} from '../motor/regra-um.mjs'
+import {perfis551,alcance551,conferirTrajeto,conferirSalto} from '../motor/projeteis551.mjs'
 import {resolverVeneno,ativos,atualizar,impede,vencidos,vencer,temEfeito,retirarEfeito,fotoEfeitos,restaurarEfeitos,porEfeito,envenenar,nomeVeneno,barra,chaveTurno} from './mesa54.mjs'
 import {usoDaCarta,escolherUso,resolverUso,venenoDaArma} from './usos55.mjs'
 import {catalogo} from '../motor/catalogo54.mjs'
@@ -78,16 +80,8 @@ export function absorcao(p,ignoraBloqueio=false){
  const v=perfil(p),b=!ignoraBloqueio&&p.maneuverRevealed&&idItem(obter(p))==='block'
  return (p.actor.getEffectiveSoak?.()??v.stamina)+(b?v.block:0)
 }
-export function distancia(a,b){
- try{
-  const A=a.token,B=b.token,g=A?.parent?.grid
-  if(!g||A.parent.id!==B?.parent?.id)return null
-  const meio=t=>({x:t.x+(t.width??1)*g.sizeX/2,y:t.y+(t.height??1)*g.sizeY/2})
-  const m=g.measurePath([meio(A),meio(B)])
-  const n=g.isGridless?Math.round(m.distance/(g.distance||1)):m.spaces
-  return Number.isFinite(n)?n:null
- }catch{return null}
-}
+import {distancia,pontos551} from './medicao551.mjs'
+export {distancia}
 export async function rolar(n,d=6){
  exigir(Number.isInteger(n)&&n>=0&&n<=200,'Parada fora da faixa')
  if(!n)return teste([],d)
@@ -114,7 +108,7 @@ const corpoDados=partes=>(partes?.caixas?.length?'<div class="roll-info">'+parte
 const dividir=(rotulo,ctx)=>{const [tecnica,quem]=(ctx??'').split(' • ');return {titulo:quem?tecnica:rotulo.split(' • ')[0],quem:quem??ctx??'',acao:quem||ctx?rotulo.split(' • ')[0]:''}}
 const topo=(rotulo,ctx,botao='')=>{const d=dividir(rotulo,ctx);return '<div class="card-header"><h3>'+esc(d.titulo)+'</h3>'+botao+'</div><div class="card-content">'+(d.quem?'<p class="nrpg-ctx">'+esc(d.quem)+'</p>':'')+(d.acao?'<p class="nrpg-acao">'+esc(d.acao)+'</p>':'')}
 const cartaoDados=(rotulo,t,ctx,partes)=>{
-  const uns=t.dados.filter(x=>x===1).length,ok=t.dados.filter(x=>x>=t.dificuldade).length,fora=Math.min(uns,ok)
+  const {anulados:fora}=contar(t.dados,t.dificuldade)
   const faces=t.dados.map(x=>'<span class="die d10'+(x>=t.dificuldade?' success':x===1?' failure':'')+'">'+x+'</span>').join('')||'<em>sem dados</em>'
   const tipo=t.critica?'criticalFailure':t.sucessos?'success':'failure'
   return '<div class="naruto-rpg-lab chat-card roll-result nrpg-rolagem '+tipo+'">'+topo(rotulo,ctx,'<button type="button" class="reroll-button" title="Desfazer (só o Narrador vê)" aria-label="Desfazer"><i class="fas fa-rotate-left"></i></button>')+corpoDados(partes)
@@ -328,8 +322,8 @@ async function resolver(c,s,p,q,roll,log,dados,registrar,u,presos){
  exigir(!rep||rep.item===m.id,'Para continuar prendendo, a carta precisa ser a mesma.')
  if(agarra(t))exigir(a.grab>0,'É preciso ter Apresamento.')
  let foco=''
- const teste_=async(quem,rotulo,n,d=6,min=0,partes)=>{
-  const ctx=cena(c,curto(m.name??regra?.nome),p.name,foco);n=parada(quem,n,min)
+ const teste_=async(quem,rotulo,n,d=6,min=0,partes,contexto)=>{
+  const ctx=contexto??cena(c,curto(m.name??regra?.nome),p.name,foco);n=parada(quem,n,min)
   partes=completar(partes??partesDe(quem,rotulo,n),n,min)
   const x=await roll(n,d,{p:quem,rotulo,ctx,partes});dados.push({p:quem,rotulo,ctx,partes,t:x});return x
  }
@@ -364,9 +358,21 @@ async function resolver(c,s,p,q,roll,log,dados,registrar,u,presos){
    log.push(z.sucessos?'O Genjutsu se rompe. Remova a ilusão afetada.':'Não percebeu a ilusão.')
   }else if(q.projetil){
    const at=sujeito(c,c.interruptionStack.at(-1))
-   exigir(vivo(at)&&p.selectedManeuverSpeed>at.selectedManeuverSpeed,'Interrompa um projétil mais lento dirigido a você.')
-   const x=perfil(at),ataque=await teste_(at,'Projétil • Raciocínio + Focus',x.wits+x.focus),salto=await teste_(p,'Esquiva • Destreza + Esportes',a.dexterity+a.athletics)
-   log.push(disputa(ataque,salto).vence?'Projétil acertou. Encerre o salto e resolva o dano na carta do atacante.':'Esquivou do projétil. Não aplique dano.')
+   exigir(vivo(at)&&at.maneuverRevealed&&!jaRolou(at),'Interrompa um projétil revelado antes do dano.')
+   const id=idItem(obter(at)),declaracao=at.selectedManeuver?.mira551,declarado=perfis551[id]==='chakra'
+   // Kunais, flechas e técnicas sem perfil próprio: quem salta confirma que é um projétil contra ele (Básico p. 54)
+   exigir(declarado||q.manual===true,'Esta carta ainda não possui esquiva automática. Confirme que é um projétil contra você.')
+   const erro=conferirSalto({declaracao:declarado?declaracao:{id,turno:r,alvo:p.id},turno:r,id,alvo:p.id,velocidade:p.selectedManeuverSpeed,ataque:at.selectedManeuverSpeed})
+   exigir(!erro,erro)
+   const trajeto=declarado?validarMira551(at):''
+   exigir(!trajeto, trajeto)
+   foco=at.name
+   const x=perfil(at),rot='Projétil • Raciocínio + Focus',def='Esquiva • Destreza + Esportes'
+   const ataque=await teste_(at,rot,x.wits+x.focus,6,0,partesDe(at,rot),cena(c,curto(obter(at).name??at.selectedManeuver.name),at.name,p.name))
+   const salto=await teste_(p,def,a.dexterity+a.athletics,6,0,partesDe(p,def))
+   // Sem declaração, a carta pode ter outros alvos: o ataque não é encerrado
+   if(declarado&&!disputa(ataque,salto).vence)s.usos.push(at.id)
+   log.push(disputa(ataque,salto).vence?'Projétil acertou. Encerre o salto e resolva o dano na carta do atacante.':'Esquivou do projétil. Não aplique dano. Ele segue em linha reta até o fim do alcance.')
   }else log.push('Faça o movimento do salto no mapa.')
   s.usos.push(p.id);return
  }
@@ -408,6 +414,7 @@ async function resolver(c,s,p,q,roll,log,dados,registrar,u,presos){
    exigir(Number.isInteger(mais)&&mais>=0&&mais<=100,'Absorção inválida.')
    const bruto=getEffectiveManeuverStat(p.actor,m,'damage',a.intelligence+a.focus+3).value,abs=absorcao(b)+mais
    const z=await teste_(p,'Dano • '+bruto+' − '+abs+' de Absorção',Math.max(1,bruto-abs),6,1,partesDano(m,a,b,bruto,abs)),d=banquete(z.sucessos,v)
+   if(z.critica)desequilibrar(c,s,p,log)
    log.push('<b>'+esc(b.name)+'</b> perde '+d.saude+' de Saúde e '+d.chakra+' de Chakra.')
    sucesso=rep||d.saude>0
    if(d.saude||d.chakra){
@@ -743,6 +750,14 @@ async function escolher(c,p){
  }
  if(t==='kai')return {}
  if(t==='salto'){
+  const atacante=sujeito(c,c.interruptionStack?.at(-1))
+  const mira=atacante?.selectedManeuver?.mira551
+  if(!mira||mira.alvo!==p.id||!atacante.maneuverRevealed||jaRolou(atacante)||p.selectedManeuverSpeed<=atacante.selectedManeuverSpeed){
+   const manual=atacante&&!mira&&atacante.maneuverRevealed&&!jaRolou(atacante)&&p.selectedManeuverSpeed>atacante.selectedManeuverSpeed&&perfis551[idItem(obter(atacante))]!=='chakra'
+   const cedo=atacante&&!atacante.maneuverRevealed
+   const v=await tela.perguntar('Salto',[{k:'modo',rotulo:manual?atacante.name+' revelou '+atacante.selectedManeuver.name+'. O que vai fazer?':'O que vai fazer?',opcoes:[['mover','Saltar no mapa'],...(manual?[['evitar','Evitar: é um projétil contra mim']]:[])]}],{movel:true,...(cedo&&{texto:'Para evitar um projétil, espere '+atacante.name+' revelar a carta e declarar você como alvo.'})})
+   return v?v.modo==='evitar'?{projetil:true,manual:true}:{projetil:false}:null
+  }
   const v=await tela.perguntar('Salto',[{k:'modo',rotulo:'O que vai fazer?',opcoes:[['mover','Saltar no mapa'],['evitar','Evitar o projétil que interrompi']],sugerida:c.interruptionStack?.length?'evitar':'mover'}],{movel:true})
   return v?{projetil:v.modo==='evitar'}:null
  }
@@ -879,6 +894,12 @@ async function ferir(c,s,b,total,log,registrar){
 }
 const ajudaUso={perfil,vivo,distancia,avisar,esc,absorcao,ferir,pagarChakra,veneno:i=>catalogo[i.system.sourceId]?.veneno?.id}
 // ---------- Manobras comuns: a rolagem sai da janela da vez; o dano é aplicado pelo cartão ----------
+// Falha crítica no dano (Básico p. 87): −2 de Velocidade na próxima carta. Golpes múltiplos não acumulam.
+function desequilibrar(c,s,p,log,golpe){
+ if(s.quedas?.some(x=>x.id===p.id&&x.critica&&x.turno===c.round))return
+ s.quedas=[...(s.quedas??[]),{id:p.id,turno:c.round,perde:false,critica:true,...(golpe&&{golpe})}]
+ log.push('Falha crítica: a próxima carta de <b>'+nome(c,p.id)+'</b> perde 2 de Velocidade.')
+}
 export const jaRolou=p=>p?.getFlag?.(ns,'rolou55')===p?.parent?.round+'|'+p?.selectedManeuver?.itemId||!!p?.parent&&estado(p.parent).usos.includes(p.id)
 export const alvoNoCombate=(c,token)=>Array.from(c?.combatants??[]).find(b=>b.token&&token&&b.token.id===token.id)
 export async function registrarGolpe(p,msg,dados){
@@ -894,8 +915,7 @@ async function resolverGolpe(c,q,u){
  try{
   if(q.op==='critica55'){
    exigir(!s.quedas?.some(x=>x.golpe===msg.id),'Falha crítica já aplicada.')
-   s.quedas=[...(s.quedas??[]),{id:p.id,turno:r,perde:false,critica:true,golpe:msg.id}]
-   log.push('Falha crítica: a próxima carta de <b>'+nome(c,p.id)+'</b> perde 2 de Velocidade.')
+   desequilibrar(c,s,p,log,msg.id)
   }else{
    const b=sujeito(c,g.alvo),faces=msg.rolls?.[0]?.dice?.[0]?.results?.map(x=>x.result)
    exigir(!g.aplicado,'O dano já foi aplicado.');exigir(b&&vivo(b),'O alvo está fora de combate.')
@@ -973,6 +993,7 @@ async function ataque52(ctx){
  const golpes=[]
  for(let i=0;i<(f.golpes??1);i++){
   const z=await teste_(p,'Dano'+(f.golpes?' do golpe '+(i+1):'')+' • '+bruto+' − '+abs+' de Absorção',Math.max(1,bruto-abs),6,1,partesDano(m,a,b,bruto,abs))
+  if(z.critica)desequilibrar(c,s,p,log)
   golpes.push(z.sucessos)
  }
  // Breakfall (p. 53): rola sozinho em projeções e tira 1 de dano por sucesso
@@ -996,7 +1017,7 @@ async function ataque52(ctx){
   const modo=queda(f,def,d.total,bloqueou,b.actionStatus==='completed'||s.usos.includes(b.id))
   if(modo){
    const perde=modo==='acao'
-   s.quedas=[...(s.quedas??[]).filter(x=>x.id!==b.id),{id:b.id,turno:r,perde}]
+   s.quedas=[...(s.quedas??[]).filter(x=>x.id!==b.id||x.critica),{id:b.id,turno:r,perde}]
    log.push(perde?'Derrubado antes de agir. Perde a ação deste turno.':'Derrubado. A próxima carta dele perde '+penaQueda(b)+' de Velocidade.'+(penaQueda(b)===1?' (Kippup)':''))
    if(t==='projecao'||f.soAr)log.push('Ajuste as posições no mapa conforme a carta.')
   }
@@ -1056,4 +1077,36 @@ export async function declararLamina(p){
  if(dist>max)return avisar(b.name+' está a '+dist+' hexágonos. Seu alcance é '+max+'.')
  await p.setFlag(ns,'miraLamina52',{r:c.round,item:p.selectedManeuver.itemId,alvo:v.alvo,pos:b.token?{x:b.token.x,y:b.token.y}:null,dist})
  return true
+}
+
+// A declaração é parte da carta. O resultado da esquiva usa s.usos.
+// Ambos já são preservados por foto/voltar.
+export function validarMira551(p){
+ const mira=p.selectedManeuver?.mira551
+ if(!mira)return ''
+ const b=sujeito(p.parent,mira.alvo)
+ if(!vivo(b)||b.actor===p.actor||mira.turno!==p.parent.round||mira.id!==idItem(obter(p)))return 'Alvo ou carta indisponível.'
+ return conferirTrajeto({dist:distancia(p,b)??mira.dist,max:alcance551(mira.id,perfil(p)),livre:mira.livre})
+}
+export async function mirar551(p){
+ const id=idItem(obter(p))
+ if(perfis551[id]!=='chakra')return null
+ const c=p.parent,max=alcance551(id,perfil(p)),naVez=c.currentActingCombatantId===p.id
+ const alvos=Array.from(c.combatants).filter(b=>vivo(b)&&b.actor!==p.actor&&(!b.hidden||game.user.isGM))
+ if(!alvos.length)return avisar('Nenhum alvo disponível.')
+ const campos=[{k:'alvo',rotulo:'Quem recebe o projétil?',opcoes:alvos.map(b=>[b.id,b.name+' • '+(distancia(p,b)??'?')+' hex']),sugerida:alvos.find(b=>b.token?.object&&game.user.targets?.has?.(b.token.object))?.id}]
+ if(alvos.some(b=>distancia(p,b)===null))campos.push({k:'dist',rotulo:'Distância sem medida no mapa',numero:0,min:0})
+ campos.push({k:'livre',rotulo:'Vejo o alvo sem obstáculos',marca:true})
+ const v=await tela.perguntar('Declarar projétil',campos,{movel:true,texto:'Alcance de '+max+' hex. O alvo pode interromper antes do dano.',confirmar:'Declarar'})
+ if(!v)return false
+ if(naVez&&c.currentActingCombatantId!==p.id)return avisar('Alguém interrompeu. Declare o alvo quando a vez voltar.')
+ const b=alvos.find(x=>x.id===v.alvo)
+ if(!b)return avisar('Escolha um alvo válido.')
+ const dist=distancia(p,b)??v.dist,erro=conferirTrajeto({dist,max,livre:v.livre})
+ if(erro)return avisar(erro)
+ return {id,turno:c.round,alvo:b.id,dist,livre:true,pontos:pontos551(p,b)}
+}
+export function avisoMira551(p){
+ const m=p.selectedManeuver?.mira551
+ return m?'<p>Projétil contra <b>'+nome(p.parent,m.alvo)+'</b> • '+m.dist+' hex. Interrompa antes do dano para tentar esquivar.</p>':''
 }

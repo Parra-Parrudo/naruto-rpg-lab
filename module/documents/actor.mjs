@@ -241,30 +241,6 @@ export class NarutoRpgActor extends Actor {
   }
 
   /**
-   * Roll an attribute check
-   * @param {string} attributeKey - The sourceId of the attribute to roll
-   * @returns {Promise<Roll>}
-   */
-  async rollAttribute(attributeKey) {
-    const value = this._getTraitValue(attributeKey);
-    if (value === 0) return null;
-
-    // Find the item to get its name
-    const item = this.items.find(i => i.system.sourceId === attributeKey);
-    const label = item?.name || attributeKey;
-
-    const roll = new Roll(`${value}d10cs>=7`);
-    await roll.evaluate();
-
-    await roll.toMessage({
-      speaker: ChatMessage.getSpeaker({ actor: this }),
-      flavor: label,
-    });
-
-    return roll;
-  }
-
-  /**
    * Apply damage to the actor
    * @param {number} amount - Amount of damage to apply
    * @returns {Promise<Actor>}

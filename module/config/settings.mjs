@@ -20,27 +20,13 @@ export function registerSettings() {
   });
 
 
-  game.settings.register("naruto-rpg-lab", "onesRemoveSuccesses", {
-    name: "NARUTO_RPG.Settings.OnesRemoveSuccesses.Name",
-    hint: "NARUTO_RPG.Settings.OnesRemoveSuccesses.Hint",
+  game.settings.register("naruto-rpg-lab", "falhaCriticaRevisada", {
+    name: "NARUTO_RPG.Settings.FalhaCriticaRevisada.Name",
+    hint: "NARUTO_RPG.Settings.FalhaCriticaRevisada.Hint",
     scope: "world",
     config: true,
     type: Boolean,
-    default: true,
-  });
-
-  game.settings.register("naruto-rpg-lab", "criticalFailureRule", {
-    name: "NARUTO_RPG.Settings.CriticalFailureRule.Name",
-    hint: "NARUTO_RPG.Settings.CriticalFailureRule.Hint",
-    scope: "world",
-    config: true,
-    type: String,
-    choices: {
-      "moreOnesThanSuccesses": "NARUTO_RPG.Settings.CriticalFailureRule.MoreOnesThanSuccesses",
-      "onesWithNoSuccesses": "NARUTO_RPG.Settings.CriticalFailureRule.OnesWithNoSuccesses",
-      "disabled": "NARUTO_RPG.Settings.CriticalFailureRule.Disabled",
-    },
-    default: "moreOnesThanSuccesses",
+    default: false,
   });
 
   game.settings.register("naruto-rpg-lab", "hidePlayerManeuversFromGM", {

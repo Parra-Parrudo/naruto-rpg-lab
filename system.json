@@ -1,8 +1,8 @@
 {
   "id": "naruto-rpg-lab",
-  "title": "Naruto RPG LAB • 0.9.18.4",
+  "title": "Naruto RPG LAB • 0.9.18.6",
   "description": "Sistema não-oficial de RPG baseado no universo Naruto (Naruto RPG + Livro de Expansão) para Foundry VTT. Baseado no sistema Street Fighter RPG de Kirlian Silvestre (MIT).",
-  "version": "0.9.18.4",
+  "version": "0.9.18.6",
   "socket": true,
   "compatibility": {
     "minimum": "13",

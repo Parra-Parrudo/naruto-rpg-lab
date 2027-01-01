@@ -432,16 +432,9 @@
         "Name": "Mostrar Animações de Combate",
         "Hint": "Exibe animações durante ações de combate."
       },
-      "OnesRemoveSuccesses": {
-        "Name": "1s Removem Sucessos",
-        "Hint": "Cada dado mostrando 1 remove um sucesso da rolagem."
-      },
-      "CriticalFailureRule": {
-        "Name": "Regra de Falha Crítica",
-        "Hint": "Determina quando uma rolagem é considerada falha crítica.",
-        "MoreOnesThanSuccesses": "Mais 1s que sucessos (e nenhum sucesso líquido)",
-        "OnesWithNoSuccesses": "Qualquer 1 sem nenhum sucesso",
-        "Disabled": "Desativado"
+      "FalhaCriticaRevisada": {
+        "Name": "Falha Crítica Revisada",
+        "Hint": "Quando ativada, uma falha crítica ocorre somente quando nenhum dado obtiver sucesso e pelo menos um dado apresentar resultado 1. Se houver sucessos posteriormente anulados pelos dados 1, o resultado será uma falha comum. Essa opção reduz a frequência de falhas críticas em personagens mais experientes."
       },
       "HidePlayerManeuversFromGM": {
         "Name": "Esconder Manobras dos Jogadores do GM",

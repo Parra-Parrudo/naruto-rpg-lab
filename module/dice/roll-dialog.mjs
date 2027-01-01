@@ -3,6 +3,7 @@
  * @author Kirlian Silvestre
  */
 
+import { contar } from "../motor/regra-um.mjs";
 import { DIFFICULTY, clampDifficulty } from "../config/constants.mjs";
 import { getEffectiveTraitValue } from "../helpers/effect-helpers.mjs";
 
@@ -535,26 +536,18 @@ export async function executeRoll(rollData) {
 
   const { actor, attribute, secondTrait, difficulty, modifier, fixedModifiers, effectModifiers, dicePool, rollTitle, targetTokenId, targetActorId, targetName, isDamageRoll } = rollData;
 
-  // Get system settings
-  const onesRemoveSuccesses = game.settings.get("naruto-rpg-lab", "onesRemoveSuccesses");
-  const criticalFailureRule = game.settings.get("naruto-rpg-lab", "criticalFailureRule");
-
   // Roll the dice
   const roll = new Roll(`${dicePool}d10`);
   await roll.evaluate();
 
   // Process results
   const dice = roll.terms[0].results.map(r => r.result);
-  let successes = 0;
-  let ones = 0;
+  const { brutos: successes, uns: ones, anulados: onesRemoved, sucessos: finalSuccesses, critica: isCriticalFailure } = contar(dice, difficulty);
 
   const diceResults = dice.map(die => {
     const isSuccess = die >= difficulty;
     const isOne = die === 1;
     const isTen = die === 10;
-
-    if (isSuccess) successes++;
-    if (isOne) ones++;
 
     return {
       value: die,
@@ -564,22 +557,6 @@ export async function executeRoll(rollData) {
       cssClass: isSuccess ? "success" : (isOne ? "failure" : ""),
     };
   });
-
-  // Apply ones removing successes
-  let finalSuccesses = successes;
-  let onesRemoved = 0;
-  if (onesRemoveSuccesses && ones > 0) {
-    onesRemoved = Math.min(ones, successes);
-    finalSuccesses = successes - onesRemoved;
-  }
-
-  // Determine critical failure
-  let isCriticalFailure = false;
-  if (criticalFailureRule === "moreOnesThanSuccesses") {
-    isCriticalFailure = ones > successes && finalSuccesses <= 0;
-  } else if (criticalFailureRule === "onesWithNoSuccesses") {
-    isCriticalFailure = ones > 0 && successes === 0;
-  }
 
   // Determine result type
   let resultType = "failure";
@@ -611,7 +588,7 @@ export async function executeRoll(rollData) {
     finalSuccesses,
     resultType,
     resultLabel,
-    onesRemoveSuccesses,
+    onesRemoveSuccesses: true,
     isCriticalFailure,
     rollTitle: rollTitle || game.i18n.localize("NARUTO_RPG.Roll.title"),
     targetTokenId,

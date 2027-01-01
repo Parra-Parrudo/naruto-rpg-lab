@@ -1,5 +1,5 @@
 import {requisito} from './requisitos54.mjs'
-import {anexar,impedido,podeEscolher,ajustarQueda,tratamento,tipoCarta,declararLamina} from './vinculos.mjs'
+import {mirar551,avisoMira551,anexar,impedido,podeEscolher,ajustarQueda,tratamento,tipoCarta,declararLamina} from './vinculos.mjs'
 import {anexarCusto,custoDaCarta,faltaSaldo,gastar} from './custos.mjs'
 import {declararGian} from "../motor/foundry.mjs";
 /**
@@ -228,6 +228,9 @@ export class NarutoRpgCombatant extends Combatant {
     if(!this.maneuverRevealed){
       const custo=custoDaCarta(this.selectedManeuver),falta=faltaSaldo(this.actor,custo);
       if(falta){ui.notifications.warn(falta+" Use Pular Turno.");return false}
+      const mira551=await mirar551(this)
+      if(mira551===false)return false
+      if(mira551)await this.setFlag(FLAG_SCOPE,COMBATANT_FLAGS.SELECTED_MANEUVER,{...this.selectedManeuver,mira551})
       if(tipoCarta(this)!=='lamina')await gastar(this.actor,custo.chi,custo.fv);
     }
     await this.setFlag(FLAG_SCOPE, COMBATANT_FLAGS.MANEUVER_REVEALED, true);
@@ -272,6 +275,7 @@ export class NarutoRpgCombatant extends Combatant {
     };
 
     if(tipoCarta(this)!=='lamina')anexarCusto(this,messageData);
+    messageData.content+=avisoMira551(this);
     anexar(this,messageData);
     await ChatMessage.create(messageData);
   }
