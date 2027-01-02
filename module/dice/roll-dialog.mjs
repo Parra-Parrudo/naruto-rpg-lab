@@ -3,7 +3,7 @@
  * @author Kirlian Silvestre
  */
 
-import { contar } from "../motor/regra-um.mjs";
+import { contar, contaUm } from "../motor/regra-um.mjs";
 import { DIFFICULTY, clampDifficulty } from "../config/constants.mjs";
 import { getEffectiveTraitValue } from "../helpers/effect-helpers.mjs";
 
@@ -189,9 +189,9 @@ export class NarutoRpgRollDialog extends DialogV2 {
       });
     }
 
-    const modoAtual = game.settings.get("core", "rollMode");
+    const modoAtual = game.settings.get("core", "messageMode");
     return {
-      modos: [["publicroll", "Todos"], ["gmroll", "Eu e o Narrador"], ["blindroll", "Só o Narrador (às cegas)"], ["selfroll", "Só eu"]]
+      modos: [["public", "Todos"], ["gm", "Eu e o Narrador"], ["blind", "Só o Narrador (às cegas)"], ["self", "Só eu"]]
         .map(([id, nome]) => ({ id, nome, atual: id === modoAtual })),
       actor,
       attributes,
@@ -589,6 +589,7 @@ export async function executeRoll(rollData) {
     resultType,
     resultLabel,
     onesRemoveSuccesses: true,
+    contaUm: contaUm(successes, onesRemoved),
     isCriticalFailure,
     rollTitle: rollTitle || game.i18n.localize("NARUTO_RPG.Roll.title"),
     targetTokenId,
@@ -610,7 +611,7 @@ export async function executeRoll(rollData) {
     rolls: [roll],
     sound: CONFIG.sounds.dice,
   };
-  ChatMessage.applyRollMode?.(mensagem, rollData.rollMode ?? game.settings.get("core", "rollMode"));
+  ChatMessage.applyMode(mensagem, rollData.rollMode ?? game.settings.get("core", "messageMode"));
   const msg = await ChatMessage.create(mensagem);
   return msg && Object.assign(msg, { nrpgResultado: { dano: finalSuccesses, critica: isCriticalFailure } });
 }

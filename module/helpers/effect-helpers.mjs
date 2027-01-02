@@ -12,6 +12,7 @@ import {
   isManeuverSpecificEffectType,
   getStatFromManeuverEffectType,
 } from "../effects/effect-types.mjs";
+import { ligados, mudancas } from "../effects/formato.mjs";
 
 /**
  * Collect all roll modifiers from an actor's active effects
@@ -22,10 +23,8 @@ import {
 export function collectRollModifiers(actor, traitSourceId = null) {
   const modifiers = [];
 
-  for (const effect of actor.effects) {
-    if (effect.disabled) continue;
-
-    for (const change of effect.changes) {
+  for (const effect of ligados(actor)) {
+    for (const change of mudancas(effect)) {
       const parsed = parseEffectKey(change.key);
       if (!parsed) continue;
 
@@ -60,15 +59,13 @@ export function collectRollModifiers(actor, traitSourceId = null) {
  * Collect all trait modifiers from an actor's active effects
  * @param {Actor} actor - The actor to collect modifiers from
  * @param {string|null} traitSourceId - Optional trait sourceId to filter modifiers
- * @returns {Array<{traitSourceId: string, value: number, mode: number, effectId: string, effectName: string}>}
+ * @returns {Array<{traitSourceId: string, value: number, mode: string, effectId: string, effectName: string}>}
  */
 export function collectTraitModifiers(actor, traitSourceId = null) {
   const modifiers = [];
 
-  for (const effect of actor.effects) {
-    if (effect.disabled) continue;
-
-    for (const change of effect.changes) {
+  for (const effect of ligados(actor)) {
+    for (const change of mudancas(effect)) {
       const parsed = parseEffectKey(change.key);
       if (!parsed || parsed.type !== EFFECT_TARGET_TYPES.TRAIT) continue;
 
@@ -80,7 +77,7 @@ export function collectTraitModifiers(actor, traitSourceId = null) {
       modifiers.push({
         traitSourceId: parsed.targetId,
         value: value,
-        mode: change.mode,
+        mode: change.type,
         effectId: effect.id,
         effectName: effect.name,
       });
@@ -94,16 +91,14 @@ export function collectTraitModifiers(actor, traitSourceId = null) {
  * Collect all resource max modifiers from an actor's active effects
  * @param {Actor} actor - The actor to collect modifiers from
  * @param {string|null} resourceType - Optional resource type to filter modifiers
- * @returns {Array<{resourceType: string, value: number, mode: number, effectId: string, effectName: string}>}
+ * @returns {Array<{resourceType: string, value: number, mode: string, effectId: string, effectName: string}>}
  */
 const CHAKRA_EXPANDIDO = "chakra_expandido_chakra_kakudai";
 export function collectResourceMaxModifiers(actor, resourceType = null) {
   const modifiers = [];
 
-  for (const effect of actor.effects) {
-    if (effect.disabled) continue;
-
-    for (const change of effect.changes) {
+  for (const effect of ligados(actor)) {
+    for (const change of mudancas(effect)) {
       const parsed = parseEffectKey(change.key);
       if (!parsed || parsed.type !== EFFECT_TARGET_TYPES.RESOURCE_MAX) continue;
 
@@ -115,7 +110,7 @@ export function collectResourceMaxModifiers(actor, resourceType = null) {
       modifiers.push({
         resourceType: parsed.targetId,
         value: value,
-        mode: change.mode,
+        mode: change.type,
         effectId: effect.id,
         effectName: effect.name,
       });
@@ -126,7 +121,7 @@ export function collectResourceMaxModifiers(actor, resourceType = null) {
   if (resourceType === "chi") {
     const item = Array.from(actor.items ?? []).find((i) => i.type === "specialManeuver" && i.system?.sourceId === CHAKRA_EXPANDIDO && !i.getFlag?.("naruto-rpg-lab", "origemManual"));
     const value = item ? Math.min(3, Math.max(0, 20 - (actor.system?.resources?.chi?.max ?? 0))) : 0;
-    if (value) modifiers.push({ resourceType: "chi", value, mode: CONST.ACTIVE_EFFECT_MODES.ADD, effectId: item.id, effectName: item.name });
+    if (value) modifiers.push({ resourceType: "chi", value, mode: "add", effectId: item.id, effectName: item.name });
   }
 
   return modifiers;
@@ -135,7 +130,7 @@ export function collectResourceMaxModifiers(actor, resourceType = null) {
 /**
  * Apply modifiers to a base value based on mode
  * @param {number} baseValue - The base value to modify
- * @param {Array<{value: number, mode: number}>} modifiers - Array of modifiers to apply
+ * @param {Array<{value: number, mode: string}>} modifiers - Array of modifiers to apply
  * @returns {number} The modified value
  */
 export function applyModifiers(baseValue, modifiers) {
@@ -146,13 +141,13 @@ export function applyModifiers(baseValue, modifiers) {
 
   for (const mod of modifiers) {
     switch (mod.mode) {
-      case CONST.ACTIVE_EFFECT_MODES.ADD:
+      case "add":
         additive += mod.value;
         break;
-      case CONST.ACTIVE_EFFECT_MODES.MULTIPLY:
+      case "multiply":
         multiplicative *= mod.value;
         break;
-      case CONST.ACTIVE_EFFECT_MODES.OVERRIDE:
+      case "override":
         override = mod.value;
         break;
     }
@@ -215,10 +210,8 @@ export function getRollModifiersForTraits(actor, traitSourceIds = []) {
   const modifiers = [];
   const addedEffects = new Set();
 
-  for (const effect of actor.effects) {
-    if (effect.disabled) continue;
-
-    for (const change of effect.changes) {
+  for (const effect of ligados(actor)) {
+    for (const change of mudancas(effect)) {
       const parsed = parseEffectKey(change.key);
       if (!parsed) continue;
 
@@ -259,16 +252,14 @@ export function getRollModifiersForTraits(actor, traitSourceIds = []) {
  * @param {Actor} actor - The actor to collect modifiers from
  * @param {string} techniqueId - The technique/category ID (e.g., "punch", "kick")
  * @param {string} stat - The stat to collect modifiers for (speed, damage, movement)
- * @returns {Array<{value: number, mode: number, effectId: string, effectName: string}>}
+ * @returns {Array<{value: number, mode: string, effectId: string, effectName: string}>}
  */
 export function collectManeuverTechniqueModifiers(actor, techniqueId, stat) {
   const modifiers = [];
   const normalizedTechniqueId = techniqueId.toLowerCase();
 
-  for (const effect of actor.effects) {
-    if (effect.disabled) continue;
-
-    for (const change of effect.changes) {
+  for (const effect of ligados(actor)) {
+    for (const change of mudancas(effect)) {
       const parsed = parseEffectKey(change.key);
       if (!parsed) continue;
 
@@ -284,7 +275,7 @@ export function collectManeuverTechniqueModifiers(actor, techniqueId, stat) {
 
       modifiers.push({
         value: value,
-        mode: change.mode,
+        mode: change.type,
         effectId: effect.id,
         effectName: effect.name,
         techniqueId: parsed.targetId,
@@ -300,15 +291,13 @@ export function collectManeuverTechniqueModifiers(actor, techniqueId, stat) {
  * @param {Actor} actor - The actor to collect modifiers from
  * @param {string} maneuverItemId - The maneuver item ID
  * @param {string} stat - The stat to collect modifiers for (speed, damage, movement)
- * @returns {Array<{value: number, mode: number, effectId: string, effectName: string}>}
+ * @returns {Array<{value: number, mode: string, effectId: string, effectName: string}>}
  */
 export function collectManeuverSpecificModifiers(actor, maneuverItemId, stat) {
   const modifiers = [];
 
-  for (const effect of actor.effects) {
-    if (effect.disabled) continue;
-
-    for (const change of effect.changes) {
+  for (const effect of ligados(actor)) {
+    for (const change of mudancas(effect)) {
       const parsed = parseEffectKey(change.key);
       if (!parsed) continue;
 
@@ -324,7 +313,7 @@ export function collectManeuverSpecificModifiers(actor, maneuverItemId, stat) {
 
       modifiers.push({
         value: value,
-        mode: change.mode,
+        mode: change.type,
         effectId: effect.id,
         effectName: effect.name,
         maneuverItemId: parsed.targetId,
@@ -341,7 +330,7 @@ export function collectManeuverSpecificModifiers(actor, maneuverItemId, stat) {
  * @param {Actor} actor - The actor to collect modifiers from
  * @param {Item} maneuver - The maneuver item
  * @param {string} stat - The stat to collect modifiers for (speed, damage, movement)
- * @returns {Array<{value: number, mode: number, effectId: string, effectName: string, source: string}>}
+ * @returns {Array<{value: number, mode: string, effectId: string, effectName: string, source: string}>}
  */
 export function collectAllManeuverModifiers(actor, maneuver, stat) {
   const modifiers = [];

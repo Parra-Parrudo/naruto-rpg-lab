@@ -8,3 +8,5 @@ export function contar(dados,dificuldade=6,nova=revisada()){
  const brutos=dados.filter(x=>x>=dificuldade).length,uns=dados.filter(x=>x===1).length
  return {brutos,uns,anulados:Math.min(brutos,uns),sucessos:Math.max(0,brutos-uns),critica:uns>brutos&&!(nova&&brutos)}
 }
+// 3 sucessos − 2 anulados por dados 1 = 1
+export const contaUm=(brutos,fora)=>brutos+(brutos===1?' sucesso':' sucessos')+' − '+fora+(fora===1?' anulado por dado 1':' anulados por dados 1')+' = '+(brutos-fora)

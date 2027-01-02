@@ -5,13 +5,13 @@
 
 /**
  * Effect change modes supported by the system
- * Maps to Foundry's CONST.ACTIVE_EFFECT_MODES
+ * Os tipos de mudança do Foundry 14
  */
 export const EFFECT_CHANGE_MODES = {
-  ADD: CONST.ACTIVE_EFFECT_MODES.ADD,
-  MULTIPLY: CONST.ACTIVE_EFFECT_MODES.MULTIPLY,
-  OVERRIDE: CONST.ACTIVE_EFFECT_MODES.OVERRIDE,
-  CUSTOM: CONST.ACTIVE_EFFECT_MODES.CUSTOM,
+  ADD: "add",
+  MULTIPLY: "multiply",
+  OVERRIDE: "override",
+  CUSTOM: "custom",
 };
 
 /**

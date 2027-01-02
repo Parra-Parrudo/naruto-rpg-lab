@@ -1,13 +1,12 @@
 {
   "id": "naruto-rpg-lab",
-  "title": "Naruto RPG LAB • 0.9.18.6",
+  "title": "Naruto RPG LAB • 0.9.19.0",
   "description": "Sistema não-oficial de RPG baseado no universo Naruto (Naruto RPG + Livro de Expansão) para Foundry VTT. Baseado no sistema Street Fighter RPG de Kirlian Silvestre (MIT).",
-  "version": "0.9.18.6",
+  "version": "0.9.19.0",
   "socket": true,
   "compatibility": {
-    "minimum": "13",
-    "verified": "13",
-    "maximum": "13"
+    "minimum": "14",
+    "verified": "14"
   },
   "authors": [
     {
@@ -48,8 +47,8 @@
     "units": "m"
   },
   "url": "https://github.com/Parra-Parrudo/naruto-rpg-lab",
-  "manifest": "https://github.com/Parra-Parrudo/naruto-rpg-lab/releases/latest/download/system.json",
-  "download": "https://github.com/Parra-Parrudo/naruto-rpg-lab/releases/latest/download/naruto-rpg-lab.zip",
+  "manifest": "https://github.com/Parra-Parrudo/naruto-rpg-lab/releases/download/v0.9.19.0/system.json",
+  "download": "https://github.com/Parra-Parrudo/naruto-rpg-lab/releases/download/v0.9.19.0/naruto-rpg-lab.zip",
   "license": "LICENSE",
   "readme": "README.md",
   "flags": {}

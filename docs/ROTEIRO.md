@@ -1,75 +1,83 @@
 # Roteiro de testes no Forge
 
-Versão testada: **0.9.18.6**. Décima primeira rodada, com desfazer corrigido, Falha Crítica Revisada, projéteis e esquiva. Use só os personagens fictícios da pasta `fichas-de-teste`.
+Versão testada: **0.9.19.0**, só para o Foundry 14. Décima segunda rodada. Use só personagens fictícios, em um mundo novo.
 
 Em caso de erro, tire uma foto da tela. Se conseguir, aperte F12, abra a aba **Console** e fotografe as linhas vermelhas.
 
-## Atualização
+## Instalar sem risco
 
-### Atualizar o sistema (u1)
+### Cópia e instalação (u1)
 
-1. Publique a versão 0.9.18.6 no GitHub, seguindo o arquivo **1_COMO_PUBLICAR.txt**.
-2. No Bazaar do Forge, atualize só o **naruto-rpg-lab** e abra o mundo LAB Naruto.
+1. No Forge, exporte uma cópia do mundo **LAB Naruto** e guarde no computador.
+2. Siga o **1_COMO_PUBLICAR.txt**: publique como **pré-lançamento** e instale pelo endereço que está nele.
+3. Crie um mundo novo, **LAB Naruto 14**, e escolha o Foundry 14 só para ele. Não abra os outros mundos no Foundry 14.
 
-**Deve acontecer:** O mundo abre sem mensagem vermelha.
-
-- [ ] Certo
-
-## Desfazer e falha crítica
-
-### Desfazer antes do dano (g1)
-
-1. Com um ninja lento e outro rápido, interrompa o lento, termine a ação do rápido e volte ao lento.
-2. Role o dano do lento e clique na setinha do cartão **antes** de aplicar o dano.
-
-**Deve acontecer:** O botão **Rolar Manobra** da janela Sua Vez volta a funcionar. Nenhum dado rola sozinho.
+**Deve acontecer:** O mundo novo abre sem mensagem vermelha e oferece o conteúdo oficial. Aceite.
 
 - [ ] Certo
 
-### Falha Crítica Revisada (g2)
+## Efeitos
 
-1. Nas configurações do sistema, ative **Falha Crítica Revisada**.
-2. Faça várias rolagens com poucos dados, na ficha e no combate.
+### Ligar e desligar (e1)
 
-**Deve acontecer:** Só aparece falha crítica quando nenhum dado teve sucesso e saiu pelo menos um 1.
+1. Crie um ninja com Força 3 e arraste para a ficha os antecedentes **Selo Amaldiçoado** e **Senjutsu**. Abra a aba **Efeitos**.
+2. Ligue só o **Selo Nível 1**, feche e abra a ficha. Depois, desligue.
 
-- [ ] Certo
-
-## Projéteis
-
-### Declarar o alvo (p1)
-
-1. Dê **Chakra Ball** a um ninja. Na vez dele, revele a carta longe demais do Gorou.
-2. Aproxime o ninja e revele de novo.
-
-**Deve acontecer:** Longe demais, o sistema avisa e não gasta Chakra. No alcance, o chat mostra o alvo e a distância.
+**Deve acontecer:** Os efeitos dos dois aparecem desligados. Ligado, o Selo 1 leva a Força a 4, e ela continua 4 ao reabrir. Desligado, volta a 3.
 
 - [ ] Certo
 
-### Saltar o projétil (p2)
+### Editar um efeito (e2)
 
-1. Faça o Gorou escolher **Jump**, mais rápido que a Chakra Ball contra ele.
-2. Depois que a Chakra Ball for revelada, interrompa, revele o Jump e escolha **Evitar o projétil**.
+1. Crie um efeito na ficha, abra a edição e adicione uma mudança: Força, somar 2. Salve.
+2. Abra de novo e apague a mudança.
 
-**Deve acontecer:** Cada um rola seus dados. Se o Gorou vencer ou empatar, não há dano. Se perder, o atacante rola o dano sem pagar de novo.
-
-- [ ] Certo
-
-### Saltar uma kunai (p3)
-
-1. Repita com um **Arremesso** de kunai contra o Gorou.
-2. No salto, escolha **Evitar: é um projétil contra mim**.
-
-**Deve acontecer:** A esquiva é rolada do mesmo jeito. Aqui, se ele esquivar, só não aplique o dano.
+**Deve acontecer:** A Força sobe 2 ao salvar e volta ao apagar. A linha continua lá quando você reabre a janela.
 
 - [ ] Certo
 
-## Com jogador
+## Rolagens
 
-### Dois computadores (j1)
+### Quem vê o quê (r1)
 
-1. Com um jogador em janela anônima, repita o teste do salto: o Narrador ataca e o jogador salta.
+1. Com o Narrador e dois jogadores (use janelas anônimas), role Furtividade com um jogador nos quatro modos: **Todos**, **Eu e o Narrador**, **Só o Narrador** e **Só eu**.
 
-**Deve acontecer:** O jogador interrompe, escolhe a esquiva e rola os próprios dados sem ajuda.
+**Deve acontecer:** O segundo jogador só vê o resultado no modo **Todos**. No modo às cegas, nem quem rolou vê.
+
+- [ ] Certo
+
+### Conta dos dados 1 (r2)
+
+1. Role até sair um 1 junto com algum sucesso.
+
+**Deve acontecer:** O cartão mostra a conta inteira, como **3 sucessos − 2 anulados por dados 1 = 1**.
+
+- [ ] Certo
+
+## Combate
+
+### Arma e alcance (c1)
+
+1. Equipe uma kunai e abra a escolha de manobras. Procure **Arremesso** e **Chakra Ball**.
+
+**Deve acontecer:** Aparece **Arremesso: Kunai** e, nas duas cartas, o alcance em hexágonos.
+
+- [ ] Certo
+
+### Salto (c2)
+
+1. Com um jogador, interrompa um arremesso **antes** de o atacante revelar a carta e abra o salto.
+2. No turno seguinte, interrompa **depois** da revelação, sem marcar ninguém como alvo.
+
+**Deve acontecer:** Na primeira vez, a janela diz por que não dá para evitar. Na segunda, mostra **Evitar** com o nome do atacante.
+
+- [ ] Certo
+
+### O que já funcionava (c3)
+
+1. Faça um golpe comum, aplique o dano e desfaça.
+2. Use uma Bomba de Fumaça e um veneno na arma. Passe dois turnos.
+
+**Deve acontecer:** Tudo funciona como na versão anterior. O ícone de cego some sozinho.
 
 - [ ] Certo

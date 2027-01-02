@@ -1,3 +1,4 @@
+import { para14 } from "../effects/formato.mjs";
 import {catalogo,itemLoja} from '../motor/loja.mjs'
 import {origem} from "../motor/motor.mjs";
 /**
@@ -183,7 +184,7 @@ export async function importLibraryData(library, fallbackName = "Library", atual
  */
 async function createRawActiveEffects(item, data) {
   if (Array.isArray(data.active_effects) && data.active_effects.length) {
-    await item.createEmbeddedDocuments("ActiveEffect", data.active_effects);
+    await item.createEmbeddedDocuments("ActiveEffect", data.active_effects.map(para14));
   }
 }
 

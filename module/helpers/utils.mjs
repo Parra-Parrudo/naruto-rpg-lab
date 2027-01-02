@@ -2,6 +2,7 @@
  * Naruto RPG System - Shared Utilities
  * @author Kirlian Silvestre
  */
+import { mudar } from "../effects/formato.mjs";
 
 /**
  * Check if the current user can interact with a chat message's buttons
@@ -54,15 +55,11 @@ export async function createActiveEffectsFromData(item, effects) {
   
   const activeEffects = effects.map((effect) => ({
     name: effect.type || "Effect",
-    icon: "icons/svg/aura.svg",
+    img: "icons/svg/aura.svg",
     origin: item.uuid,
-    changes: [
-      {
-        key: `system.${effect.type}`,
-        mode: CONST.ACTIVE_EFFECT_MODES.ADD,
-        value: JSON.stringify({ targets: effect.targets, value: effect.value }),
-      },
-    ],
+    system: {
+      changes: [mudar(`system.${effect.type}`, JSON.stringify({ targets: effect.targets, value: effect.value }))],
+    },
   }));
   
   await item.createEmbeddedDocuments("ActiveEffect", activeEffects);

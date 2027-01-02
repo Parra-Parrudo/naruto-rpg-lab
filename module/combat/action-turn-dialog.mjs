@@ -1,3 +1,4 @@
+import {detalhes} from '../motor/detalhes.mjs';
 import {pontos551} from './medicao551.mjs'
 import {validarMira551,tipoCarta,jaRolou,usarCarta,registrarGolpe,alvoNoCombate,absorcao,distancia} from './vinculos.mjs';
 import {tela} from '../motor/janela.mjs';
@@ -95,6 +96,7 @@ export class ActionTurnDialog extends foundry.applications.api.HandlebarsApplica
       maneuver: maneuver,
       hasManeuver: !!maneuver,
       isRevealed: isRevealed,
+      detalhe: detalhes(this.combatant.actor, this.combatant.actor?.items?.get?.(maneuver?.itemId)),
       rolou: jaRolou(this.combatant),
       rotuloRolar: tipoCarta(this.combatant) || maneuver?.uso ? "Usar a carta" : game.i18n.localize("NARUTO_RPG.Combat.RollManeuver"),
       categoria: maneuver?.uso ? "Consumível" : maneuver?.category ? game.i18n.localize(CONFIG.NARUTO_RPG.maneuverCategories?.[maneuver.category] ?? "NARUTO_RPG.Maneuver.Categories.other") : "",

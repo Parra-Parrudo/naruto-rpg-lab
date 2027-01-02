@@ -14,7 +14,7 @@
     <h3>{{localize "NARUTO_RPG.Combat.SelectedManeuver"}}</h3>
     <div class="nrpg-maneuver-card nrpg-maneuver-preview">
       <div class="nrpg-maneuver-row">
-        <span class="nrpg-maneuver-name">{{maneuver.name}}</span>
+        <span class="nrpg-maneuver-name">{{maneuver.name}}{{#if detalhe.armas}}: <em class="nrpg-arma">{{detalhe.armas}}</em>{{/if}}</span>
         <span class="nrpg-maneuver-category">{{categoria}}</span>
 
         <div class="nrpg-maneuver-stats-inline">
@@ -27,6 +27,7 @@
           <span class="nrpg-stat-inline" title="{{localize 'NARUTO_RPG.Combat.Movement'}}">
             <i class="fas fa-running"></i> {{maneuver.movement}}
           </span>
+          {{#if detalhe.alcance}}<span class="nrpg-stat-inline" title="Alcance em hexágonos"><i class="fas fa-bullseye"></i> {{detalhe.alcance}} hex</span>{{/if}}
         </div>
 
         {{#if maneuver.chiCost}}

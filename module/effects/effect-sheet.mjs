@@ -13,6 +13,7 @@ import {
   isManeuverTechniqueEffectType,
   isManeuverSpecificEffectType,
 } from "./effect-types.mjs";
+import { mudancas, mudar } from "./formato.mjs";
 
 const ActiveEffectConfig = foundry.applications.sheets.ActiveEffectConfig;
 
@@ -20,7 +21,40 @@ export class NarutoRpgEffectSheet extends ActiveEffectConfig {
   /** @override */
   static DEFAULT_OPTIONS = {
     classes: ["naruto-rpg-lab", "effect-sheet"],
+    actions: {
+      addChange: NarutoRpgEffectSheet._onAdicionar,
+      deleteChange: NarutoRpgEffectSheet._onRetirar,
+    },
   };
+
+  /** Mudanças ainda não salvas. Só vão para o efeito quando a janela é salva. */
+  _rascunho = null;
+
+  _lerMudancas() {
+    const campo = (linha, nome) => linha.querySelector(`[data-campo="${nome}"]`)?.value ?? "";
+    return Array.from(this.element?.querySelectorAll("li.effect-change") ?? []).map((linha) => {
+      const tipo = campo(linha, "targetType") || EFFECT_TARGET_TYPES.TRAIT;
+      let alvo = "";
+      if (tipo === EFFECT_TARGET_TYPES.TRAIT || tipo === EFFECT_TARGET_TYPES.ROLL_TRAIT) alvo = campo(linha, "traitTargetId");
+      else if (tipo === EFFECT_TARGET_TYPES.RESOURCE_MAX) alvo = campo(linha, "resourceTargetId");
+      else if (isManeuverTechniqueEffectType(tipo)) alvo = campo(linha, "techniqueTargetId");
+      else if (isManeuverSpecificEffectType(tipo)) alvo = campo(linha, "maneuverTargetId");
+      return mudar(buildEffectKey(tipo, alvo), campo(linha, "value") || "0", campo(linha, "type") || "add");
+    });
+  }
+
+  static async _onAdicionar(event) {
+    event.preventDefault();
+    this._rascunho = [...this._lerMudancas(), mudar(buildEffectKey(EFFECT_TARGET_TYPES.TRAIT, ""), "0")];
+    await this.render({ parts: ["changes"] });
+  }
+
+  static async _onRetirar(event, target) {
+    event.preventDefault();
+    const n = Number(target.closest("li.effect-change")?.dataset.index);
+    this._rascunho = this._lerMudancas().filter((_, i) => i !== n);
+    await this.render({ parts: ["changes"] });
+  }
 
   /** @override */
   static PARTS = {
@@ -30,7 +64,8 @@ export class NarutoRpgEffectSheet extends ActiveEffectConfig {
 
   /** @override */
   async _preparePartContext(partId, context) {
-    const partContext = await super._preparePartContext(partId, context);
+    // A aba de mudanças é toda nossa. As outras são as do Foundry.
+    const partContext = partId === "changes" ? { ...context } : await super._preparePartContext(partId, context);
 
     if (partId === "changes") {
       partContext.effectTargetTypes = this._getEffectTargetTypes();
@@ -39,7 +74,7 @@ export class NarutoRpgEffectSheet extends ActiveEffectConfig {
       partContext.techniques = this._getAvailableTechniques();
       partContext.maneuvers = this._getAvailableManeuvers();
 
-      partContext.parsedChanges = partContext.source.changes.map((change, index) => {
+      partContext.parsedChanges = (this._rascunho ?? mudancas(this.document)).map((change, index) => {
         const parsed = parseEffectKey(change.key);
         return {
           ...change,
@@ -259,33 +294,17 @@ export class NarutoRpgEffectSheet extends ActiveEffectConfig {
     }
   }
 
+  /** As linhas já saem prontas de _lerMudancas. */
+  _processChangeSubmission() {}
+
   /** @override */
   _processFormData(event, form, formData) {
     const processedData = super._processFormData(event, form, formData);
 
-    if (processedData.changes) {
-      const changesArray = Object.values(processedData.changes || []);
-
-      processedData.changes = changesArray.map((change) => {
-        const targetType = change.targetType || EFFECT_TARGET_TYPES.TRAIT;
-        let targetId = "";
-
-        if (targetType === EFFECT_TARGET_TYPES.TRAIT || targetType === EFFECT_TARGET_TYPES.ROLL_TRAIT) {
-          targetId = change.traitTargetId || "";
-        } else if (targetType === EFFECT_TARGET_TYPES.RESOURCE_MAX) {
-          targetId = change.resourceTargetId || "";
-        } else if (isManeuverTechniqueEffectType(targetType)) {
-          targetId = change.techniqueTargetId || "";
-        } else if (isManeuverSpecificEffectType(targetType)) {
-          targetId = change.maneuverTargetId || "";
-        }
-
-        return {
-          key: buildEffectKey(targetType, targetId),
-          mode: change.mode ?? CONST.ACTIVE_EFFECT_MODES.ADD,
-          value: change.value || "0",
-        };
-      });
+    // As linhas não têm "name": o Foundry não tenta interpretá-las.
+    delete processedData.changes;
+    if (this.element?.querySelector(".changes-list")) {
+      processedData.system = { ...(processedData.system ?? {}), changes: this._lerMudancas() };
     }
 
     return processedData;

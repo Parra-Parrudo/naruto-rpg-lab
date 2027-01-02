@@ -1,3 +1,4 @@
+import {detalhes} from '../motor/detalhes.mjs';
 import {requisito} from './requisitos54.mjs'
 import {tratamento} from './vinculos.mjs'
 import {usosDe} from '../motor/consumiveis.mjs'
@@ -126,6 +127,7 @@ export class ManeuverSelectionDialog extends foundry.applications.api.Handlebars
       const data = calculateManeuverStats(actor, maneuver, { characterStats });
       return {
         ...data,
+        ...detalhes(actor,maneuver),
         chiCost: tratamento(this.combatant,maneuver)?0:data.chiCost,
         falta54:requisito(actor,maneuver),
         canAfford: !requisito(actor,maneuver)&&(!!tratamento(this.combatant,maneuver)||canAffordManeuver(actor, maneuver)),

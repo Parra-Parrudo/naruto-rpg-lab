@@ -5,32 +5,25 @@
  */
 
 import { parseEffectKey, EFFECT_TARGET_TYPES } from "./effect-types.mjs";
+import { mudancas } from "./formato.mjs";
 
 export class NarutoRpgEffect extends ActiveEffect {
-  /**
-   * Whether this effect is suppressed (inactive)
-   * Maps disabled to suppressed for consistency with Genesys terminology
-   * @type {boolean}
-   */
-  get isSuppressed() {
-    return this.disabled;
-  }
-
   /**
    * Get the item that originated this effect (if any)
    * @type {Item|undefined}
    */
   get originItem() {
-    if (!this.origin || !this.parent || !(this.parent instanceof Actor)) {
-      return undefined;
-    }
+    // No 14, o efeito transferido continua dentro do item
+    if (this.parent instanceof Item) return this.parent;
+    if (!(this.parent instanceof Actor)) return undefined;
+    const id = /\.Item\.([^.]+)/.exec(this.origin ?? "")?.[1];
+    return id ? this.parent.items.get(id) : undefined;
+  }
 
-    if (!this.origin.includes(".Item.")) {
-      return undefined;
-    }
-
-    const itemId = this.origin.split(".Item.")[1];
-    return this.parent.items.get(itemId);
+  /** As chaves "sf." são calculadas pelo sistema (effect-helpers.mjs), não pelo núcleo do Foundry. */
+  shouldApplyChange(change, options) {
+    if (change?.key?.startsWith?.("sf.")) return false;
+    return super.shouldApplyChange?.(change, options) ?? true;
   }
 
   /**
@@ -42,7 +35,7 @@ export class NarutoRpgEffect extends ActiveEffect {
 
     const modifiers = [];
 
-    for (const change of this.changes) {
+    for (const change of mudancas(this)) {
       const parsed = parseEffectKey(change.key);
       if (!parsed) continue;
 
@@ -71,14 +64,14 @@ export class NarutoRpgEffect extends ActiveEffect {
 
   /**
    * Collect all trait modifiers from this effect
-   * @returns {Array<{traitSourceId: string, value: number, mode: number}>}
+   * @returns {Array<{traitSourceId: string, value: number, mode: string}>}
    */
   getTraitModifiers() {
     if (this.disabled) return [];
 
     const modifiers = [];
 
-    for (const change of this.changes) {
+    for (const change of mudancas(this)) {
       const parsed = parseEffectKey(change.key);
       if (!parsed || parsed.type !== EFFECT_TARGET_TYPES.TRAIT) continue;
 
@@ -88,7 +81,7 @@ export class NarutoRpgEffect extends ActiveEffect {
       modifiers.push({
         traitSourceId: parsed.targetId,
         value: value,
-        mode: change.mode,
+        mode: change.type,
       });
     }
 
@@ -97,14 +90,14 @@ export class NarutoRpgEffect extends ActiveEffect {
 
   /**
    * Collect all resource max modifiers from this effect
-   * @returns {Array<{resourceType: string, value: number, mode: number}>}
+   * @returns {Array<{resourceType: string, value: number, mode: string}>}
    */
   getResourceMaxModifiers() {
     if (this.disabled) return [];
 
     const modifiers = [];
 
-    for (const change of this.changes) {
+    for (const change of mudancas(this)) {
       const parsed = parseEffectKey(change.key);
       if (!parsed || parsed.type !== EFFECT_TARGET_TYPES.RESOURCE_MAX) continue;
 
@@ -114,7 +107,7 @@ export class NarutoRpgEffect extends ActiveEffect {
       modifiers.push({
         resourceType: parsed.targetId,
         value: value,
-        mode: change.mode,
+        mode: change.type,
       });
     }
 

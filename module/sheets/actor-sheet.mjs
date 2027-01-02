@@ -4,6 +4,7 @@
  * @extends {ActorSheetV2}
  */
 
+import { efeitosDe } from "../effects/formato.mjs";
 import { NarutoRpgRollDialog, executeRoll } from "../dice/roll-dialog.mjs";
 import { getTraitMaxValue, getTraitMinValue } from "../config/constants.mjs";
 import { getEffectiveTraitValue } from "../helpers/effect-helpers.mjs";
@@ -479,21 +480,24 @@ export class NarutoRpgActorSheet extends HandlebarsApplicationMixin(ActorSheetV2
     const temporary = [];
     const inactive = [];
 
-    for (const effect of this.actor.effects) {
+    for (const effect of efeitosDe(this.actor)) {
+      const marca = effect.flags?.["naruto-rpg-lab"]?.efeito55;
+      const temporario = !!marca || effect.isTemporary || (effect.statuses?.size ?? 0) > 0;
       const isManual = effect.flags?.["naruto-rpg-lab"]?.isManual || false;
       const effectData = {
-        id: effect.id,
+        id: effect.uuid,
         name: effect.name,
+        doItem: effect.parent !== this.actor ? effect.parent?.name : null,
         icon: effect.img || effect.icon || "icons/svg/aura.svg",
         disabled: effect.disabled,
-        duration: effect.duration,
-        isTemporary: effect.isTemporary,
+        duration: { label: marca?.ate ? `até o turno ${marca.ate}` : effect.duration?.label },
+        isTemporary: temporario,
         isManual: isManual,
       };
 
       if (effect.disabled) {
         inactive.push(effectData);
-      } else if (effect.isTemporary) {
+      } else if (temporario) {
         temporary.push(effectData);
       } else {
         passive.push(effectData);
@@ -1000,6 +1004,12 @@ export class NarutoRpgActorSheet extends HandlebarsApplicationMixin(ActorSheetV2
    * @param {PointerEvent} event
    * @param {HTMLElement} target
    */
+  _efeito(uuid) {
+    // Só os efeitos desta ficha e dos itens dela, e só para quem pode mexer nela
+    const effect = efeitosDe(this.actor).find((e) => e.uuid === uuid);
+    return effect?.isOwner ? effect : undefined;
+  }
+
   static async _onCreateEffect(event, target) {
     event.preventDefault();
     if (this._sheetLocked && !game.user.isGM) {
@@ -1034,7 +1044,7 @@ export class NarutoRpgActorSheet extends HandlebarsApplicationMixin(ActorSheetV2
       return;
     }
     const effectId = target.closest("[data-effect-id]")?.dataset.effectId;
-    const effect = this.actor.effects.get(effectId);
+    const effect = this._efeito(effectId);
     effect?.sheet.render(true);
   }
 
@@ -1052,7 +1062,7 @@ export class NarutoRpgActorSheet extends HandlebarsApplicationMixin(ActorSheetV2
     }
     
     const effectId = target.closest("[data-effect-id]")?.dataset.effectId;
-    const effect = this.actor.effects.get(effectId);
+    const effect = this._efeito(effectId);
 
     if (!effect) return;
 
@@ -1077,7 +1087,7 @@ export class NarutoRpgActorSheet extends HandlebarsApplicationMixin(ActorSheetV2
   static async _onToggleEffect(event, target) {
     event.preventDefault();
     const effectId = target.closest("[data-effect-id]")?.dataset.effectId;
-    const effect = this.actor.effects.get(effectId);
+    const effect = this._efeito(effectId);
 
     if (!effect) return;
 

@@ -1,4 +1,4 @@
-import {contar} from '../motor/regra-um.mjs'
+import {contar,contaUm} from '../motor/regra-um.mjs'
 import {perfis551,alcance551,conferirTrajeto,conferirSalto} from '../motor/projeteis551.mjs'
 import {resolverVeneno,ativos,atualizar,impede,vencidos,vencer,temEfeito,retirarEfeito,fotoEfeitos,restaurarEfeitos,porEfeito,envenenar,nomeVeneno,barra,chaveTurno} from './mesa54.mjs'
 import {usoDaCarta,escolherUso,resolverUso,venenoDaArma} from './usos55.mjs'
@@ -31,6 +31,21 @@ export function pendente(p){
  if(!t||!p.maneuverRevealed||estado(c).usos.includes(p.id))return false
  const rep=obrigatoria(estado(c),p.id,c.round)
  return !rep||repeteDano(rep.tipo)
+}
+// Quem o salto evita é quem foi interrompido. A mira no mapa não conta. Sem esquiva possível, diz o motivo.
+export function situacaoDoSalto(c,p){
+ const at=sujeito(c,c.interruptionStack?.at(-1)),quem=at?.name,carta=at?.maneuverRevealed?at.selectedManeuver?.name??'':''
+ const nao=texto=>({modo:'',quem,carta,texto})
+ if(!at)return nao('Você não interrompeu ninguém. Para evitar um ataque, interrompa o atacante depois que ele revelar a carta.')
+ if(!at.maneuverRevealed)return nao(quem+' ainda não revelou a carta. Espere a revelação para tentar evitar o ataque.')
+ if(jaRolou(at))return nao(quem+' já rolou o ataque. Não dá mais para evitá-lo.')
+ if(!(p.selectedManeuverSpeed>at.selectedManeuverSpeed))return nao('O salto precisa ser mais rápido que a carta de '+quem+'.')
+ const mira=at.selectedManeuver?.mira551
+ if(perfis551[idItem(obter(at))]==='chakra'){
+  if(mira?.alvo!==p.id)return nao('O projétil de '+quem+' não foi declarado contra você.')
+  return {modo:'auto',quem,carta,texto:quem+' lançou um projétil contra você. Cada um rola seus dados. No empate, você escapa.'}
+ }
+ return {modo:'manual',quem,carta,texto:'Escolha evitar só se a carta de '+quem+' for um projétil contra você.'}
 }
 const avisar=m=>{ui.notifications.warn(m);return false}
 export function podeEscolher(p,d){
@@ -108,12 +123,12 @@ const corpoDados=partes=>(partes?.caixas?.length?'<div class="roll-info">'+parte
 const dividir=(rotulo,ctx)=>{const [tecnica,quem]=(ctx??'').split(' • ');return {titulo:quem?tecnica:rotulo.split(' • ')[0],quem:quem??ctx??'',acao:quem||ctx?rotulo.split(' • ')[0]:''}}
 const topo=(rotulo,ctx,botao='')=>{const d=dividir(rotulo,ctx);return '<div class="card-header"><h3>'+esc(d.titulo)+'</h3>'+botao+'</div><div class="card-content">'+(d.quem?'<p class="nrpg-ctx">'+esc(d.quem)+'</p>':'')+(d.acao?'<p class="nrpg-acao">'+esc(d.acao)+'</p>':'')}
 const cartaoDados=(rotulo,t,ctx,partes)=>{
-  const {anulados:fora}=contar(t.dados,t.dificuldade)
+  const {anulados:fora,brutos}=contar(t.dados,t.dificuldade)
   const faces=t.dados.map(x=>'<span class="die d10'+(x>=t.dificuldade?' success':x===1?' failure':'')+'">'+x+'</span>').join('')||'<em>sem dados</em>'
   const tipo=t.critica?'criticalFailure':t.sucessos?'success':'failure'
   return '<div class="naruto-rpg-lab chat-card roll-result nrpg-rolagem '+tipo+'">'+topo(rotulo,ctx,'<button type="button" class="reroll-button" title="Desfazer (só o Narrador vê)" aria-label="Desfazer"><i class="fas fa-rotate-left"></i></button>')+corpoDados(partes)
    +'<div class="roll-summary"><span class="dice-pool">'+t.dados.length+'d10</span><span class="difficulty">Dificuldade '+t.dificuldade+'</span></div><div class="dice-results">'+faces+'</div><div class="roll-result-summary '+tipo+'">'
-   +(fora?'<div class="ones-removed">'+fora+(fora===1?' sucesso anulado':' sucessos anulados')+' por dado 1</div>':'')
+   +(fora?'<div class="ones-removed">'+contaUm(brutos,fora)+'</div>':'')
    +'<div class="final-result"><span class="result-label">'+(t.critica?'Falha crítica':t.sucessos?t.sucessos+(t.sucessos===1?' sucesso':' sucessos'):'Nenhum sucesso')+'</span></div></div></div></div>'
 }
 const esperar3D=async id=>{
@@ -121,7 +136,7 @@ const esperar3D=async id=>{
  if(espera)await Promise.race([espera,new Promise(ok=>setTimeout(ok,6000))]).catch(()=>{})
 }
 // Respeita o modo escolhido no chat: pública, só para o Narrador ou às cegas
-const comModo=(d,modo)=>{modo??=game.settings?.get?.('core','rollMode');if(modo)ChatMessage.applyRollMode?.(d,modo);return d}
+const comModo=(d,modo)=>{ChatMessage.applyMode(d,modo??game.settings.get('core','messageMode'));return d}
 const postarDados=(p,rotulo,t,flags,ctx,partes)=>ChatMessage.create(comModo({
    speaker:ChatMessage.getSpeaker({actor:p.actor,token:p.token}),content:cartaoDados(rotulo,t,ctx,partes),flags:{[ns]:{...flags,dado54:{c:p.parent?.id,r:p.parent?.round,p:p.id,n:t.dados.length,d:t.dificuldade,rotulo,ctx}}},
    ...(t.roll?{rolls:[t.roll],sound:CONFIG.sounds?.dice}:{})}))
@@ -210,7 +225,7 @@ async function marcar(c,antes,s){
     if(id==='nrpg-derrubado'&&actor?.createEmbeddedDocuments){
      // O ícone pertence apenas a este combate. A penalidade entra na carta uma vez.
      const anterior=Array.from(actor.effects).find(x=>x.getFlag?.(ns,'queda52')===c.id)
-     if(para.has(k)&&!anterior)await actor.createEmbeddedDocuments('ActiveEffect',[{name:'Derrubado',img:'icons/svg/falling.svg',statuses:[id],changes:[],flags:{[ns]:{queda52:c.id}}}])
+     if(para.has(k)&&!anterior)await actor.createEmbeddedDocuments('ActiveEffect',[{name:'Derrubado',img:'icons/svg/falling.svg',statuses:[id],showIcon:2,flags:{[ns]:{queda52:c.id}}}])
      if(!para.has(k)&&anterior)await anterior.delete()
     }else await actor?.toggleStatusEffect?.(id,{active:para.has(k)})
    }catch(err){console.warn('Naruto RPG |',err)}
@@ -750,16 +765,9 @@ async function escolher(c,p){
  }
  if(t==='kai')return {}
  if(t==='salto'){
-  const atacante=sujeito(c,c.interruptionStack?.at(-1))
-  const mira=atacante?.selectedManeuver?.mira551
-  if(!mira||mira.alvo!==p.id||!atacante.maneuverRevealed||jaRolou(atacante)||p.selectedManeuverSpeed<=atacante.selectedManeuverSpeed){
-   const manual=atacante&&!mira&&atacante.maneuverRevealed&&!jaRolou(atacante)&&p.selectedManeuverSpeed>atacante.selectedManeuverSpeed&&perfis551[idItem(obter(atacante))]!=='chakra'
-   const cedo=atacante&&!atacante.maneuverRevealed
-   const v=await tela.perguntar('Salto',[{k:'modo',rotulo:manual?atacante.name+' revelou '+atacante.selectedManeuver.name+'. O que vai fazer?':'O que vai fazer?',opcoes:[['mover','Saltar no mapa'],...(manual?[['evitar','Evitar: é um projétil contra mim']]:[])]}],{movel:true,...(cedo&&{texto:'Para evitar um projétil, espere '+atacante.name+' revelar a carta e declarar você como alvo.'})})
-   return v?v.modo==='evitar'?{projetil:true,manual:true}:{projetil:false}:null
-  }
-  const v=await tela.perguntar('Salto',[{k:'modo',rotulo:'O que vai fazer?',opcoes:[['mover','Saltar no mapa'],['evitar','Evitar o projétil que interrompi']],sugerida:c.interruptionStack?.length?'evitar':'mover'}],{movel:true})
-  return v?{projetil:v.modo==='evitar'}:null
+  const s=situacaoDoSalto(c,p)
+  const v=await tela.perguntar('Salto',[{k:'modo',rotulo:s.modo?'Evitar o ataque de '+s.quem+' ou só se mover?':'O que vai fazer?',opcoes:[...(s.modo?[['evitar','Evitar: '+s.quem+' • '+s.carta]]:[]),['mover','Saltar no mapa']],sugerida:s.modo?'evitar':'mover'}],{movel:true,texto:s.texto})
+  return v?v.modo==='evitar'?{projetil:true,...(s.modo==='manual'&&{manual:true})}:{projetil:false}:null
  }
  if(rep&&agarra(t))return {}
  if(rep){const v=await tela.perguntar(nomes[t],[extra],{movel:true});return v?{extra:v.extra}:null}
@@ -1108,5 +1116,5 @@ export async function mirar551(p){
 }
 export function avisoMira551(p){
  const m=p.selectedManeuver?.mira551
- return m?'<p>Projétil contra <b>'+nome(p.parent,m.alvo)+'</b> • '+m.dist+' hex. Interrompa antes do dano para tentar esquivar.</p>':''
+ return m?'<p>Projétil contra <b>'+nome(p.parent,m.alvo)+'</b> • '+m.dist+' hex. Para escapar, <b>'+nome(p.parent,m.alvo)+'</b> precisa interromper com um salto mais rápido e escolher <b>Evitar</b>.</p>':''
 }

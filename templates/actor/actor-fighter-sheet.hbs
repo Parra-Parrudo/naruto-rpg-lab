@@ -517,7 +517,7 @@
           {{#each effects.passive as |effect|}}
           <li class="effect-item {{#if effect.isManual}}effect-manual{{/if}}" data-effect-id="{{effect.id}}">
             <img class="effect-icon" src="{{effect.icon}}" alt="{{effect.name}}" />
-            <span class="effect-name">{{effect.name}}</span>
+            <span class="effect-name"{{#if effect.doItem}} title="De: {{effect.doItem}}"{{/if}}>{{effect.name}}</span>
             {{#if effect.isManual}}<span class="effect-manual-badge" title="{{localize 'NARUTO_RPG.Effects.manual'}}"><i class="fas fa-user-edit"></i></span>{{/if}}
             <div class="effect-controls">
               <a data-action="toggleEffect" title="{{localize 'NARUTO_RPG.Effects.toggle'}}">
@@ -545,7 +545,7 @@
           {{#each effects.temporary as |effect|}}
           <li class="effect-item {{#if effect.isManual}}effect-manual{{/if}}" data-effect-id="{{effect.id}}">
             <img class="effect-icon" src="{{effect.icon}}" alt="{{effect.name}}" />
-            <span class="effect-name">{{effect.name}}</span>
+            <span class="effect-name"{{#if effect.doItem}} title="De: {{effect.doItem}}"{{/if}}>{{effect.name}}</span>
             {{#if effect.isManual}}<span class="effect-manual-badge" title="{{localize 'NARUTO_RPG.Effects.manual'}}"><i class="fas fa-user-edit"></i></span>{{/if}}
             {{#if effect.duration.label}}
             <span class="effect-duration">{{effect.duration.label}}</span>
@@ -576,7 +576,7 @@
           {{#each effects.inactive as |effect|}}
           <li class="effect-item effect-disabled {{#if effect.isManual}}effect-manual{{/if}}" data-effect-id="{{effect.id}}">
             <img class="effect-icon" src="{{effect.icon}}" alt="{{effect.name}}" />
-            <span class="effect-name">{{effect.name}}</span>
+            <span class="effect-name"{{#if effect.doItem}} title="De: {{effect.doItem}}"{{/if}}>{{effect.name}}</span>
             {{#if effect.isManual}}<span class="effect-manual-badge" title="{{localize 'NARUTO_RPG.Effects.manual'}}"><i class="fas fa-user-edit"></i></span>{{/if}}
             <div class="effect-controls">
               <a data-action="toggleEffect" title="{{localize 'NARUTO_RPG.Effects.toggle'}}">

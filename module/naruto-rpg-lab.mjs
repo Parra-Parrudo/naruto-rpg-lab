@@ -1,9 +1,11 @@
 /**
- * Naruto RPG System for Foundry VTT v13
+ * Naruto RPG System for Foundry VTT v14
  * @author Kirlian Silvestre
  * @version 1.0.0
  */
 
+import { mudar, migrarCopias } from "./effects/formato.mjs";
+import { trocarStatus } from "./effects/status.mjs";
 import { NARUTO_RPG } from "./config/config.mjs";
 import { registerSettings } from "./config/settings.mjs";
 import { preloadHandlebarsTemplates } from "./helpers/templates.mjs";
@@ -135,41 +137,40 @@ Hooks.on("renderItemDirectory", (app, html, data) => {
 /* Condicoes de combate do Naruto RPG como status de token */
 Hooks.once("i18nInit", () => {
   const TECHS = ["punch", "kick", "block", "grab", "athletics", "focus", "arremesso", "armas_brancas"];
-  const spdAll = (v) => TECHS.map((t) => ({ key: `sf.maneuver.technique.speed.${t}`, mode: CONST.ACTIVE_EFFECT_MODES.ADD, value: `${v}` }));
+  const spdAll = (v) => TECHS.map((t) => mudar(`sf.maneuver.technique.speed.${t}`, v));
   const loc = (k) => game.i18n.localize(`NARUTO_RPG.Status.${k}`);
 
   const conditions = [
     { id: "nrpg-atordoado", name: loc("atordoado"), img: "icons/svg/daze.svg", description: loc("atordoadoDesc") },
-    { id: "nrpg-derrubado", name: loc("derrubado"), img: "icons/svg/falling.svg", description: loc("derrubadoDesc"), changes: spdAll(-2), duration: { rounds: 1 } },
-    { id: "nrpg-desequilibrado", name: loc("desequilibrado"), img: "icons/svg/downgrade.svg", description: loc("desequilibradoDesc"), changes: spdAll(-2), duration: { rounds: 1 } },
-    { id: "nrpg-surpreso", name: loc("surpreso"), img: "icons/svg/hazard.svg", description: loc("surpresoDesc"), changes: spdAll(-2), duration: { rounds: 1 } },
+    { id: "nrpg-derrubado", name: loc("derrubado"), img: "icons/svg/falling.svg", description: loc("derrubadoDesc"), system: { changes: spdAll(-2) } },
+    { id: "nrpg-desequilibrado", name: loc("desequilibrado"), img: "icons/svg/downgrade.svg", description: loc("desequilibradoDesc"), system: { changes: spdAll(-2) } },
+    { id: "nrpg-surpreso", name: loc("surpreso"), img: "icons/svg/hazard.svg", description: loc("surpresoDesc"), system: { changes: spdAll(-2) } },
     { id: "nrpg-bloqueando", name: loc("bloqueando"), img: "icons/svg/shield.svg", description: loc("bloqueandoDesc") },
     { id: "nrpg-apresado", name: loc("apresado"), img: "icons/svg/net.svg", description: loc("apresadoDesc") },
     { id: "nrpg-envenenado", name: loc("envenenado"), img: "icons/svg/poison.svg", description: loc("envenenadoDesc") },
     { id: "nrpg-cego", name: loc("cego"), img: "icons/svg/blind.svg", description: loc("cegoDesc") },
     { id: "nrpg-inconsciente", name: loc("inconsciente"), img: "icons/svg/unconscious.svg", description: loc("inconscienteDesc") },
   ];
-  const trait = (id, v) => ({ key: `sf.trait.${id}`, mode: CONST.ACTIVE_EFFECT_MODES.ADD, value: `${v}` });
-  const soak = (v) => ({ key: "sf.resource.max.soak", mode: CONST.ACTIVE_EFFECT_MODES.ADD, value: `${v}` });
+  const trait = (id, v) => mudar(`sf.trait.${id}`, v);
+  const soak = (v) => mudar("sf.resource.max.soak", v);
   const locB = (k) => game.i18n.localize(`NARUTO_RPG.Status.Bijuu.${k}`);
 
   const bijuuModes = [
     { id: "nrpg-bijuu-presenca", name: locB("presenca"), img: "icons/svg/eye.svg", description: locB("presencaDesc"),
-      changes: [trait("strength", 1), trait("perception", 1)] },
+      system: { changes: [trait("strength", 1), trait("perception", 1)] } },
     { id: "nrpg-bijuu-manto", name: locB("manto"), img: "icons/svg/fire.svg", description: locB("mantoDesc"),
-      changes: spdAll(2) },
+      system: { changes: spdAll(2) } },
     { id: "nrpg-bijuu-modo", name: locB("modo"), img: "icons/svg/blood.svg", description: locB("modoDesc"),
-      changes: [trait("dexterity", 1), soak(1)] },
+      system: { changes: [trait("dexterity", 1), soak(1)] } },
     { id: "nrpg-bijuu-forma", name: locB("forma"), img: "icons/svg/terror.svg", description: locB("formaDesc"),
-      changes: [trait("strength", 8), trait("stamina", 6)] },
+      system: { changes: [trait("strength", 8), trait("stamina", 6)] } },
     { id: "nrpg-bijuu-chakra", name: locB("chakra"), img: "icons/svg/sun.svg", description: locB("chakraDesc"),
-      changes: [trait("strength", 2), trait("dexterity", 2), soak(2)].concat(spdAll(3)) },
+      system: { changes: [trait("strength", 2), trait("dexterity", 2), soak(2)].concat(spdAll(3)) } },
   ];
 
   // Lista curada: remove os status padrão do Foundry que não existem no Naruto RPG
   const keepIds = ["dead", "invisible"];
-  const kept = CONFIG.statusEffects.filter((s) => keepIds.includes(s.id));
-  CONFIG.statusEffects = kept.concat(conditions).concat(bijuuModes);
+  trocarStatus(CONFIG, keepIds, [...conditions, ...bijuuModes]);
   CONFIG.specialStatusEffects.BLIND = "nrpg-cego";
 });
 
@@ -309,3 +310,12 @@ import {instalarCustos} from './combat/custos.mjs'
 instalarCopias()
 instalarVinculos()
 instalarCustos()
+
+/* Fichas vindas do Foundry 13 traziam uma cópia dos efeitos de cada item. Só quem criou a ficha, ou o Narrador ativo, corrige. */
+Hooks.once("ready", async () => {
+  if (game.users.activeGM !== game.user) return;
+  for (const actor of game.actors) await migrarCopias(actor).catch((e) => console.error("Naruto RPG | efeitos de", actor.name, e));
+});
+Hooks.on("createActor", (actor, options, userId) => {
+  if (userId === game.user.id) migrarCopias(actor).catch((e) => console.error("Naruto RPG | efeitos de", actor.name, e));
+});

@@ -8,7 +8,7 @@
       {{!-- Target Type --}}
       <div class="change-field">
         <label>{{localize "NARUTO_RPG.ActiveEffects.targetType"}}</label>
-        <select name="changes.{{@index}}.targetType" class="change-target-type" data-index="{{@index}}">
+        <select data-campo="targetType" class="change-target-type" data-index="{{@index}}">
           <optgroup label="{{localize 'NARUTO_RPG.ActiveEffects.TargetGroups.traits'}}">
             <option value="trait" {{#if (eq this.targetType 'trait')}}selected{{/if}}>{{localize "NARUTO_RPG.ActiveEffects.TargetTypes.trait"}}</option>
             <option value="resourceMax" {{#if (eq this.targetType 'resourceMax')}}selected{{/if}}>{{localize "NARUTO_RPG.ActiveEffects.TargetTypes.resourceMax"}}</option>
@@ -34,7 +34,7 @@
       <div class="change-field change-trait-select" data-for-type="trait,rollTrait"
         style="{{#unless (or (eq this.targetType 'trait') (eq this.targetType 'rollTrait') (eq this.targetType ''))}}display:none{{/unless}}">
         <label>{{localize "NARUTO_RPG.ActiveEffects.target"}}</label>
-        <select name="changes.{{@index}}.traitTargetId" class="trait-target-select" data-index="{{@index}}">
+        <select data-campo="traitTargetId" class="trait-target-select" data-index="{{@index}}">
           <option value="">{{localize "NARUTO_RPG.Common.select"}}...</option>
           {{#each ../traits}}
           <option value="{{this.id}}">{{this.name}} ({{this.type}})</option>
@@ -46,7 +46,7 @@
       <div class="change-field change-resource-select" data-for-type="resourceMax"
         style="{{#if (eq this.targetType 'resourceMax')}}{{else}}display:none{{/if}}">
         <label>{{localize "NARUTO_RPG.ActiveEffects.target"}}</label>
-        <select name="changes.{{@index}}.resourceTargetId" class="resource-target-select" data-index="{{@index}}">
+        <select data-campo="resourceTargetId" class="resource-target-select" data-index="{{@index}}">
           <option value="health" {{#if (eq this.targetId 'health')}}selected{{/if}}>{{localize "NARUTO_RPG.Resources.health"}}</option>
           <option value="chi" {{#if (eq this.targetId 'chi')}}selected{{/if}}>{{localize "NARUTO_RPG.Resources.chi"}}</option>
           <option value="willpower" {{#if (eq this.targetId 'willpower')}}selected{{/if}}>{{localize "NARUTO_RPG.Resources.willpower"}}</option>
@@ -65,7 +65,7 @@
       <div class="change-field change-technique-select" data-for-type="maneuverTechnique"
         style="{{#unless (or (eq this.targetType 'maneuverTechniqueSpeed') (eq this.targetType 'maneuverTechniqueDamage') (eq this.targetType 'maneuverTechniqueMovement'))}}display:none{{/unless}}">
         <label>{{localize "NARUTO_RPG.ActiveEffects.technique"}}</label>
-        <select name="changes.{{@index}}.techniqueTargetId" class="technique-target-select" data-index="{{@index}}">
+        <select data-campo="techniqueTargetId" class="technique-target-select" data-index="{{@index}}">
           <option value="">{{localize "NARUTO_RPG.Common.select"}}...</option>
           {{#each ../techniques}}
           <option value="{{this.id}}" {{#if (eq this.id ../targetId)}}selected{{/if}}>{{this.name}}</option>
@@ -77,7 +77,7 @@
       <div class="change-field change-maneuver-select" data-for-type="maneuverSpecific"
         style="{{#unless (or (eq this.targetType 'maneuverSpecificSpeed') (eq this.targetType 'maneuverSpecificDamage') (eq this.targetType 'maneuverSpecificMovement'))}}display:none{{/unless}}">
         <label>{{localize "NARUTO_RPG.ActiveEffects.maneuver"}}</label>
-        <select name="changes.{{@index}}.maneuverTargetId" class="maneuver-target-select" data-index="{{@index}}">
+        <select data-campo="maneuverTargetId" class="maneuver-target-select" data-index="{{@index}}">
           <option value="">{{localize "NARUTO_RPG.Common.select"}}...</option>
           {{#each ../maneuvers}}
           <option value="{{this.id}}" {{#if (eq this.id ../targetId)}}selected{{/if}}>{{this.name}}</option>
@@ -87,18 +87,18 @@
 
       {{!-- Mode --}}
       <div class="change-field change-mode-field">
-        <label>{{localize "EFFECT.ChangeMode"}}</label>
-        <select name="changes.{{@index}}.mode">
-          <option value="2" {{#if (eq this.mode 2)}}selected{{/if}}>{{localize "EFFECT.MODE_ADD"}}</option>
-          <option value="1" {{#if (eq this.mode 1)}}selected{{/if}}>{{localize "EFFECT.MODE_MULTIPLY"}}</option>
-          <option value="5" {{#if (eq this.mode 5)}}selected{{/if}}>{{localize "EFFECT.MODE_OVERRIDE"}}</option>
+        <label>{{localize "NARUTO_RPG.ActiveEffects.Modo.rotulo"}}</label>
+        <select data-campo="type">
+          <option value="add" {{#if (eq this.type 'add')}}selected{{/if}}>{{localize "NARUTO_RPG.ActiveEffects.Modo.somar"}}</option>
+          <option value="multiply" {{#if (eq this.type 'multiply')}}selected{{/if}}>{{localize "NARUTO_RPG.ActiveEffects.Modo.multiplicar"}}</option>
+          <option value="override" {{#if (eq this.type 'override')}}selected{{/if}}>{{localize "NARUTO_RPG.ActiveEffects.Modo.substituir"}}</option>
         </select>
       </div>
 
       {{!-- Value --}}
       <div class="change-field change-value-field">
-        <label>{{localize "EFFECT.ChangeValue"}}</label>
-        <input type="text" name="changes.{{@index}}.value" value="{{this.value}}" placeholder="0" />
+        <label>{{localize "NARUTO_RPG.ActiveEffects.Modo.valor"}}</label>
+        <input type="text" data-campo="value" value="{{this.value}}" placeholder="0" />
       </div>
 
       {{!-- Delete Button --}}

@@ -1,8 +1,8 @@
 # Naruto RPG LAB
 
-Versão **experimental** do sistema Naruto RPG para **Foundry VTT 13**, usada para testar as novas regras antes de elas chegarem ao sistema principal.
+Versão **experimental** do sistema Naruto RPG para **Foundry VTT 14**, usada para testar as novas regras antes de elas chegarem ao sistema principal.
 
-**Versão atual: 0.9.18.6 (projéteis com alvo e esquiva, Falha Crítica Revisada).** Use só em um mundo novo, com personagens fictícios. Ela tem ID próprio (`naruto-rpg-lab`) e não substitui o sistema `naruto-rpg`. Não há migração entre os dois.
+**Versão atual: 0.9.19.0 (Foundry 14, em pré-lançamento).** Use só em um mundo novo, com personagens fictícios. Ela tem ID próprio (`naruto-rpg-lab`) e não substitui o sistema `naruto-rpg`. Não há migração entre os dois.
 
 ## Instalar no Forge
 
@@ -12,7 +12,7 @@ Versão **experimental** do sistema Naruto RPG para **Foundry VTT 13**, usada pa
 2. Cole este endereço:
 
 ```
-https://github.com/Parra-Parrudo/naruto-rpg-lab/releases/latest/download/system.json
+https://github.com/Parra-Parrudo/naruto-rpg-lab/releases/download/v0.9.19.0/system.json
 ```
 
 3. Confirme que o nome é **naruto-rpg-lab** e instale.
@@ -47,6 +47,15 @@ Também funciona pela tela de Setup do Foundry: **Game Systems → Install Syste
 - Ficha no formato NRPG2, com prévia em português, backup e proteção do que evoluiu na mesa.
 - Dinheiro e quantidade de itens editáveis na ficha.
 - Pular Turno e pedidos de jogadores executados pelo Narrador.
+
+### Novidades da 0.9.19.0
+
+- Funciona só no Foundry 14. No Foundry 13, use a 0.9.18.6.
+- Efeitos no formato novo. Os dos itens agem de dentro do item, sem cópia na ficha.
+- Rolagens privadas no formato novo.
+- Arma equipada e alcance aparecem na lista de manobras, na janela da vez e no chat.
+- A janela do salto diz quem será evitado, ou por que não dá para evitar.
+- O cartão mostra a conta inteira dos dados 1.
 
 ### Novidades da 0.9.18.6
 

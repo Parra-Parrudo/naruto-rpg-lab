@@ -338,6 +338,7 @@
       "manual": "Manual Effect (GM Added)"
     },
     "ActiveEffects": {
+      "Modo": {"rotulo": "Change", "valor": "Value", "somar": "Add", "multiplicar": "Multiply", "substituir": "Override"},
       "name": "Effect Name",
       "disabled": "Disabled",
       "disabledHint": "Disabled effects are inactive and do not apply their changes.",
@@ -405,7 +406,6 @@
       "failure": "Failure",
       "criticalFailure": "Critical Failure!",
       "successCount": "{count} Success(es)",
-      "onesRemoved": "{count} success(es) removed by 1s",
       "reroll": "Reroll",
       "fixedModifiers": "Fixed Modifiers",
       "maneuverDamage": "Maneuver Damage",

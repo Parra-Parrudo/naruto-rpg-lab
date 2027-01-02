@@ -1,3 +1,4 @@
+import {detalhes} from '../motor/detalhes.mjs'
 import {requisito} from './requisitos54.mjs'
 import {mirar551,avisoMira551,anexar,impedido,podeEscolher,ajustarQueda,tratamento,tipoCarta,declararLamina} from './vinculos.mjs'
 import {anexarCusto,custoDaCarta,faltaSaldo,gastar} from './custos.mjs'
@@ -265,6 +266,7 @@ export class NarutoRpgCombatant extends Combatant {
           combatantName: this.name,
           maneuver: maneuver,
           categoryLabel: categoryLabel,
+          detalhe: detalhes(this.actor, item),
           description: item?.system.description || "",
           ruleSummary: item?.system.ruleSummary || maneuver.notes || "",
           actorId: this.actor?.id,

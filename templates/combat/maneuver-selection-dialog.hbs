@@ -25,7 +25,7 @@
 
       {{!-- Main Row - Clickable to select --}}
       <div class="nrpg-maneuver-row" data-action="selectManeuver" data-maneuver-id="{{maneuver.id}}">
-        <span class="nrpg-maneuver-name">{{maneuver.name}}</span>
+        <span class="nrpg-maneuver-name">{{maneuver.name}}{{#if maneuver.armas}}: <em class="nrpg-arma">{{maneuver.armas}}</em>{{/if}}</span>
         <span class="nrpg-maneuver-category">{{maneuver.categoryLabel}}</span>
 
         <div class="nrpg-maneuver-stats-inline">
@@ -41,6 +41,7 @@
             <i class="fas fa-running"></i> {{maneuver.calculatedMovement}}
             {{#if maneuver.hasMovementModifiers}}<i class="fas fa-magic nrpg-effect-indicator"></i>{{/if}}
           </span>
+          {{#if maneuver.alcance}}<span class="nrpg-stat-inline" title="Alcance em hexágonos"><i class="fas fa-bullseye"></i> {{maneuver.alcance}} hex</span>{{/if}}
         </div>
 
         {{#if maneuver.chiCost}}

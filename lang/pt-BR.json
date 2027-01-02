@@ -338,6 +338,7 @@
       "manual": "Efeito Manual (Adicionado pelo GM)"
     },
     "ActiveEffects": {
+      "Modo": {"rotulo": "Como muda", "valor": "Valor", "somar": "Somar", "multiplicar": "Multiplicar", "substituir": "Substituir"},
       "name": "Nome do Efeito",
       "disabled": "Desativado",
       "disabledHint": "Efeitos desativados estão inativos e não aplicam suas alterações.",
@@ -405,7 +406,6 @@
       "failure": "Falha",
       "criticalFailure": "Falha Crítica!",
       "successCount": "{count} Sucesso(s)",
-      "onesRemoved": "{count} sucesso(s) removido(s) por 1s",
       "reroll": "Rolar Novamente",
       "fixedModifiers": "Modificadores Fixos",
       "maneuverDamage": "Dano da Manobra",

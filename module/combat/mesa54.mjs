@@ -3,6 +3,7 @@ import {catalogo,ns} from '../motor/loja.mjs'
 import {definicoes,expor,etapa,resumo,impedimento,penalidades,grave} from '../motor/venenos54.mjs'
 import {latencia} from '../motor/consumiveis.mjs'
 import {getEffectiveTraitValue} from '../helpers/effect-helpers.mjs'
+import {mudancas,mudar} from '../effects/formato.mjs'
 export const ativos=a=>{const v=a?.getFlag?.(ns,'venenos54');return Array.isArray(v)?v:[]}
 const check=(ok,msg)=>{if(!ok)throw Error(msg)}
 export const chaveTurno=c=>c.id+'/'+c.round
@@ -11,17 +12,17 @@ export const chaveTurno=c=>c.id+'/'+c.round
 const marca=x=>x?.getFlag?.(ns,'efeito55')??x?.flags?.[ns]?.efeito55
 export const efeitos=a=>Array.from(a?.effects??[]).filter(marca).map(x=>({doc:x,...marca(x)}))
 export const temEfeito=(a,tag)=>efeitos(a).find(x=>x.tag===tag)
-export const fotoEfeitos=a=>efeitos(a).map(x=>({name:x.doc.name,img:x.doc.img,statuses:Array.from(x.doc.statuses??[]),changes:structuredClone(Array.from(x.doc.changes??[])),description:x.doc.description??'',...(x.doc.duration?.rounds?{duration:{rounds:x.doc.duration.rounds,startRound:x.doc.duration.startRound??null}}:{}),flags:{[ns]:{efeito55:structuredClone(marca(x.doc))}}})).sort((p,q)=>p.name.localeCompare(q.name))
+export const fotoEfeitos=a=>efeitos(a).map(x=>({name:x.doc.name,img:x.doc.img,statuses:Array.from(x.doc.statuses??[]),showIcon:2,system:{changes:mudancas(x.doc)},description:x.doc.description??'',flags:{[ns]:{efeito55:structuredClone(marca(x.doc))}}})).sort((p,q)=>p.name.localeCompare(q.name))
 async function apagar(a,tag){
  const ids=efeitos(a).filter(x=>x.tag===tag).map(x=>x.doc.id)
  if(ids.length)await a.deleteEmbeddedDocuments('ActiveEffect',ids)
 }
 export const retirarEfeito=apagar
 // ate = último turno em que o efeito vale. Sem ate, dura o combate.
+// O turno do LAB não é o turno do Foundry: o prazo fica só na nossa marca, sem duração nativa.
 export async function porEfeito(c,a,{tag,nome,img,texto='',statuses=[],changes=[],ate=null,mais={}}){
  await apagar(a,tag)
- await a.createEmbeddedDocuments('ActiveEffect',[{name:nome,img,statuses,changes,description:texto,
-  ...(ate?{duration:{rounds:ate-c.round+1,startRound:c.round,combat:c.id}}:{}),
+ await a.createEmbeddedDocuments('ActiveEffect',[{name:nome,img,statuses,showIcon:2,system:{changes},description:texto,
   flags:{[ns]:{efeito55:{tag,c:c.id,ate,...mais}}}}])
 }
 export async function restaurarEfeitos(a,lista){
@@ -37,7 +38,7 @@ export const impede=a=>a?.getFlag?(temEfeito(a,'rede')?'Preso na rede':impedimen
 
 // ---------- Venenos ----------
 const tecnicas54=['punch','kick','block','grab','athletics','focus','arremesso','armas_brancas']
-export const soma=(key,v)=>v?[{key,mode:CONST.ACTIVE_EFFECT_MODES.ADD,value:String(v)}]:[]
+export const soma=(key,v)=>v?[mudar(key,v)]:[]
 function mudancas54(a,lista){
  const f=Array.from(a.items).find(i=>i.system.sourceId==='strength')?.system.value??99,p=penalidades(lista,f)
  return [...tecnicas54.flatMap(t=>soma('sf.maneuver.technique.speed.'+t,p.velocidade)),...soma('sf.roll.all',p.dados),...soma('sf.trait.strength',p.forca),...soma('sf.roll.trait.dexterity',p.destreza)]
@@ -47,8 +48,8 @@ export async function atualizar(a,lista){
  try{
   const proprio=Array.from(a.effects).find(x=>x.getFlag?.(ns,'tox54'))
   const changes=mudancas54(a,lista),description=lista.map(resumo).join('<br>')
-  if(proprio&&lista.length&&(JSON.stringify(proprio.changes??[])!==JSON.stringify(changes)||proprio.description!==description))await proprio.update({changes,description})
-  if(!proprio&&lista.length)await a.createEmbeddedDocuments('ActiveEffect',[{name:'Envenenado',img:'icons/svg/poison.svg',statuses:['nrpg-envenenado'],changes,description,flags:{[ns]:{tox54:true}}}])
+  if(proprio&&lista.length&&(JSON.stringify(mudancas(proprio))!==JSON.stringify(mudancas({changes}))||proprio.description!==description))await proprio.update({'system.changes':changes,description})
+  if(!proprio&&lista.length)await a.createEmbeddedDocuments('ActiveEffect',[{name:'Envenenado',img:'icons/svg/poison.svg',statuses:['nrpg-envenenado'],showIcon:2,system:{changes},description,flags:{[ns]:{tox54:true}}}])
   if(proprio&&!lista.length)await proprio.delete()
  }catch{ui.notifications.warn('Confira o ícone de veneno. O progresso foi salvo.')}
 }
